@@ -1,0 +1,70 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body, Bolt
+    body_count: 1
+  - id: body-name
+    label: The body is called Bolt
+    body_names: [Bolt]
+  - id: material
+    label: The bolt is steel
+    material: {Bolt: Steel}
+  - id: volume
+    label: "M6x20: volume 911.90 mm³"
+    volume: 911.90
+    tol: 0.1%
+    derive: √3/2·10²·4 + π/4·6²·20 = 346.41 + 565.49 = 911.90
+  - id: mass
+    label: "M6x20: mass 7.158 g in steel"
+    mass: 7.158
+    tol: 0.1%
+    derive: 911.90 mm³ · 7.85 g/cm³ = 7.158 g
+  - id: params
+    label: d, L, s and k exist and drive the model
+    parameters: {required: [d, L, s, k], must_drive: true}
+  - id: table
+    label: The configuration table has the four columns and rows, M6x20 active
+    config_table:
+      columns: [param:d, param:L, param:s, param:k]
+      rows: [M5x16, M6x20, M6x30, M8x25]
+      order: true
+      active: M6x20
+  - id: row-m5x16
+    label: "Row M5x16: 3.989 g"
+    config_row: M5x16
+    expect: {mass: 3.989, tol: 0.1%, rebuild: clean}
+    derive: (√3/2·8²·3.5 + π/4·5²·16)·0.00785 = (193.99 + 314.16)·0.00785 = 3.989
+  - id: row-m6x20
+    label: "Row M6x20: 7.158 g"
+    config_row: M6x20
+    expect: {mass: 7.158, tol: 0.1%, rebuild: clean}
+    derive: (346.41 + 565.49)·0.00785 = 7.158
+  - id: row-m6x30
+    label: "Row M6x30: 9.378 g"
+    config_row: M6x30
+    expect: {mass: 9.378, tol: 0.1%, rebuild: clean}
+    derive: (346.41 + π/4·6²·30)·0.00785 = (346.41 + 848.23)·0.00785 = 9.378
+  - id: row-m8x25
+    label: "Row M8x25: 15.954 g"
+    config_row: M8x25
+    expect: {mass: 15.954, tol: 0.1%, rebuild: clean}
+    derive: (√3/2·13²·5.3 + π/4·8²·25)·0.00785 = (775.70 + 1256.64)·0.00785 = 15.954
+  - id: all-rows
+    label: Every row of the table rebuilds without errors
+    config_rows: {expect: {rebuild: clean}}
+advice:
+  - id: head-fixed
+    when: {fails: [row-m5x16, row-m8x25], passes: [row-m6x20]}
+    say: >-
+      The M6 rows pass and the others don't: something is still a number where it should be a
+      parameter. Check the hexagon's size.
+fixtures:
+  reference.json: {passes: all}
+  wrong/no-table.json: {passes: [bodies, body-name, material, volume, mass, params], fails: [table, row-m5x16, row-m6x20, row-m6x30, row-m8x25]}
+  wrong/head-not-parameter.json: {passes: [bodies, body-name, material, volume, mass, table, row-m6x20, row-m6x30, all-rows], fails: [params, row-m5x16, row-m8x25]}
+  wrong/aluminium.json: {passes: [bodies, body-name, volume, params, table, all-rows], fails: [material, mass, row-m5x16, row-m6x20, row-m6x30, row-m8x25]}
+stretch:
+  checks:
+    - id: stretch-chamfer-column
+      label: A suppression column for the chamfer
+      config_table: {columns_include: ["suppress:*"]}

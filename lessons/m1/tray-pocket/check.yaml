@@ -1,0 +1,52 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: volume
+    label: Volume 31,552.46 mm³
+    volume: 31552.46
+    tol: 0.05%
+    derive: >-
+      block 80·60·10 − 4·(8² − π·8²/4)·10 = 48000 − 549.38 = 47450.62;
+      pocket (74·54 − 4·(5² − π·5²/4))·4 = (3996 − 21.46)·4 = 15898.16; 47450.62 − 15898.16 = 31552.46
+  - id: size
+    label: Still 80 × 60 × 10 mm
+    bbox: {min: [-40, -30, 0], max: [40, 30, 10]}
+    tol: 0.01
+  - id: pocket
+    label: The pocket's outline is the face's edges, 3 mm in
+    sketch_profile: {of: features, area: 3974.54, holes: 0, tol: 0.05%}
+    derive: 74·54 − 21.46 = 3974.54
+  - id: params
+    label: wall and depth exist and drive the pocket
+    parameters: {required: [wall, depth], must_drive: true}
+  - id: longer
+    label: "Change test: length 80 → 100 mm, the pocket follows"
+    change: {length: 100 mm}
+    expect: {volume: 39232.46, tol: 0.05%, rebuild: clean}
+    derive: block 100·60·10 − 549.38 = 59450.62; pocket (94·54 − 21.46)·4 = 20218.16; 39232.46
+  - id: thicker-wall
+    label: "Change test: wall 3 → 5 mm"
+    change: {wall: 5 mm}
+    expect: {volume: 33481.52, tol: 0.05%, rebuild: clean}
+    derive: pocket (70·50 − 4·(3² − π·3²/4))·4 = (3500 − 7.73)·4 = 13969.10; 47450.62 − 13969.10 = 33481.52
+advice:
+  - id: not-following
+    when: {fails: longer, passes: volume}
+    say: >-
+      The pocket is right but doesn't follow the block. Sketch it as an offset of the face's own
+      edges, not as a rectangle of its own.
+fixtures:
+  reference.json: {passes: all}
+  wrong/drawn-not-offset.json:
+    passes: [bodies, volume, size, pocket]
+    fails: [params, longer, thicker-wall]
+stretch:
+  checks:
+    - id: stretch-text
+      label: SC engraved 1 mm deep on the floor
+      volume: 31491.22
+      tol: 0.05%
+      derive: measured from the stretch build on 0.59.0 (letters 61.24 mm², × 1 mm)
+      sanity: letter area between 40 and 100 mm² for two 10 mm capitals

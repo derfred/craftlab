@@ -1,0 +1,21 @@
+include: m2.parametric-plate     # provisional: that lesson's checks, reference.json and fixtures
+units: mm
+checks:
+  - id: wider-in-place
+    label: "Change test: width 60 → 80 mm, the hole still in the centre"
+    change: {width: 80 mm}
+    expect: {same_as_reference: {tol: 0.01}, rebuild: clean}
+    derive: position by comparison with m2.parametric-plate/reference.json at width = 80 mm
+  - id: instructions-general
+    label: My Custom instructions name no part, size or parameter of this plate
+    self_assessed: true
+advice:
+  - id: centre-typed
+    when: {fails: [wider-in-place], passes: [params]}
+    say: >-
+      The parameters are there, but the hole stayed at X = 30. Your instructions need to say
+      that positions are expressions, not only that sizes are parameters.
+fixtures:
+  m2.parametric-plate/reference.json: {passes: all}
+  m2.parametric-plate/wrong/numbers-not-parameters.json: {fails: [params, wider-in-place]}
+  wrong/typed-position.json: {passes: [bodies, volume, size, hole, params, wider, bigger-hole], fails: [wider-in-place]}

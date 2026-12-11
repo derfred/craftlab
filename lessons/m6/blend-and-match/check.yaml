@@ -1,0 +1,62 @@
+units: mm
+checks:
+  - id: bodies
+    label: One surface body (Ramp) and one solid (Skin)
+    body_count: {solid: 1, surface: 1}
+  - id: seams
+    label: Ramp has three seams, all curvature-continuous (G2) or better
+    continuity: {body: Ramp, min_order: g2, seams: 3}
+    derive: >-
+      Low–blend, blend–High and High–Lip; the reference measures G2, G2 and G4 (inspect.continuity
+      on 0.59.0; Match gives more than asked where the two curves already agree)
+  - id: closed
+    label: Skin is closed (a solid)
+    closed: Skin
+  - id: volume
+    label: Skin's volume about 12,926 mm³
+    volume: 12926.40
+    body: Skin
+    tol: 0.5%
+    derive: measured from reference.json on 0.59.0
+    sanity: >-
+      Ramp's area is 6,446.8 mm² (measured); × 2 mm = 12,893.6 mm³. Thickening to the concave
+      side of the curves adds a little, so slightly above that
+  - id: size
+    label: Skin spans 150.8 × 40 × 36.06 mm
+    bbox: [150.797, 40, 36.063]
+    body: Skin
+    tol: 0.05
+    derive: >-
+      X from −60 to 90 plus the wall's lean at the lip's end (0.797), Y 40, Z 34.063 + 2 mm wall;
+      measured from reference.json on 0.59.0
+  - id: params
+    label: skin exists and drives the thickness
+    parameters: {required: [skin], must_drive: true}
+  - id: thicker
+    label: "Change test: skin 2 → 3 mm"
+    change: {skin: 3 mm}
+    expect: {closed: Skin, volume: 19414.21, tol: 0.5%, rebuild: clean}
+    derive: measured from reference.json with skin = 3 mm on 0.59.0; about 6,446.8 · 3 = 19,340 plus the curvature's share
+advice:
+  - id: g1-blend
+    when: {fails: seams}
+    say: >-
+      A seam reads G1: edit the Blend (or Match) and set its continuity to G2. Zebra stripes show
+      the kink in the curvature as stripes that meet but bend.
+  - id: thicken-refused
+    when: {fails: closed}
+    say: >-
+      If Thicken refused, its message says how thin the wall must be where the skin curves most.
+      A G2 blend curves more gently than a G1 blend here, and takes the 2 mm wall.
+fixtures:
+  reference.json: {passes: all}
+  wrong/tangent-blend.json: {passes: [bodies, closed, params], fails: [seams, volume, size, thicker]}
+  wrong/lip-not-matched.json: {passes: [bodies, closed, params], fails: [seams, volume, size, thicker]}
+stretch:
+  checks:
+    - id: faired
+      label: The lip is faired
+      feature_present: FairFeature
+    - id: still-g2
+      label: The seams are still G2 after fairing
+      continuity: {body: Ramp, min_order: g2, seams: 3}

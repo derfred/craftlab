@@ -1,0 +1,8 @@
+{"commands":[
+ {"command":"file.insert_step","params":{"path":"start-model.step"}},
+ {"command":"sketch.create","params":{"plane":"YZ","offset":"-40 mm","name":"Round profile"}},
+ {"command":"sketch.arc.center_point","params":{"center":[19,14],"start":[25,14],"end":[19,20]}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"surface.extrude","params":{"sketch":"Round profile","curves":["a1"],"distance":"80 mm","name":"Round","body_name":"Round"}},
+ {"command":"surface.stitch","params":{"bodies":["Cover","Round"],"name":"Close"}}
+]}

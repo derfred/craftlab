@@ -1,0 +1,44 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: volume
+    label: Volume 17,881.06 mm³
+    volume: 17881.06
+    tol: 0.1%
+    derive: 50·30·8 + π·12²·20 − π·6²·(8 + 20) = 12000 + 9047.79 − 3166.73 = 17881.06
+  - id: body-name
+    label: The body is called Support
+    body_names: [Support]
+  - id: feature-names
+    label: Features named Base, Boss and Bore
+    feature_names: {required: [Base, Boss, Bore]}
+  - id: params
+    label: The six parameters exist and drive the model
+    parameters: {required: [base_w, base_d, base_t, boss_d, boss_h, bore_d], must_drive: true}
+  - id: taller
+    label: "Change test: boss_h 20 → 30 mm"
+    change: {boss_h: 30 mm}
+    expect: {volume: 21273.98, tol: 0.1%, rebuild: clean}
+    derive: 17881.06 + π·(12² − 6²)·10 = 17881.06 + 3392.92 = 21273.98
+  - id: wider
+    label: "Change test: base_w 50 → 70 mm, boss still centred"
+    change: {base_w: 70 mm}
+    expect: {volume: 22681.06, tol: 0.1%, same_as_reference: {tol: 0.01}, rebuild: clean}
+    derive: 17881.06 + 20·30·8 = 22681.06; position by comparison with reference.json at base_w = 70 mm
+advice:
+  - id: rename-not-rebuild
+    when: {feature_absent: [Base, Boss, Bore]}
+    say: >-
+      Rename the features you have (right-click in the History, Rename) rather than building new
+      ones: a rename keeps every reference to the feature.
+fixtures:
+  reference.json: {passes: all}
+  wrong/default-names.json: {passes: [bodies, volume, params, taller, wider], fails: [body-name, feature-names]}
+  wrong/boss-pinned.json: {passes: [bodies, volume, body-name, feature-names, params, taller], fails: [wider]}
+stretch:
+  checks:
+    - id: stretch-depth
+      label: bore_depth exists and drives the bore
+      parameters: {required: [bore_depth], must_drive: true}

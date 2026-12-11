@@ -1,0 +1,12 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"length","expression":"80 mm"}},
+ {"command":"parameters.add","params":{"name":"width","expression":"50 mm"}},
+ {"command":"parameters.add","params":{"name":"thickness","expression":"6 mm"}},
+ {"command":"solid.box","params":{"length":"length","width":"width","height":"thickness","body_name":"Plate","name":"Plate"}},
+ {"command":"sketch.create","params":{"plane":"XY","offset":6,"name":"HoleSketch"}},
+ {"command":"sketch.draw.dimensioned","params":{"command":"sketch.circle.center","params":{"center":[60,25],"radius":3},"dimensions":{"diameter":"6 mm"}}},
+ {"command":"sketch.dimension","params":{"entities":["origin","c1.center"],"type":"horizontal","value":"60 mm"}},
+ {"command":"sketch.dimension","params":{"entities":["origin","c1.center"],"type":"vertical","value":"25 mm"}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"solid.extrude","params":{"distance":6,"operation":"cut","direction":"negative","name":"Hole"}}
+]}

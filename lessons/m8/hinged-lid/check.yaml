@@ -1,0 +1,63 @@
+units: mm                      # angles in deg
+checks:
+  - id: components
+    label: Two components, Base and Lid
+    components: {required: [Base, Lid]}
+  - id: volume
+    label: "Total volume 60,108 mm³"
+    volume: 60108
+    tol: 0.1%
+    derive: "box 80·60·30 − 74·54·27 = 144000 − 107892 = 36108; lid 80·60·5 = 24000; 36108 + 24000 = 60108"
+  - id: grounded
+    label: Base is grounded, and nothing else
+    grounded: {exactly: [Base:1]}
+  - id: lid-moves
+    label: The lid has one degree of freedom
+    dof: {"Lid:1": 1}
+  - id: hinge
+    label: Hinge is a revolute joint with limits 0 to 110°
+    joint: {name: Hinge, type: revolute, limits: [[0, 110]]}
+    tol: 0.5
+  - id: no-conflicts
+    label: The joints agree (no conflicts, nothing floating)
+    joints_solved: true
+  - id: lid-pose
+    label: Closed, the lid sits on the box
+    occurrence_bbox: {occurrence: "Lid:1", min: [0, 0, 30], max: [80, 60, 35]}
+    tol: 0.01
+    derive: the lid as modelled; a joint made without Flip turns it half a turn about the hinge line, to x −80…0, y 60…120
+  - id: open-90
+    label: "Open 90°: the lid's front corner reaches (0, 65, 90)"
+    trace: {occurrence: "Lid:1", point: [0, 0, 35], joint: Hinge, from: 0, to: 90, samples: 3}
+    expect: {end: [0, 65, 90], stopped: false}
+    tol: 0.05
+    derive: >-
+      The corner is (y, z) = (−60, 5) from the hinge line at (60, 30). Opening by θ turns it to
+      (y cos θ + z sin θ, −y sin θ + z cos θ) = (5, 60) at θ = 90°, so (0, 60 + 5, 30 + 60).
+  - id: stops-at-110
+    label: Asked for 150°, the lid stops at 110°
+    trace: {occurrence: "Lid:1", point: [0, 0, 35], joint: Hinge, from: 0, to: 150, samples: 4}
+    expect: {end: [0, 85.22, 84.67]}
+    tol: 0.05
+    derive: >-
+      A drive past a joint's limit is held at the limit. At θ = 110°: y = −60·cos 110° + 5·sin 110°
+      = 20.521 + 4.698 = 25.22, so 60 + 25.22 = 85.22; z = 60·sin 110° + 5·cos 110° = 56.382 − 1.710
+      = 54.67, so 30 + 54.67 = 84.67.
+  - id: exploded
+    label: An exploded view exists
+    exploded_views: {min: 1}
+advice:
+  - id: flip
+    when: {fails: lid-pose}
+    say: >-
+      The lid turned over when you joined it. Edit the joint and turn on Flip: both origins are the
+      same point with the same axis, and Flip keeps the lid where it is.
+  - id: direction
+    when: {fails: open-90, passes: hinge}
+    say: >-
+      The lid may open downwards into the box. Reverse the joint axis on both origins, so positive
+      angles lift the front edge.
+fixtures:
+  reference.json: {passes: all}
+  wrong/no-flip.json: {passes: [components, volume, grounded, lid-moves, hinge, no-conflicts, open-90, stops-at-110, exploded], fails: [lid-pose]}
+  wrong/lid-grounded-no-limits.json: {passes: [components, volume, no-conflicts, lid-pose, exploded], fails: [grounded, lid-moves, hinge, open-90, stops-at-110]}

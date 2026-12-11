@@ -1,0 +1,63 @@
+# Written from the docs and the app's handle names (agent_chat:pick_context, agent_chat:send,
+# agent_chat:undo, agent_chat:input), not yet recorded. The picker's three lists and its OK button
+# have no handle names in the docs; dialog:list:<name> and dialog:ok are guesses.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+  - assistant_prefs: {permissions: edits, attach_selection: true}   # provisional: ui.agent_chat {permissions, attach_selection}
+
+scenes:
+  demo:
+    start: start
+    deterministic: false
+    intro: "Goal: five edits to the bracket, each one a short message whose targets are picked, not described."
+    steps:
+      - id: open-panel
+        caption: "The Assistant panel. Attach selection stays on."
+        do:
+          - open: ui.agent_chat                    # provisional: the panel's toolbar button
+          - wait: {for: {handle: agent_chat:input}, timeout_ms: 20000}
+      - id: type
+        caption: "Type the sentence, and @ where a target goes."
+        do:
+          - click: agent_chat:input
+          - type: "Round "
+          - type: "@"
+          - wait: {for: dialog}
+      - id: pick-edge
+        caption: "The picker opens. Click the outside edge of the bend, then OK: a pill, «1»."
+        still: true
+        do:
+          - click: dialog:list:Elements
+          - click: {edge: {body: Bracket, at: [0, 0, 0]}}
+          - ok
+      - id: pick-feature
+        caption: "… concentric with @ — this time the feature Bend inside, from the History: «2»."
+        do:
+          - type: " concentric with "
+          - type: "@"
+          - wait: {for: dialog}
+          - click: dialog:list:Features
+          - click: timeline:Bend inside
+          - ok
+          - type: ", using the parameters."
+          - hover: agent_chat:input
+          - callout: {target: agent_chat:input, text: "«1» and «2» are the things themselves", ms: 3000}
+      - id: send
+        caption: "Send. One message, one undo step."
+        do:
+          - click: agent_chat:send
+          - assistant: {wait: done, timeout_s: 180}
+          - expect: {faces: 17}
+      - id: result
+        caption: "The bend is round. The answer card says what changed; Undo these changes would take it all back."
+        still: true
+        do:
+          - view: right
+          - callout: {target: agent_chat:undo, text: "one step", ms: 2500}
+      - id: rest
+        caption: "The other four edits work the same way. Then run the check."
+        do:
+          - view: iso
+    end:
+      expect: {check: {pass: [bodies, size]}}    # the demo makes one edit of five

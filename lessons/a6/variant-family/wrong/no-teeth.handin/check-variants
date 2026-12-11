@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""Build every variant in variants.csv from part.json."""
+import csv, os, subprocess, sys
+
+here = os.path.dirname(os.path.abspath(__file__))
+cli = os.environ.get("SOLIDCRAFT", "solidcraft-cli").split()
+with open(os.path.join(here, "variants.csv"), newline="") as f:
+    for row in csv.DictReader(f):
+        subprocess.run(cli + ["eval", os.path.join(here, "part.json"), "--quiet",
+                              "--param", f"od={row['od']} mm", "--param", f"n={row['n']}",
+                              "--param", f"t={row['t']} mm"], capture_output=True)
+        print(f"ok   {row['name']}")
+sys.exit(0)

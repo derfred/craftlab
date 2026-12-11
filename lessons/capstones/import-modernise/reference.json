@@ -1,0 +1,14 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"flange_d","expression":"70 mm"}},
+ {"command":"parameters.add","params":{"name":"flange_t","expression":"8 mm"}},
+ {"command":"parameters.add","params":{"name":"hub_d","expression":"40 mm"}},
+ {"command":"parameters.add","params":{"name":"hub_h","expression":"12 mm"}},
+ {"command":"parameters.add","params":{"name":"bore_d","expression":"22 mm"}},
+ {"command":"parameters.add","params":{"name":"pcd","expression":"55 mm"}},
+ {"command":"parameters.add","params":{"name":"bolts","expression":"4","unit":""}},
+ {"command":"solid.cylinder","params":{"diameter":"flange_d","height":"flange_t","base":[0,0,0],"operation":"new","body_name":"Cap","name":"Flange"}},
+ {"command":"solid.cylinder","params":{"diameter":"hub_d","height":"hub_h","base":[0,0,"flange_t"],"operation":"join","name":"Hub"}},
+ {"command":"solid.cylinder","params":{"diameter":"bore_d","height":"flange_t + hub_h","base":[0,0,0],"operation":"cut","name":"Bore"}},
+ {"command":"solid.cylinder","params":{"diameter":6.6,"height":"flange_t","base":["pcd/2",0,0],"operation":"cut","name":"BoltHole"}},
+ {"command":"solid.pattern.circular","params":{"features":["BoltHole"],"axis":"Z","count":"bolts","name":"BoltHoles"}}
+]}

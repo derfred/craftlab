@@ -1,0 +1,77 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: volume
+    label: Volume 9,937.31 mm³
+    volume: 9937.31
+    tol: 0.05%
+    derive: >-
+      by hand without the knurl: cylinder π·15²·15 = 10602.88 − chamfer ½·1·1·2π·(15 − ⅓) = 46.08
+      − bore π·3²·10 = 282.74 = 10274.06. Knurl measured from reference.json on 0.59.0: 336.75
+      removed. Sanity: a 90° V with its tip at r = 14 meets the Ø30 rim at x = 14.969, so its
+      section inside the rim is 0.969² + the arc segment 0.040 = 0.979 mm²; 24 grooves over 15 mm
+      are at most 24·0.979·15 = 352.4, and the chamfer takes a little of each: between 300 and 352.4.
+    sanity: between 9921.7 and 9974.1
+  - id: size
+    label: About Ø30 × 15 mm, on z = 0
+    bbox: {min: [-15, -15, 0], max: [15, 15, 15]}
+    tol: 0.1
+    derive: the grooves on the axes cut the extremes to 14.969 (24 ridges) or not (30 ridges)
+  - id: ridge-count
+    label: 24 grooves (24 cone faces)
+    face_types: {cone: 24}
+    derive: >-
+      each groove's two flanks meet the chamfer in one small cone face, so cones = ridges
+      (measured 24, and 30 for 30 ridges, on 0.59.0)
+  - id: bore
+    label: Ø6 bore, 10 mm deep, from the bottom
+    holes: {diameter: 6, count: 1, through: false, depth: 10, centres: [[0, 0, 0]]}
+    tol: 0.05
+  - id: mass
+    label: ABS, 10.53 g
+    mass: 10.53
+    material: ABS Plastic
+    tol: 0.1%
+    derive: 9937.31 mm³ · 1.06 g/cm³ = 10.53 g
+  - id: params
+    label: The six parameters exist and drive the model
+    parameters: {required: [knob_d, knob_h, groove, ridges, bore_d, bore_depth], must_drive: true}
+  - id: more-ridges
+    label: "Change test: ridges 24 → 30"
+    change: {ridges: 30}
+    expect: {volume: 9853.12, tol: 0.05%, face_types: {cone: 30}, rebuild: clean}
+    derive: >-
+      10274.06 − 30 grooves at the 24-groove figure each (336.75/24 = 14.031) = 9853.12
+      (measured 9853.119: the grooves don't overlap)
+  - id: taller
+    label: "Change test: knob_h 15 → 20 mm"
+    change: {knob_h: 20 mm}
+    expect: {volume: 13354.14, tol: 0.05%, rebuild: clean}
+    derive: >-
+      π·15²·20 − 46.08 − 282.74 = 13808.35; minus the grooves, each 5 mm longer:
+      24·(14.031 + 0.979·5) = 454.22; 13808.35 − 454.22 = 13354.13 (measured 13354.14)
+advice:
+  - id: count-typed
+    when: {fails: more-ridges, passes: volume}
+    say: The pattern's Quantity is a number. Type ridges instead, so the count follows it.
+fixtures:
+  reference.json: {passes: all}
+  wrong/count-typed.json: {passes: [bodies, volume, size, ridge-count, bore, mass, taller], fails: [params, more-ridges]}
+  wrong/one-groove.json: {passes: [bodies, size, bore], fails: [volume, ridge-count, mass, params, more-ridges, taller]}
+  stretch-reference.json: {passes: stretch}          # provisional; about 55 s to build
+stretch:
+  checks:
+    - id: diamond-volume
+      label: Diamond knurl, 10,072.15 mm³
+      volume: 10072.15
+      tol: 0.05%
+      derive: >-
+        measured from stretch-reference.json on 0.59.0 (48 helical cuts, crossing each other).
+        Sanity only loose: the cuts remove less than the straight knurl's 48 grooves would without
+        overlaps, and more than none: between 9900 and 10274.
+      sanity: between 9900 and 10274.06
+    - id: diamond-bodies
+      label: Still one body
+      body_count: 1

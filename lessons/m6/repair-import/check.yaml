@@ -1,0 +1,44 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body, no surface bodies left
+    body_count: {solid: 1, surface: 0}
+  - id: closed
+    label: Cover is closed (a solid)
+    closed: Cover
+  - id: volume
+    label: Volume 74,742.65 mm³
+    volume: 74742.65
+    body: Cover
+    tol: 0.05%
+    derive: >-
+      80·50·20 − 2·(1 − π/4)·6²·80 − π·8²·20 = 80000 − 1236.25 − 4021.24 = 74742.65
+      (each round removes a corner strip (1 − π/4)·r² in section along 80 mm)
+  - id: faces
+    label: Six flat faces, two rounds and the bore
+    face_types: {plane: 6, cylinder: 3}
+    body: Cover
+    derive: top, bottom, 4 sides = 6 planes; 2 rounds + 1 bore = 3 cylinders
+  - id: round-smooth
+    label: The rebuilt round meets the top and the side tangentially (G1)
+    continuity: {body: Cover, edges: [[0, 25, 14], [0, 19, 20]], min_order: g1}
+    derive: a round meets both faces tangentially; the reference measures G1 on both edges
+  - id: shape
+    label: Matches the intended part within 0.02 mm
+    compare: {reference: reference.json, body: Cover, max_deviation: 0.02}
+advice:
+  - id: auto-repair
+    when: {feature_present: RepairFeature}
+    say: >-
+      Repair Part sews gaps well, but it patches every free loop it can and refuses the rest.
+      Here it cannot fill the missing round, and the bore's rim is a free loop too. Fix the
+      three defects one by one.
+  - id: bore-filled
+    when: {fails: faces}
+    say: >-
+      Count the cylinders: two rounds and the bore. If the bore is gone, a patch or untrim took
+      its loop as well.
+fixtures:
+  reference.json: {passes: all}
+  wrong/auto-repair.json: {passes: [], fails: [bodies, closed, volume, faces, round-smooth, shape]}
+  wrong/stray-holes-left.json: {passes: [faces, round-smooth], fails: [bodies, closed, volume, shape]}

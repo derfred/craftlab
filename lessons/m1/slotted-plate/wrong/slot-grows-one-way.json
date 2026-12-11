@@ -1,0 +1,11 @@
+{"commands":[
+ {"command": "sketch.create", "params": {"plane": "XY", "name": "Plate"}},
+ {"command": "sketch.draw.dimensioned", "params": {"command": "sketch.rectangle.center", "params": {"center": [0, 0], "corner": [50, 30]}, "dimensions": {"width": "length = 100", "height": "width = 60"}}},
+ {"command": "sketch.draw.dimensioned", "params": {"command": "sketch.slot.overall", "params": {"p0": [30, -15], "p1": [30, 15], "width": 8.5}, "dimensions": {"length": "slot_len = 30", "width": "slot_w = 8.5"}}},
+ {"command": "sketch.dimension", "params": {"entities": ["origin", "a1.center"], "type": "vertical", "value": "10.75"}},
+ {"command": "sketch.constraint.vertical", "params": {"line": "l7"}},
+ {"command": "sketch.mirror", "params": {"entities": ["l7", "a1", "l8", "a2"], "line": "y"}},
+ {"command": "sketch.dimension", "params": {"entities": ["a1.center", "a3.center"], "type": "horizontal", "value": "slot_pitch = 60"}},
+ {"command": "sketch.finish", "params": {}},
+ {"command": "solid.extrude", "params": {"distance": "thickness = 6", "body_name": "Plate", "name": "Plate"}}
+]}

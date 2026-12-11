@@ -1,0 +1,41 @@
+units: mm
+checks:
+  - id: part-unchanged
+    label: The bracket is as given (25,065.73 mm³)
+    volume: 25065.73
+    tol: 0.1%
+    derive: the hand arithmetic in m3.l-bracket's check.yaml (25500 + 321.90 − 1287.61 + 1535.67 − 684.25 − 320)
+  - id: print-face
+    label: Bracket has a print face
+    print_faces: {}                       # provisional kind, reads body.print_faces (read-only)
+    expect: {all_set: true}
+  - id: 3mf-file
+    label: A 3MF in millimetres with the one object Bracket
+    artifact: {file: "*.3mf", kind: 3mf}
+    expect: {unit: millimeter, objects: {exactly: [Bracket]}}
+  - id: 3mf-laid
+    label: The 3MF lies on its side, 60 mm tall on a 50 × 40 footprint
+    artifact: {file: "*.3mf", kind: 3mf}
+    expect: {bbox_min_z: 0, height: 60, footprint: {unordered: [50, 40]}}
+    tol: 0.05
+    derive: >-
+      On a side face the width (60) becomes the height; the footprint is the L profile's
+      bounding box, base 50 by height 40. As modelled (no print face) it is 40 tall on 60 × 50;
+      on the back of the upright, 50 tall on 60 × 40.
+  - id: 3mf-volume
+    label: The mesh holds the whole part
+    artifact: {file: "*.3mf", kind: 3mf}
+    expect: {volume: 25065.73}
+    tol: 0.5%
+    derive: exact volume from the hand arithmetic; the standard-quality mesh measured 25064.52 on 0.59.0
+advice:
+  - id: laid
+    when: {fails: 3mf-laid, passes: print-face}
+    say: >-
+      The print face is set but the 3MF is not lying on its side: either the face is the base or
+      the back of the upright, or "lay on print faces" was off when you exported.
+fixtures:
+  reference.json: {passes: all}
+  wrong/no-print-face.json: {passes: [part-unchanged, 3mf-file, 3mf-volume], fails: [print-face, 3mf-laid]}
+  wrong/upright-back.json: {passes: [part-unchanged, print-face, 3mf-file, 3mf-volume], fails: [3mf-laid]}
+  # 3mf: the runner exports each saved fixture with file.export_3mf, lay_on_print_faces true

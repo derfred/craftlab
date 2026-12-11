@@ -1,0 +1,25 @@
+units: mm
+checks:
+  - id: connected
+    label: The Assistant is connected and ready
+    assistant: {state: [ready, busy]}            # provisional kind: ui.agent_chat {} → state
+  - id: answered
+    label: It answered with the part's volume (34,794 mm³)
+    assistant_reply:                              # provisional kind: assistant.read, last agent item
+      prompt_contains: volume
+      matches: "34[ ,.]?79[34](?![0-9])|34[.,]79 ?cm"
+    derive: the sample's volume, as in m0.first-look (34793.84 mm³)
+  - id: unchanged
+    label: The design is unchanged
+    same_as_start: {script: true, volume: true}  # provisional kind, see a1.explain-and-undo
+  - id: knows-permissions
+    label: I know which permission setting is on and what still asks
+    self_check: true
+  - id: knows-workflows
+    label: I can say when I'd use an external MCP client instead of the panel
+    self_check: true
+fixtures:
+  reference.json: {passes: [unchanged]}
+  wrong/agent-changed-the-design.json: {fails: [unchanged]}
+  # connected and answered read the app's chat, not the design: no command-script fixture can
+  # express them (see the report).

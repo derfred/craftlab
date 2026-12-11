@@ -1,0 +1,19 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"pocket_depth","expression":"12 mm"}},
+ {"command":"parameters.add","params":{"name":"slot_w","expression":"3 mm","comment":"width of the cable slot"}},
+ {"command":"solid.box","params":{"length":80,"width":60,"height":20,"body_name":"Housing","name":"Block"}},
+ {"command":"sketch.create","params":{"plane":"XY","offset":20,"name":"PocketSketch"}},
+ {"command":"sketch.draw.dimensioned","params":{"command":"sketch.rectangle.center","params":{"center":[35,30],"corner":[55,48]},"dimensions":{"width":"40 mm","height":"36 mm"}}},
+ {"command":"sketch.dimension","params":{"entities":["origin","p5"],"type":"horizontal","value":"35 mm"}},
+ {"command":"sketch.dimension","params":{"entities":["origin","p5"],"type":"vertical","value":"30 mm"}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"solid.extrude","params":{"distance":"pocket_depth","direction":"negative","operation":"cut","name":"Pocket"}},
+ {"command":"sketch.create","params":{"plane":"XY","offset":20,"name":"SlotSketch"}},
+ {"command":"sketch.draw.dimensioned","params":{"command":"sketch.slot.center_to_center","params":{"p0":[66,15],"p1":[66,45],"width":3},"dimensions":{"length":"30 mm","width":"slot_w"}}},
+ {"command":"sketch.dimension","params":{"entities":["origin","p5"],"type":"horizontal","value":"66 mm"}},
+ {"command":"sketch.dimension","params":{"entities":["origin","p5"],"type":"vertical","value":"30 mm"}},
+ {"command":"sketch.dimension","params":{"entities":["origin","a1.center"],"type":"horizontal","value":"66 mm"}},
+ {"command":"sketch.solve","params":{}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"solid.extrude","params":{"distance":"8 mm","direction":"negative","operation":"cut","name":"CableSlot"}}
+]}

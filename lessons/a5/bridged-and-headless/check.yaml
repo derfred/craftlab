@@ -1,0 +1,64 @@
+units: mm
+check_sets:                     # provisional: one set, applied to two sources
+  pillow-block:
+    - id: bodies
+      label: One solid body
+      body_count: 1
+    - id: volume
+      label: Volume 28,137.72 mm³
+      volume: 28137.72
+      tol: 0.05%
+      derive: >-
+        base 60·30·10 = 18000; boss: circle r 14 at height 20 minus the segment below z = 10
+        (distance 10 from the centre): π·14² − (14²·acos(10/14) − 10·√(14² − 10²)) = 615.75 −
+        53.96 = 561.79, × 30 = 16853.83; bore π·8²·30 = 6031.86; bolt holes 2·π·3.3²·10 = 684.24;
+        18000 + 16853.83 − 6031.86 − 684.24 = 28137.72
+    - id: size
+      label: Overall 60 × 30 × 34 mm
+      bbox: [60, 30, 34]
+      tol: 0.01
+      derive: height axis_h + boss_d/2 = 20 + 14 = 34
+    - id: holes
+      label: Bore and boss on one Y axis at height 20, bolt holes at x = ±23
+      cylinders:
+        - {diameter: 16, axis: Y, at: [[0, 0, 20]]}
+        - {diameter: 6.6, axis: Z, at: [[23, 0], [-23, 0]]}
+      tol: 0.01
+    - id: params
+      label: The seven parameters exist and drive the model
+      parameters: {required: [length, width, base_t, axis_h, boss_d, bore_d, bolt_pitch], must_drive: true}
+    - id: longer
+      label: "Change test: length 60 → 80 mm"
+      change: {length: 80 mm}
+      expect: {rebuild: clean, volume: 34137.72, tol: 0.05%, bbox: [80, 30, 34]}
+      derive: 28137.72 + 20·30·10 = 34137.72
+    - id: higher
+      label: "Change test: axis_h 20 → 22 mm"
+      change: {axis_h: 22 mm}
+      expect: {rebuild: clean, body_count: 1, volume: 29170.80, tol: 0.05%, bbox: [60, 30, 36]}
+      derive: >-
+        the segment below z = 10 is now 12 from the centre: 14²·acos(12/14) − 12·√(14² − 12²) =
+        19.52; boss adds (615.75 − 19.52)·30 = 17886.90; 18000 + 17886.90 − 6031.86 − 684.24 =
+        29170.80. (axis_h = 24 puts the boss exactly on the base's top face and makes two bodies:
+        don't use it as a change test.)
+    - id: pitch
+      label: "Change test: bolt_pitch 46 → 40 mm moves the bolt holes"
+      change: {bolt_pitch: 40 mm}
+      expect:
+        rebuild: clean
+        cylinders:
+          - {diameter: 6.6, axis: Z, at: [[20, 0], [-20, 0]]}
+checks:
+  - apply: pillow-block
+    on: open_design             # part 1, bridged: the design open in the app
+    prefix: bridged-
+  - apply: pillow-block
+    on: {artifact: pillow-block.json, build: run}   # part 2: the checker runs the script headless
+    prefix: headless-
+  - id: same-part
+    label: The bridged and the headless part are the same part
+    same_part: {a: open_design, b: {artifact: pillow-block.json}, volume_tol: 0.01%, bbox_tol: 0.01, face_types: equal}
+fixtures:
+  reference.json: {as: [open_design, artifact], passes: all}
+  wrong/static-numbers.json: {as: [open_design], with_artifact: reference.json, passes: [bridged-bodies, bridged-volume, bridged-size, bridged-holes, same-part], fails: [bridged-params, bridged-longer, bridged-higher, bridged-pitch]}
+  wrong/headless-differs.json: {as: [artifact], with_open_design: reference.json, passes: [headless-bodies, headless-size, headless-params, headless-pitch], fails: [headless-volume, headless-holes, headless-longer, headless-higher, same-part]}

@@ -1,0 +1,119 @@
+# Rule editor handles from crates/ui-egui/src/configuration_rules_ui.rs and
+# manage_dialogs_tests.rs: dialog:section:Add or edit rule, dialog:row:Rule name / When / Then,
+# config:save_rule, config:preview_row, config:preview:param:<name>. The When/Then drop-downs
+# are addressed as dialog:row:<label> with choose; their inner field names are guesses.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: rules that refuse sizes you don't stock and pick the head from the diameter."
+    steps:
+      - id: open
+        caption: The bolt family from the last lesson. Open Configurations.
+        do:
+          - view: iso
+          - view: fit
+          - open: config.table
+          - wait: {for: dialog}
+      - id: sizes
+        caption: "Add or edit rule: always, d may only be 5, 6 or 8 mm."
+        still: true
+        do:
+          - click: dialog:section:Add or edit rule
+          - fill: {dialog:row:Rule name: Diameters we stock}
+          - choose: {dialog:row:When: Always}
+          - choose: {dialog:row:Then: Allowed values}
+          - choose: {dialog:rule:parameter: d}
+          - fill: {dialog:rule:values: "5 mm, 6 mm, 8 mm"}
+          - click: config:save_rule
+      - id: lengths
+        caption: "Lengths we stock: L between 10 and 40 mm."
+        do:
+          - fill: {dialog:row:Rule name: Lengths we stock}
+          - choose: {dialog:row:When: Always}
+          - choose: {dialog:row:Then: Range}
+          - choose: {dialog:rule:parameter: L}
+          - fill: {dialog:rule:minimum: 10 mm, dialog:rule:maximum: 40 mm}
+          - click: config:save_rule
+      - id: m8-head
+        caption: "A drive: when d = 8 mm, s = 13 mm."
+        still: true
+        do:
+          - fill: {dialog:row:Rule name: M8 head}
+          - choose: {dialog:row:When: Parameter}
+          - choose: {dialog:rule:condition_parameter: d}
+          - choose: {dialog:rule:operator: "="}
+          - fill: {dialog:rule:condition_value: 8 mm}
+          - choose: {dialog:row:Then: Drive parameter}
+          - choose: {dialog:rule:parameter: s}
+          - fill: {dialog:rule:expression: 13 mm}
+          - click: config:save_rule
+      - id: other-heads
+        caption: The same for M5 (8 mm) and M6 (10 mm).
+        do:
+          - fill: {dialog:row:Rule name: M5 head}
+          - choose: {dialog:row:When: Parameter}
+          - choose: {dialog:rule:condition_parameter: d}
+          - choose: {dialog:rule:operator: "="}
+          - fill: {dialog:rule:condition_value: 5 mm}
+          - choose: {dialog:row:Then: Drive parameter}
+          - choose: {dialog:rule:parameter: s}
+          - fill: {dialog:rule:expression: 8 mm}
+          - click: config:save_rule
+          - fill: {dialog:row:Rule name: M6 head}
+          - choose: {dialog:row:When: Parameter}
+          - choose: {dialog:rule:condition_parameter: d}
+          - choose: {dialog:rule:operator: "="}
+          - fill: {dialog:rule:condition_value: 6 mm}
+          - choose: {dialog:row:Then: Drive parameter}
+          - choose: {dialog:rule:parameter: s}
+          - fill: {dialog:rule:expression: 10 mm}
+          - click: config:save_rule
+      - id: try-bad
+        caption: "Now a row with d = 7 mm. It is refused, and the message names the rule."
+        still: true
+        do:
+          - click: dialog:table:configuration_table:add
+          - type: M7x20
+          - key: Tab
+          - fill: {config:new:cell:param:d: 7 mm}
+          - key: Enter
+          - callout: {target: dialog:table:configuration_table:new, text: "Diameters we stock", ms: 2500}
+          - key: Escape
+      - id: preview
+        caption: Preview Row on M8x25 shows the head rule matching, without changing the design.
+        do:
+          - click: config:name:M8x25
+          - click: config:preview_row
+          - callout: {target: config:preview:param:s, text: "driven by M8 head", ms: 2500}
+          - ok
+    end:
+      expect: {check: pass}
+
+  hint-restrict:
+    start: start
+    steps:
+      - id: where
+        caption: "Add or edit rule is under the table. When: Always; Then: Allowed values."
+        do:
+          - open: config.table
+          - click: dialog:section:Add or edit rule
+          - choose: {dialog:row:When: Always}
+          - choose: {dialog:row:Then: Allowed values}
+          - pause: 1500
+          - cancel
+
+  hint-drive:
+    start: reference
+    steps:
+      - id: preview
+        caption: Preview Row lists each rule and whether it matched.
+        do:
+          - open: config.table
+          - click: config:name:M5x16
+          - click: config:preview_row
+          - pause: 2500
+          - cancel

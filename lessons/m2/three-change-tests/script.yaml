@@ -1,0 +1,140 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: blank
+    intro: "Goal: a flange that rebuilds right when its diameter, hole count or thickness change."
+    steps:
+      - id: params
+        caption: Parameters first, with the range of each in its comment.
+        still: true
+        do:
+          - open: parameters.change
+          - click: dialog:table:parameters:add
+          - type: od
+          - key: Tab
+          - type: 80 mm
+          - key: Enter
+          - type: bore_d
+          - key: Tab
+          - type: 30 mm
+          - key: Enter
+          - type: t
+          - key: Tab
+          - type: 8 mm
+          - key: Enter
+          - type: hole_d
+          - key: Tab
+          - type: 6.6 mm
+          - key: Enter
+      - id: count
+        caption: "n is a count: clear its unit, and say what it may be."
+        still: true
+        do:
+          - type: n
+          - key: Tab
+          - type: "4"
+          - key: Tab
+          - choose: {dialog:new:unit: "(none)"}
+          - key: Tab
+          - type: whole number, 3 to 8
+          - key: Enter
+      - id: bcd
+        caption: "The bolt circle is derived: bcd = (od + bore_d) / 2."
+        do:
+          - type: bcd
+          - key: Tab
+          - type: (od + bore_d) / 2
+          - key: Enter
+          - ok
+          - expect: {params: {od: 80 mm, n: "4", bcd: 55 mm}}
+      - id: ring
+        caption: "A sketch on XY: two circles on the origin, dimensioned od and bore_d."
+        do:
+          - open: sketch.create
+          - click: {plane: XY}
+          - open: sketch.circle.center
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [40, 0]}
+          - type: od
+          - key: Enter
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [15, 0]}
+          - type: bore_d
+          - key: Enter
+          - open: sketch.finish
+      - id: extrude
+        caption: Extrude the ring by t.
+        do:
+          - open: solid.extrude
+          - fill: {Distance: t}
+          - ok
+          - view: iso
+          - view: fit
+      - id: hole
+        caption: "One bolt hole on +X at bcd / 2, through all."
+        still: true
+        do:
+          - open: solid.hole
+          - pick: {face: {body: Body1, normal: +Z, at: [27.5, 0, 8]}}
+          - fill: {X: bcd / 2, Y: "0", Diameter: hole_d}
+          - choose: {Extent: Through all}
+          - ok
+      - id: pattern
+        caption: "Circular Pattern: the hole, around Z, count n."
+        do:
+          - open: solid.pattern.circular
+          - pick: {input: Features, target: {timeline: Hole1}}
+          - pick: {input: Axis, target: {axis: Z}}
+          - fill: {Count: n}
+          - ok
+          - key: Escape
+          - expect: {check: {pass: [bodies, volume, holes, params]}}
+      - id: test-n
+        caption: "Try one change yourself: n = 6 …"
+        do:
+          - open: parameters.change
+          - fill: {param:n: "6"}
+          - ok
+          - key: Escape
+      - id: see-n
+        caption: "… six holes, evenly spaced. Back to 4; the check tries all three changes."
+        still: true
+        do:
+          - pause: 1500
+          - open: parameters.change
+          - fill: {param:n: "4"}
+          - ok
+          - key: Escape
+    end:
+      expect: {check: pass}
+
+  hint-count:
+    start: blank
+    steps:
+      - id: unit
+        caption: "A count has no unit. Clear the Unit cell when you add it."
+        do:
+          - open: parameters.change
+          - click: dialog:table:parameters:add
+          - type: n
+          - key: Tab
+          - type: "4"
+          - key: Tab
+          - choose: {dialog:new:unit: "(none)"}
+          - callout: {target: dialog:new:unit, text: "no unit: a count", ms: 2500}
+          - cancel
+
+  hint-bolt-circle:
+    start: {reference_until: 11}   # parameters and the ring, offscreen
+    steps:
+      - id: place
+        caption: "The hole's X is an expression of two parameters, so it follows both."
+        do:
+          - view: top
+          - open: solid.hole
+          - pick: {face: {body: Flange, normal: +Z, at: [27.5, 0, 8]}}
+          - fill: {X: bcd / 2, Y: "0"}
+          - callout: {target: dialog:X, text: "(od + bore_d) / 4, not 27.5", ms: 2500}

@@ -1,0 +1,54 @@
+units: mm                      # angles in deg
+checks:
+  - id: components
+    label: Body, Moving jaw, Screw and Workpiece components
+    components: {required: [Body, Moving jaw, Screw, Workpiece]}
+  - id: volume
+    label: "Total volume 114,063.28 mm³"
+    volume: 114063.28
+    tol: 0.1%
+    derive: >-
+      Body 120·40·10 + 2·10·40·30 − π·6²·10 = 48000 + 24000 − 1130.97 = 70869.03; jaw 10·40·30 =
+      12000; screw π·5²·70 = 5497.79; handle π·3²·60 = 1696.46; workpiece 40·30·20 = 24000;
+      sum 114063.28
+  - id: grounded
+    label: Body is grounded, and nothing else
+    grounded: {exactly: [Body:1]}
+  - id: joints
+    label: Jaw slide (slider, 0–60 mm), Screw turn (revolute), Workpiece seat (rigid)
+    joints:
+      - {name: Jaw slide, type: slider, limits: [[0, 60]]}
+      - {name: Screw turn, type: revolute}
+      - {name: Workpiece seat, type: rigid}
+  - id: solved
+    label: The joints agree and nothing floats
+    joints_solved: true
+  - id: screw
+    label: A screw coupling of 2 mm per turn
+    links: [{a: Screw turn, b: Jaw slide, coupling: screw, pitch: 2}]
+    tol: 0.001
+  - id: jaw-travel
+    label: Five turns close the jaw 10 mm
+    trace: {occurrence: Moving jaw:1, point: [70, 0, 25], joint: Screw turn, from: 0, to: 1800, samples: 3}
+    expect: {end: [60, 0, 25], stopped: false}
+    tol: 0.01
+    derive: 5 turns · 2 mm = 10 mm along −X, from x = 70 to 60
+  - id: contact-set
+    label: A contact set holds the moving jaw and the workpiece, and sets are enabled
+    contact_sets: {enabled: true, sets: [[Moving jaw:1, Workpiece:1]]}
+  - id: stops-on-workpiece
+    label: The handle stops after 10 turns, the jaw on the workpiece
+    sweep: {joint: Screw turn, from: 0, to: 5000, step: 5, contact_sets: true}
+    expect: {stopped_at: 3600, stopped_by: [Moving jaw:1, Workpiece:1]}
+    tol: 2
+    derive: >-
+      The gap is 70 − 50 = 20 mm; 20 / 2 mm per turn = 10 turns = 3600°. The sweep bisects to
+      0.01 mm of jaw travel (1.8° of screw), so 3598.75 on 0.59.0 is within the tolerance.
+advice:
+  - id: sets-off
+    when: {fails: stops-on-workpiece, passes: contact-set}
+    say: The contact set exists; check that Enable Contact Sets is on.
+fixtures:
+  reference.json: {passes: all}
+  wrong/no-contact-set.json: {passes: [components, volume, grounded, joints, solved, screw, jaw-travel], fails: [contact-set, stops-on-workpiece]}
+  wrong/pitch-1.5.json: {passes: [components, volume, grounded, joints, solved, contact-set], fails: [screw, jaw-travel, stops-on-workpiece]}

@@ -1,0 +1,99 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: blank
+    intro: "Goal: a hexagonal flange, 60 across flats, with a ring of holes whose count is a parameter."
+    steps:
+      - id: hexagon
+        caption: Sketch on XY. Inscribed Polygon, six sides, from the origin.
+        do:
+          - open: sketch.create
+          - click: {plane: XY}
+          - open: sketch.polygon.inscribed
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [34.6, 0]}
+      - id: flats
+        caption: "Horizontal on the top side, then a dimension between two opposite sides: flats = 60."
+        still: true
+        do:
+          - open: sketch.constraint.horizontal
+          - click: {sketch: [0, 30]}
+          - open: sketch.dimension
+          - click: {sketch: [0, 30]}
+          - click: {sketch: [0, -30]}
+          - click: {sketch: [50, 0]}
+          - type: flats = 60
+          - key: Enter
+          - key: Escape
+      - id: bore
+        caption: The bore, bore_d = 30. A construction circle for the bolts, pcd = 46.
+        do:
+          - open: sketch.circle.center
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [15, 0]}
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [23, 0]}
+          - key: Escape
+          - click: {sketch: [0, 23]}
+          - open: sketch.construction
+          - open: sketch.dimension
+          - click: {sketch: [15, 0]}
+          - click: {sketch: [-8, 8]}
+          - type: bore_d = 30
+          - key: Enter
+          - click: {sketch: [0, 23]}
+          - click: {sketch: [-12, 25]}
+          - type: pcd = 46
+          - key: Enter
+          - key: Escape
+      - id: hole
+        caption: One hole on the pitch circle, level with the origin, hole_d = 6.
+        do:
+          - open: sketch.circle.center
+          - click: {sketch: [23, 0]}
+          - click: {sketch: [26, 0]}
+          - key: Escape
+          - open: sketch.constraint.horizontal
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [23, 0]}
+          - open: sketch.dimension
+          - click: {sketch: [26, 0]}
+          - click: {sketch: [30, 6]}
+          - type: hole_d = 6
+          - key: Enter
+          - key: Escape
+      - id: pattern
+        caption: "Circular Pattern of the hole round the origin. Count: n_holes = 6."
+        still: true
+        do:
+          - open: sketch.pattern.circular
+          - click: {sketch: [26, 0]}
+          - pick: {input: Center, target: {sketch: [0, 0]}}
+          - fill: {Count: n_holes = 6}
+          - ok
+      - id: extrude
+        caption: Finish Sketch, Extrude 4 mm.
+        do:
+          - open: sketch.finish
+          - open: solid.extrude
+          - fill: {ui.distance: thickness = 4}
+          - ok
+          - view: iso
+    end:
+      expect: {check: pass}
+
+  hint-pattern:
+    start: {reference_until: 12}       # everything up to the one hole
+    steps:
+      - id: pattern
+        caption: Pick the hole, the centre, and type a name with the count.
+        do:
+          - open: sketch.pattern.circular
+          - click: {sketch: [26, 0]}
+          - pick: {input: Center, target: {sketch: [0, 0]}}
+          - fill: {Count: n_holes = 6}
+          - callout: {target: dialog:Count, text: "a parameter, not just 6", ms: 2500}
+          - ok

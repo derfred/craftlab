@@ -1,0 +1,145 @@
+# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: blank
+    intro: "Goal: a handle lofted through four ellipses, closed with tangent caps, checked seam by seam."
+    steps:
+      - id: params
+        caption: "Three parameters: L = 110 mm, grip_a = 17 mm, grip_b = 13 mm."
+        do:
+          - open: parameters.change
+          - click: dialog:table:parameters:add
+          - {type: L}
+          - {key: Tab}
+          - {type: 110 mm}
+          - {key: Enter}
+          - {type: grip_a}
+          - {key: Tab}
+          - {type: 17 mm}
+          - {key: Enter}
+          - {type: grip_b}
+          - {key: Tab}
+          - {type: 13 mm}
+          - {key: Enter}
+          - ok
+      - id: butt
+        caption: "First section on YZ: an ellipse 14 × 11 mm, its centre pinned to the origin."
+        do:
+          - open: sketch.create
+          - pick: {plane: YZ}
+          - open: sketch.ellipse
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [14, 0]}
+          - click: {sketch: [0, 11]}
+          - open: sketch.constraint.coincident
+          - click: {sketch: [0, 0]}
+          - open: sketch.finish
+      - id: grip
+        caption: "The grip section sits at 0.35 · L: an offset is an expression too."
+        still: true
+        do:
+          - open: sketch.create
+          - pick: {plane: YZ}
+          - fill: {Offset: 0.35 * L}
+          - open: sketch.ellipse
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [17, 0]}
+          - click: {sketch: [0, 13]}
+          - fill: {Major radius: grip_a, Minor radius: grip_b}
+          - open: sketch.constraint.coincident
+          - click: {sketch: [0, 0]}
+          - open: sketch.finish
+      - id: rest
+        caption: "Neck at 0.7 · L (15 × 12) and nose at L (13 × 10), the same way."
+        do:
+          - cut_to: {reference_until: 19}   # the neck and nose sections, built offscreen; the video cuts
+          - view: iso
+      - id: loft
+        caption: "Surface Loft through the four sections, in order."
+        still: true
+        do:
+          - open: surface.loft
+          - pick: {input: Sections, target: {world: [0, 14, 0]}}
+          - pick: {input: Sections, target: {world: [38.5, 17, 0]}}
+          - pick: {input: Sections, target: {world: [77, 15, 0]}}
+          - pick: {input: Sections, target: {world: [110, 13, 0]}}
+          - fill: {Body name: Handle}
+          - ok
+      - id: caps
+        caption: "Patch each open end with Continuity G1: the cap domes out to meet the sides."
+        still: true
+        do:
+          - open: surface.patch
+          - pick: {input: Edges, target: {edge: {body: Handle, at: [0, -14, 0]}}}
+          - choose: {Continuity: G1}
+          - fill: {Body name: Butt cap}
+          - ok
+          - open: surface.patch
+          - pick: {input: Edges, target: {edge: {body: Handle, at: [110, -13, 0]}}}
+          - choose: {Continuity: G1}
+          - fill: {Body name: Nose cap}
+          - ok
+      - id: stitch
+        caption: "Stitch the loft and both caps into one solid."
+        do:
+          - open: surface.stitch
+          - click: row:Handle
+          - {click: "row:Butt cap", with: [ctrl]}
+          - {click: "row:Nose cap", with: [ctrl]}
+          - ok
+          - expect: {closed: Handle}
+      - id: continuity
+        caption: "Continuity Analysis: every seam is G1 or G2. No seam is sharp."
+        still: true
+        do:
+          - open: inspect.continuity
+          - click: row:Handle
+          - ok
+          - expect: {continuity: {body: Handle, min_order: g1}}
+          - orbit: {yaw: 40, pitch: 0, over_ms: 2000}
+    end:
+      expect: {check: pass}
+
+  hint-loft:
+    start: {reference_until: 19}   # parameters and the four section sketches
+    steps:
+      - id: sections
+        caption: "Four sketches, one ellipse each, centres on the X axis."
+        do:
+          - view: iso
+          - callout: {target: {world: [38.5, 17, 0]}, text: "grip: grip_a × grip_b at 0.35 · L", ms: 2500}
+      - id: loft
+        caption: "Surface Loft takes them in order; the result is an open surface."
+        do:
+          - open: surface.loft
+          - pick: {input: Sections, target: {world: [0, 14, 0]}}
+          - pick: {input: Sections, target: {world: [38.5, 17, 0]}}
+          - pick: {input: Sections, target: {world: [77, 15, 0]}}
+          - pick: {input: Sections, target: {world: [110, 13, 0]}}
+          - ok
+
+  hint-caps:
+    start: {reference_until: 20}   # up to the loft
+    steps:
+      - id: g0
+        caption: "A plain patch is flat and meets the sides at a crease."
+        do:
+          - view: iso
+          - open: surface.patch
+          - pick: {input: Edges, target: {edge: {body: Handle, at: [110, -13, 0]}}}
+          - callout: {target: {world: [110, 0, 0]}, text: "G0: flat, sharp seam", ms: 2000}
+      - id: g1
+        caption: "With Continuity G1 it domes out and meets them tangentially."
+        do:
+          - choose: {Continuity: G1}
+          - ok
+      - id: analyse
+        caption: "Continuity Analysis colours each seam by its order."
+        do:
+          - open: inspect.continuity
+          - click: row:Handle
+          - ok

@@ -1,0 +1,46 @@
+# Handles marked (guess) were not found in the SolidCraft source; prefs:page:Assistant is a
+# documented alias (control-protocol.md, ui.prefs open).
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+  - prefs: {ai_custom_instructions: ""}        # provisional pref key
+
+scenes:
+  demo:
+    start: blank
+    deterministic: false
+    intro: "Goal: instructions that make every chat build from parameters."
+    steps:
+      - id: prefs
+        caption: Preferences › Assistant.
+        do:
+          - click: appbar:menu                       # (guess)
+          - menu: {pick: Preferences…}
+          - click: prefs:page:Assistant
+      - id: write
+        caption: Custom instructions hold rules for every chat, not this part.
+        still: true
+        do:
+          - fill: {prefs:ai:custom_instructions: "Every size and position comes from named user parameters. Use the names the request gives. Write positions as expressions of those parameters, never as numbers you worked out. Name each feature after what it makes."}   # (guess)
+          - key: Escape
+      - id: new-chat
+        caption: They apply from the next chat. Open the Assistant, New chat.
+        do:
+          - open: ui.assistant
+          - click: assistant:new_chat                # (guess)
+      - id: send
+        caption: The prompt gives shape and names only.
+        do:
+          - assistant: {send: prompt:1}
+          - assistant: {wait: done, timeout_s: 300}
+          - view: iso
+          - view: fit
+      - id: look
+        caption: "The Hole's position: width / 2 and depth / 2, not 30 and 20."
+        still: true
+        do:
+          - edit: Hole1
+          - callout: {target: dialog:Distance 1, text: "an expression", ms: 3000}
+          - cancel
+    end:
+      expect: {check: pass}

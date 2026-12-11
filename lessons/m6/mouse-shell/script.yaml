@@ -1,0 +1,123 @@
+# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 8}   # parameters and the footprint sketch, as in m6.walls-and-caps
+    intro: "Goal: a mouse shell from two surfaces that cut each other, closed, rounded and shelled 2 mm."
+    steps:
+      - id: sides
+        caption: "Sides: Surface Extrude the footprint 50 mm, taller than the part will be."
+        do:
+          - view: iso
+          - open: surface.extrude
+          - pick: {input: Profile, target: {sketch: [0, -31]}}
+          - fill: {Distance: 50 mm, Body name: Mouse}
+          - ok
+      - id: crown
+        caption: "Top: a spline in XZ through five points, extruded 80 mm symmetric across Y."
+        still: true
+        do:
+          - open: sketch.create
+          - pick: {plane: XZ}
+          - open: sketch.spline.fit_point
+          - click: {sketch: [-65, -18]}
+          - click: {sketch: [-30, -34]}
+          - click: {sketch: [10, -38]}
+          - click: {sketch: [45, -28]}
+          - click: {sketch: [65, -20]}
+          - key: Enter
+          - open: sketch.finish
+          - open: surface.extrude
+          - pick: {input: Curves, target: {world: [10, 0, 38]}}
+          - choose: {Direction: Symmetric}
+          - fill: {Distance: 80 mm, Body name: Top}
+          - ok
+      - id: trim
+        caption: "Trim the sides with the top: keep the sides below, the top inside, and stitch."
+        still: true
+        do:
+          - open: surface.trim
+          - pick: {input: Body, target: {world: [0, -31, 5]}}
+          - pick: {input: With, target: {world: [0, 0, 37.5]}}
+          - pick: {input: Keep, target: {world: [0, -31, 5]}}
+          - pick: {input: Keep with, target: {world: [0, 0, 37.5]}}
+          - check: {Stitch: true}
+          - ok
+      - id: bottom
+        caption: "Patch the footprint sketch's region for the bottom, and stitch it on."
+        do:
+          - open: surface.patch
+          - pick: {input: Sketch region, target: {sketch: [0, 0]}}
+          - fill: {Body name: Base}
+          - ok
+          - open: surface.stitch
+          - click: row:Mouse
+          - {click: "row:Base", with: [ctrl]}
+          - ok
+          - expect: {closed: Mouse}
+      - id: fillet
+        caption: "A solid now. Fillet the top edge with edge_r."
+        do:
+          - open: solid.fillet
+          - pick: {edge: {body: Mouse, at: [-55, 0, 23.28]}}
+          - fill: {Radius: edge_r}
+          - ok
+      - id: shell
+        caption: "Shell from the bottom face, wall 2 mm."
+        still: true
+        do:
+          - view: bottom
+          - open: solid.shell
+          - pick: {face: {body: Mouse, normal: -Z}}
+          - fill: {Thickness: wall}
+          - ok
+          - view: iso
+    end:
+      expect: {check: pass}
+
+  hint-trim:
+    start: {reference_until: 13}   # both surfaces made, not yet trimmed
+    steps:
+      - id: overlap
+        caption: "Two open surfaces, each larger than the part."
+        do:
+          - view: iso
+          - orbit: {yaw: 30, pitch: 0, over_ms: 1500}
+      - id: trim
+        caption: "One Trim cuts both and keeps the pieces you point at."
+        do:
+          - open: surface.trim
+          - pick: {input: Body, target: {world: [0, -31, 5]}}
+          - pick: {input: With, target: {world: [0, 0, 37.5]}}
+          - pick: {input: Keep, target: {world: [0, -31, 5]}}
+          - pick: {input: Keep with, target: {world: [0, 0, 37.5]}}
+          - check: {Stitch: true}
+          - ok
+
+  hint-close:
+    start: {reference_until: 14}   # trimmed and stitched, bottom still open
+    steps:
+      - id: open
+        caption: "Seen from below, the body is still open."
+        do:
+          - view: bottom
+      - id: patch
+        caption: "Patch the footprint, stitch, and the body is closed."
+        do:
+          - open: surface.patch
+          - pick: {input: Sketch region, target: {sketch: [0, 0]}}
+          - ok
+          - open: surface.stitch
+          - click: row:Mouse
+          - {click: "row:Base", with: [ctrl]}
+          - ok
+      - id: shell
+        caption: "Shell needs a closed body; now it works."
+        do:
+          - open: solid.shell
+          - pick: {face: {body: Mouse, normal: -Z}}
+          - fill: {Thickness: wall}
+          - ok

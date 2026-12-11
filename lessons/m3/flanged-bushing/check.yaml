@@ -1,0 +1,92 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: volume
+    label: Volume 17,544.22 mm³ (the thread is cosmetic)
+    volume: 17544.22
+    tol: 0.05%
+    derive: >-
+      revolve π/4·(50²·6 + 24²·30 − 16²·36) = π/4·23064 = 18114.42;
+      bolt holes 4·π/4·5.5²·6 = 4·142.55 = 570.20; 18114.42 − 570.20 = 17544.22
+  - id: size
+    label: Ø50 × 36 mm, standing on z = 0
+    bbox: {min: [-25, -25, 0], max: [25, 25, 36]}
+    tol: 0.01
+    derive: flange Ø50; 6 + 30 = 36 high
+  - id: bolt-holes
+    label: Four Ø5.5 through holes on the Ø38 circle, the first on +X
+    holes:
+      diameter: 5.5
+      count: 4
+      through: true
+      centres: [[19, 0, ~], [0, 19, ~], [-19, 0, ~], [0, -19, ~]]
+    tol: 0.05
+    derive: radius 38/2 = 19, every 360/4 = 90°
+  - id: thread
+    label: M24x1.5 external thread, the top 20 mm of the shank
+    threads:
+      count: 1
+      designation: M24x1.5
+      internal: false
+      axis: [0, 0, 1]
+      span_from_free_end: [-20, 0]     # model.threads start/end, measured from axis_point (the free end)
+      axis_point: [0, 0, 36]
+    tol: 0.01
+    derive: thread_l = 20 from the top end at z = 6 + 30 = 36
+  - id: mass
+    label: Brass, 149.13 g
+    mass: 149.13
+    material: Brass
+    tol: 0.1%
+    derive: 17544.22 mm³ · 8.50 g/cm³ = 149.13 g
+  - id: params
+    label: The eight parameters exist and drive the model
+    parameters: {required: [flange_d, flange_t, shank_d, shank_l, bore_d, pcd, bolts, thread_l], must_drive: true}
+  - id: six-bolts
+    label: "Change test: bolts 4 → 6"
+    change: {bolts: 6}
+    expect:
+      volume: 17259.12
+      tol: 0.05%
+      holes: {diameter: 5.5, count: 6}
+      rebuild: clean
+    derive: 18114.42 − 6·142.55 = 17259.12
+  - id: longer
+    label: "Change test: shank_l 30 → 40 mm, the thread stays 20 mm at the top"
+    change: {shank_l: 40 mm}
+    expect:
+      volume: 20057.50
+      tol: 0.05%
+      threads: {count: 1, axis_point: [0, 0, 46], span_from_free_end: [-20, 0]}
+      rebuild: clean
+    derive: π/4·(50²·6 + 24²·40 − 16²·46) − 570.20 = 20627.70 − 570.20 = 20057.50
+advice:
+  - id: modelled
+    when: {face_types: {other: ">0"}}
+    say: >-
+      Your thread is modelled (cut). The spec asks for a cosmetic one, which is what drawings and
+      most purchased parts need; untick Modelled. The Stretch asks for the modelled one.
+  - id: full-length
+    when: {fails: thread, passes: volume}
+    say: The thread runs the whole shank. Set its Length to thread_l.
+fixtures:
+  reference.json: {passes: all}
+  wrong/count-typed.json: {passes: [bodies, volume, size, bolt-holes, thread, mass, longer], fails: [params, six-bolts]}
+  wrong/thread-full-length.json: {passes: [bodies, volume, size, bolt-holes, mass, six-bolts], fails: [thread, params, longer]}
+  wrong/thread-modelled.json: {passes: [bodies, size, bolt-holes, thread, params], fails: [volume, mass, six-bolts, longer], stretch: pass}   # also the Stretch solution
+stretch:
+  checks:
+    - id: modelled-volume
+      label: Modelled thread, about 16,874.5 mm³
+      volume: 16874.53
+      tol: 0.05%
+      derive: >-
+        measured from wrong/thread-modelled.json on 0.59.0 (it is the stretch's solution). Sanity:
+        the groove of an M24x1.5 is about 0.92 mm deep (0.6134·P) over 20 mm, half of it air:
+        π·23.1·20·0.46 ≈ 670 mm³ removed, plus the shank turned to the 6g major diameter
+        (≈ 23.85): about 110 mm³. 17544 − 780 … 17544 − 550, so between 16760 and 16990.
+    - id: modelled-thread-listed
+      label: List Threads still reports it
+      threads: {count: 1, designation: M24x1.5, span_from_free_end: [-20, 0]}

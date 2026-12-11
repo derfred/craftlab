@@ -1,0 +1,37 @@
+units: mm
+checks:
+  - id: length-range
+    label: length has an honest, useful range in its comment
+    stated_ranges:
+      param: length
+      samples: 7
+      clean: [failed, warned, sketches_failed, sketches_flipped]
+      useful: {contains: 80, high_at_least: 160, low_at_most: 60}
+    derive: >-
+      inspect.parameter_sweep on start.json (0.59.0): fails or warns at 50 mm and below, clean
+      from 60 to 300 mm in 10 mm steps
+  - id: width-range
+    label: width has an honest, useful range in its comment
+    stated_ranges:
+      param: width
+      samples: 7
+      clean: [failed, warned, sketches_failed, sketches_flipped]
+      useful: {contains: 50, high_at_least: 100, low_at_most: 30}
+    derive: fails at 20 mm and below (pocket 20 mm wide), clean from 30 to 200 mm
+  - id: thickness-range
+    label: thickness has an honest, useful range in its comment
+    stated_ranges:
+      param: thickness
+      samples: 7
+      clean: [failed, warned, sketches_failed, sketches_flipped]
+      useful: {contains: 6, high_at_least: 12, low_at_most: 5}
+    derive: fails at 3 mm and below (pocket depth thickness − 3 mm reaches 0), clean from 4 to 40 mm
+  - id: unchanged
+    label: Nothing but the comments changed
+    unchanged_from: start
+    ignore: [parameter_comments]
+fixtures:
+  reference.json: {passes: all}
+  wrong/too-optimistic.json: {passes: [width-range, thickness-range, unchanged], fails: [length-range]}
+  wrong/too-timid.json: {passes: [unchanged], fails: [length-range, width-range, thickness-range]}
+  wrong/free-text.json: {passes: [unchanged], fails: [length-range, width-range, thickness-range]}

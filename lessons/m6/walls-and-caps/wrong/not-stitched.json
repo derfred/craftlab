@@ -1,0 +1,15 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"w","expression":"60 mm"}},
+ {"command":"parameters.add","params":{"name":"d","expression":"40 mm"}},
+ {"command":"parameters.add","params":{"name":"h","expression":"30 mm"}},
+ {"command":"parameters.add","params":{"name":"r","expression":"8 mm"}},
+ {"command":"sketch.create","params":{"plane":"XY","name":"Outline"}},
+ {"command":"sketch.rectangle.rounded","params":{"p0":["-w/2","-d/2"],"p1":["w/2","d/2"],"radius":"r"}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"surface.extrude","params":{"sketch":"Outline","distance":"h","name":"Walls","body_name":"Block"}},
+ {"command":"surface.patch","params":{"sketch":"Outline","name":"Bottom","body_name":"Bottom"}},
+ {"command":"sketch.create","params":{"plane":"XY","offset":"h","name":"Lid outline"}},
+ {"command":"sketch.rectangle.rounded","params":{"p0":["-w/2","-d/2"],"p1":["w/2","d/2"],"radius":"r"}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"surface.patch","params":{"sketch":"Lid outline","name":"Top","body_name":"Top"}}
+]}

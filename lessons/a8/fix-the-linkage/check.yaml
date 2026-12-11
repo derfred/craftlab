@@ -1,0 +1,32 @@
+units: mm                      # angles in deg
+checks_from:
+  lesson: m8.four-bar-linkage
+  only: [grounded, pins, loop-closes, dof, study, path]
+checks:
+  - id: answer
+    label: The review names the three defects
+    metadata_answer:
+      key: org.craftlab.review
+      list: defects
+      items: [Frame:1, Rocker-coupler pin, Rocker pin]   # compared as a set
+    derive: >-
+      Planted in start.json: Crank:1 grounded and Frame:1 not (the frame is the one that must be
+      grounded, so its grounding is the defect; "Crank:1" is accepted as the same item); the
+      closing pin made without Flip (a conflict, off by 0 mm and 180°); Rocker pin limited to
+      −20…20°, which stops the crank after about 63° once the other two are fixed.
+    accept: {"Crank:1": "Frame:1"}
+  - id: rest-pose
+    label: The crank is back at 0
+    joint_value: {joint: Crank pin, value: 0}
+    tol: 0.01
+advice:
+  - id: partial
+    when: {fails: path, passes: loop-closes}
+    say: >-
+      The loop closes but the crank does not turn all the way. Ask the agent to drive Crank pin to
+      360 and read stopped_by_loop: which joint stops it, and why.
+fixtures:
+  reference.json: {passes: all}
+  start.json: {passes: [pins, study, rest-pose], fails: [grounded, loop-closes, dof, path, answer]}
+  wrong/missed-the-limits.json: {passes: [grounded, pins, loop-closes, dof, study, rest-pose], fails: [path, answer]}
+  wrong/fixed-but-no-answer.json: {passes: [grounded, pins, loop-closes, dof, study, path, rest-pose], fails: [answer]}

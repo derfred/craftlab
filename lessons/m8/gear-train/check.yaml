@@ -1,0 +1,62 @@
+units: mm                      # angles in deg
+checks:
+  - id: components
+    label: Frame and four gear components
+    components: {required: [Frame, Input gear, Big gear, Small gear, Output gear]}
+  - id: volume
+    label: "Total volume 84,209.9 mm³"
+    volume: 84209.86
+    tol: 0.1%
+    derive: >-
+      Plate 135·70·5 = 47250, by hand. Gears measured from reference.json on 0.59.0: 20 teeth
+      1720.55, 60 teeth 16759.38 (involute flanks), so 47250 + 2·1720.55 + 2·16759.38 = 84209.86.
+    sanity: >-
+      Each gear lies between its root disc and its tip disc, less the bore, times 6 mm: 20 teeth
+      (π·8.75² − π·2.5²)·6 = 1325 … (π·11² − π·2.5²)·6 = 2163; 60 teeth 15475 … 17997.
+  - id: grounded
+    label: The frame is grounded, and nothing else
+    grounded: {exactly: [Frame:1]}
+  - id: shafts
+    label: Three revolute shafts and one rigid compound joint
+    joint_count: {revolute: 3, rigid: 1}
+  - id: couplings
+    label: Two gear couplings of ratio −1/3
+    links:
+      - {a: Input shaft, b: Middle shaft, coupling: gear, ratio: -0.33333}
+      - {a: Middle shaft, b: Output shaft, coupling: gear, ratio: -0.33333}
+    tol: 0.0001
+    derive: a gear coupling turns b ra/rb as far as a, the other way; 20/60 = 1/3
+  - id: study
+    label: Motion study Input turn keys Input shaft 0 → 360° over 36 steps
+    study: {name: Input turn, steps: 36, keys: [{joint: Input shaft, points: [[0, 0], [36, 360]]}]}
+  - id: middle-ratio
+    label: "One input turn: the middle shaft turns −120°"
+    plot: {study: Input turn, joint: Middle shaft, samples: 5}
+    expect: {values: [0, -30, -60, -90, -120]}
+    tol: 0.01
+    derive: 360·(−20/60) = −120, a quarter of it per sample
+  - id: output-ratio
+    label: "One input turn: the output turns +40° (9 : 1, same direction)"
+    plot: {study: Input turn, joint: Output shaft, samples: 5}
+    expect: {values: [0, 10, 20, 30, 40]}
+    tol: 0.01
+    derive: 360·(−20/60)·(−20/60) = 360/9 = 40
+  - id: no-collisions
+    label: No two gears collide over the turn
+    interference: {study: Input turn, occurrences: [Input gear:1, Big gear:1, Small gear:1, Output gear:1], samples: 13, budget_s: 300}
+    expect: {clear: true}
+    derive: >-
+      A 60-tooth gear has a tooth every 6°; turning it half a pitch (3°) puts a gap opposite the
+      20-tooth gear's tooth. The small gear turns with the big one (3°), which moves its contact by
+      3·20/60 = 1° on the output gear, so the output needs 3 − 1 = 2°. Measured clear on 0.59.0;
+      with 0° the pairs collide at every sample.
+advice:
+  - id: phase
+    when: {fails: no-collisions, passes: output-ratio}
+    say: >-
+      The ratio is right but teeth pass through each other. Edit the gear's joint and turn the
+      gear by half a tooth (3° for 60 teeth), then run the collision check again.
+fixtures:
+  reference.json: {passes: all}
+  wrong/radii-swapped.json: {passes: [components, volume, grounded, shafts, study, middle-ratio], fails: [couplings, output-ratio, no-collisions]}
+  wrong/output-driven-by-input.json: {passes: [components, volume, grounded, shafts, study, middle-ratio], fails: [couplings, output-ratio, no-collisions]}

@@ -1,0 +1,46 @@
+# This lesson happens in a terminal with a terminal agent. `terminal:` actions are provisional
+# (see a6.scripts-and-sweeps): a recorded terminal pane, commands typed visibly.
+# The demo is not an agent run: it replays reference.handin, so it is deterministic. The agent
+# conversation itself is not recorded; the lesson text describes it.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - terminal: {cwd: "{tmp}/flange-family", shell: bash, copy_from: reference.handin}   # provisional
+
+scenes:
+  demo:
+    start: none                  # provisional: no design; the app window is not shown
+    intro: "Goal: twelve variants, one design, and a check CI runs on every push."
+    steps:
+      - id: files
+        caption: "What the agent made: the design, the table, the check, the CI file."
+        still: true
+        do:
+          - terminal: {type: "ls -A && head -4 variants.csv"}
+      - id: one
+        caption: "One variant by hand: --param sets od, n and t before the features replay."
+        do:
+          - terminal: {type: "solidcraft-cli eval part.json --param od=120mm --param n=6 --param t=12mm --quiet --json-out m.json && jq .total.mass_g m.json", expect_output: "336.88"}
+      - id: check
+        caption: check-variants builds all twelve and compares each mass with the table.
+        still: true
+        do:
+          - terminal: {type: "./check-variants", expect_exit: 0, expect_output: "12 of 12 variants pass"}
+    end:
+      expect: {check: pass}
+
+  hint-break:
+    start: none
+    steps:
+      - id: break
+        caption: "Change one mass by 5 % …"
+        do:
+          - terminal: {type: "sed -i 's/149.944/157.441/' variants.csv"}
+      - id: red
+        caption: "… and the check must fail. If it passes, it isn't checking masses."
+        still: true
+        do:
+          - terminal: {type: "./check-variants; echo exit $?", expect_output: "exit 1"}
+      - id: restore
+        caption: Put it back.
+        do:
+          - terminal: {type: "git checkout variants.csv"}

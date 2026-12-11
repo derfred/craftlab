@@ -1,0 +1,28 @@
+units: mm
+checks_from:                      # provisional: these items are m3.l-bracket's, unchanged
+  lesson: m3.l-bracket
+  ids: [bodies, volume, size, faces, holes, mass, params, wider, thicker]
+checks:
+  - id: matches-spec
+    label: Same shape and position as the reference
+    same_as_reference: {tol: 0.01}
+  - id: taller
+    label: "Change test: height 40 → 60 mm, the upright's holes stay 12 mm below the top"
+    change: {height: 60 mm}
+    expect: {volume: 31065.73, tol: 0.05%, same_as_reference: {tol: 0.01}, rebuild: clean}
+    derive: 25065.73 + 20·5·60 (the upright's flat part grows; bends, gusset, holes, chamfers unchanged) = 31065.73
+advice:
+  - id: numbers-typed
+    when: {fails: [taller], passes: [params]}
+    say: >-
+      The parameters exist, but the upright's holes stayed put when height changed: their Z is
+      a number. Ask the agent which inputs of the hole features are plain numbers.
+  - id: no-params
+    when: {fails: [params]}
+    say: >-
+      The agent built a static shape. That is the expected first attempt: go on to step 3.
+fixtures:
+  reference.json: {passes: all}          # a copy of m3.l-bracket/reference.json
+  wrong/static-numbers.json: {passes: [bodies, volume, size, faces, holes, mass, matches-spec], fails: [params, wider, thicker, taller]}
+  wrong/upright-hole-pinned.json: {passes: [bodies, volume, size, faces, holes, mass, params, wider, thicker, matches-spec], fails: [taller]}
+  m3.l-bracket/wrong/holes-typed.json: {fails: [params, wider]}

@@ -1,0 +1,17 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"shaft_d","expression":"10 mm","comment":"shaft diameter"}},
+ {"command":"parameters.add","params":{"name":"bore_d","expression":"10.2 mm","comment":"bearing block bore: shaft_d + 0.2 mm clearance"}},
+ {"command":"parameters.add","params":{"name":"shaft_z","expression":"30 mm","comment":"shaft centre height above the bottom of the base"}},
+ {"command":"parameters.add","params":{"name":"pulley_d","expression":"50 mm","comment":"pulley outside diameter"}},
+ {"command":"solid.box","params":{"length":120,"width":60,"height":10,"body_name":"Base","name":"Base"}},
+ {"command":"solid.box","params":{"length":20,"width":40,"height":30,"corner":[10,10,10],"body_name":"Block A","name":"Block A"}},
+ {"command":"solid.cylinder","params":{"diameter":"bore_d","height":24,"base":[8,30,"shaft_z"],"axis":"X","operation":"cut","targets":["Block A"],"name":"Bore A"}},
+ {"command":"solid.box","params":{"length":20,"width":40,"height":30,"corner":[90,10,10],"body_name":"Block B","name":"Block B"}},
+ {"command":"solid.cylinder","params":{"diameter":9.8,"height":24,"base":[88,30,"shaft_z"],"axis":"X","operation":"cut","targets":["Block B"],"name":"Bore B"}},
+ {"command":"solid.cylinder","params":{"diameter":"shaft_d","height":130,"base":[-5,30,"shaft_z"],"axis":"X","operation":"new","body_name":"Shaft","name":"Shaft"}},
+ {"command":"solid.cylinder","params":{"diameter":"pulley_d","height":8,"base":[56,30,"shaft_z"],"axis":"X","operation":"new","body_name":"Pulley","name":"Pulley"}},
+ {"command":"solid.cylinder","params":{"diameter":"shaft_d","height":10,"base":[55,30,"shaft_z"],"axis":"X","operation":"cut","targets":["Pulley"],"name":"Pulley bore"}},
+ {"command":"component.from_bodies","params":{"bodies":["Base","Block A","Block B","Shaft","Pulley"]}},
+ {"command":"timeline.redefine","params":{"feature":"Bore B","command":"solid.cylinder","params":{"diameter":"bore_d","height":24,"base":[88,30,"shaft_z"],"axis":"X","operation":"cut","targets":["Block B"]}}},
+ {"command":"parameters.change","params":{"name":"pulley_d","expression":"36 mm"}}
+]}

@@ -1,0 +1,45 @@
+units: mm
+# t = tan(draft). Body: a block whose four sides lean in by t per mm of height from the bottom
+# (neutral plane z = 0), H = 20: a prismatoid, V = H/6·(A0 + 4·Am + A1) with
+#   A0 = 60·40, Am = (60 − H·t)(40 − H·t), A1 = (60 − 2H·t)(40 − 2H·t).
+# Boss above the top (z 20 to 28): a frustum from r0 = 6 to r1 = 6 − 8·t, π·8/3·(r0² + r0·r1 + r1²).
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: draft-all
+    label: Every side face has at least 1.4° draft towards +Z
+    draft: {body: Cover, pull: [0, 0, 1], min_deg: 1.4, faces: sides}
+    derive: the spec's 1.5°, less 0.1° for rounding; a vertical face is 0°, the boss's cylinder 0°
+  - id: draft-not-too-much
+    label: No side face has more than 1.6°
+    draft: {body: Cover, pull: [0, 0, 1], max_deg: 1.6, faces: sides}
+  - id: volume
+    label: Volume 47,833.43 mm³
+    volume: 47833.43
+    tol: 0.05%
+    derive: >-
+      t = tan 1.5° = 0.0261859; prismatoid 20/6·(2400 + 4·59.47628·39.47628 + 58.95256·38.95256)
+      = 46959.88; frustum π·8/3·(36 + 6·5.79051 + 5.79051²) = 873.56; total 47833.43
+  - id: size
+    label: Overall size 60 × 40 × 28 mm
+    bbox: [60, 40, 28]
+    orientation: any
+    tol: 0.01
+  - id: more-draft
+    label: "Change test: draft 1.5° → 3°, every side face follows"
+    change: {draft: 3 deg}
+    expect:
+      rebuild: clean
+      volume: 46776.01
+      draft: {body: Cover, pull: [0, 0, 1], min_deg: 2.9, max_deg: 3.1, faces: sides}
+      tol: {volume: 0.05%}
+    derive: the same formulas with t = tan 3° = 0.0524078; prismatoid 45932.99 + frustum 843.03 = 46776.01
+advice:
+  - id: typed-angle
+    when: {fails: more-draft, passes: draft-all}
+    say: A draft was given as 1.5 deg instead of draft, so it didn't follow the change.
+fixtures:
+  reference.json: {passes: all}
+  wrong/boss-left-straight.json: {passes: [bodies, draft-not-too-much, size], fails: [draft-all, volume, more-draft]}
+  wrong/angles-typed.json: {passes: [bodies, draft-all, draft-not-too-much, volume, size], fails: [more-draft]}

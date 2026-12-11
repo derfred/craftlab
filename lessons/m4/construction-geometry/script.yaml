@@ -1,0 +1,152 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 7}   # the six parameters and the block, built offscreen
+    intro: "Goal: a clevis block whose slot and cross hole stay centred when the block gets longer."
+    steps:
+      - id: block
+        caption: The block, length × width × height, with a corner at the origin. Its centre is not on any origin plane.
+        do:
+          - view: iso
+          - view: fit
+      - id: midplane
+        caption: "Midplane (Construct group): pick the two end faces."
+        still: true
+        do:
+          - open: construct.plane.midplane
+          - pick: {input: a, target: {face: {body: Clevis, normal: -X}}}
+          - pick: {input: b, target: {face: {body: Clevis, normal: +X}}}
+          - fill: {name: Mid}
+          - ok
+      - id: sketch
+        caption: Sketch on the new plane. Its x runs along the width, its y up.
+        do:
+          - open: sketch.create
+          - click: {row: Mid}
+          - wait: {for: {handle: "toolbar:sketch.finish"}}
+      - id: slot-rect
+        caption: "A rectangle wider than the block, from slot_depth below the top to above it: width + 10 mm, slot_depth + 5 mm."
+        still: true
+        do:
+          - open: sketch.rectangle.two_point
+          - click: {sketch: [-5, 10]}
+          - click: {sketch: [45, 35]}
+          - open: sketch.dimension
+          - click: {sketch: [20, 10]}
+          - click: {sketch: [20, 4]}
+          - type: width + 10 mm
+          - key: Enter
+          - click: {sketch: [45, 22]}
+          - click: {sketch: [51, 22]}
+          - type: slot_depth + 5 mm
+          - key: Enter
+      - id: slot-place
+        caption: "Tie its corner to the origin: 5 mm across, height - slot_depth up."
+        do:
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [-5, 10]}
+          - click: {sketch: [-3, -6]}
+          - type: 5 mm
+          - key: Enter
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [-5, 10]}
+          - click: {sketch: [-11, 5]}
+          - type: height - slot_depth
+          - key: Enter
+          - expect: {sketch_dof: 0}
+          - click: toolbar:sketch.finish
+      - id: slot-cut
+        caption: "Extrude, Cut, direction Symmetric, distance slot_w: half each side of the midplane."
+        still: true
+        do:
+          - open: solid.extrude
+          - choose: {Operation: Cut, Direction: Symmetric}
+          - fill: {Distance: slot_w}
+          - ok
+      - id: hole
+        caption: "The cross hole on the same plane: a circle pin_d at width / 2 across, height - 8 mm up, extruded symmetric through."
+        do:
+          - open: sketch.create
+          - click: {row: Mid}
+          - open: sketch.circle.center
+          - click: {sketch: [20, 22]}
+          - click: {sketch: [24, 22]}
+          - open: sketch.dimension
+          - click: {sketch: [24, 22]}
+          - click: {sketch: [28, 26]}
+          - type: pin_d
+          - key: Enter
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [20, 22]}
+          - click: {sketch: [10, -6]}
+          - type: width / 2
+          - key: Enter
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [20, 22]}
+          - click: {sketch: [-6, 11]}
+          - type: height - 8 mm
+          - key: Enter
+          - click: toolbar:sketch.finish
+          - open: solid.extrude
+          - choose: {Operation: Cut, Direction: Symmetric}
+          - fill: {Distance: length + 2 mm}
+          - ok
+      - id: test
+        caption: The test. length 60 → 80 mm, and the midplane, the slot and the hole move to the new centre.
+        still: true
+        do:
+          - open: parameters.change
+          - fill: {param:length: 80 mm}
+          - ok
+          - wait: {for: idle}
+          - view: front
+          - callout: {target: {row: Mid}, text: "still halfway", ms: 2500}
+      - id: back
+        caption: Back to 60 mm.
+        do:
+          - open: parameters.change
+          - fill: {param:length: 60 mm}
+          - ok
+    end:
+      expect: {check: pass}
+
+  hint-midplane:
+    start: {reference_until: 7}
+    steps:
+      - id: pick
+        caption: Midplane takes two faces. Pick both end faces of the block.
+        do:
+          - view: iso
+          - open: construct.plane.midplane
+          - pick: {input: a, target: {face: {body: Clevis, normal: -X}}}
+          - pick: {input: b, target: {face: {body: Clevis, normal: +X}}}
+          - ok
+      - id: follows
+        caption: Change length, and the plane stays halfway.
+        do:
+          - open: parameters.change
+          - fill: {param:length: 90 mm}
+          - ok
+          - pause: 1500
+          - shortcut: Ctrl+Z
+
+  hint-slot:
+    start: {reference_until: 9}   # parameters, block, midplane, sketch open on it
+    steps:
+      - id: rect
+        caption: Draw the slot's rectangle on the midplane, wider than the block.
+        do:
+          - open: sketch.rectangle.two_point
+          - click: {sketch: [-5, 10]}
+          - click: {sketch: [45, 35]}
+      - id: sym
+        caption: Finish, then Extrude Cut with direction Symmetric and distance slot_w.
+        do:
+          - click: toolbar:sketch.finish
+          - open: solid.extrude
+          - choose: {Operation: Cut, Direction: Symmetric}
+          - fill: {Distance: slot_w}
+          - callout: {target: dialog:Direction, text: "half each side", ms: 2500}

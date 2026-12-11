@@ -1,0 +1,26 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+  - model_server: {kind: ollama, model: "gemma4"}    # provisional
+
+scenes:
+  demo:
+    start: blank
+    deterministic: false
+    intro: "bench-assistant runs a task in the app: a new design, a new chat, one prompt, a check."
+    steps:
+      - id: terminal
+        caption: In a terminal, bench-assistant connects to the app's control port.
+        still: true
+        do:
+          - terminal: {run: "solidcraft-cli bench-assistant --connect 127.0.0.1:9271 --base-url http://localhost:11434/v1 --model gemma4 --tasks 1 --json bench-gemma4.json", show: true}   # provisional action
+      - id: task
+        caption: Each task starts from a new design and a new chat. The model gets one prompt.
+        do:
+          - assistant: {wait: done, timeout_s: 300}
+          - view: iso
+      - id: result
+        caption: The command checks the design and writes the report, one row per task.
+        still: true
+        do:
+          - terminal: {wait: exit, show: true}

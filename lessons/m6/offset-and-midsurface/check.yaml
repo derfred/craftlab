@@ -1,0 +1,61 @@
+units: mm
+checks:
+  - id: bodies
+    label: Two solids (Tray, Tray 3mm) and one surface (Mid)
+    body_count: {solid: 2, surface: 1}
+  - id: mid-area
+    label: The midsurface covers the floor and four walls (14,732 mm²)
+    area: 14732
+    body: Mid
+    tol: 0.01%
+    derive: >-
+      midplanes 1 mm inside the 100 × 60 × 30 box: floor 98 · 58 = 5684 at Z = 1; walls up to
+      Z = 30, 29 high: 2 · 98 · 29 + 2 · 58 · 29 = 9048; 5684 + 9048 = 14732
+  - id: volume
+    label: Tray 3mm's volume 44,223 mm³
+    volume: 44223
+    body: Tray 3mm
+    tol: 0.05%
+    derive: >-
+      outside (98 + 3)(58 + 3)(29 + 1.5) = 101 · 61 · 30.5 = 187910.5; inside
+      (98 − 3)(58 − 3)(29 − 1.5) = 95 · 55 · 27.5 = 143687.5; 187910.5 − 143687.5 = 44223
+  - id: size
+    label: Tray 3mm is 101 × 61 × 30.5 mm
+    bbox: [101, 61, 30.5]
+    body: Tray 3mm
+    tol: 0.01
+    derive: 98 + 3, 58 + 3; Z from 1 − 1.5 = −0.5 to 30
+  - id: centred
+    label: Tray 3mm is centred on the old walls (its bottom at Z = −0.5)
+    bbox_min: [-50.5, -30.5, -0.5]
+    body: Tray 3mm
+    tol: 0.01
+    derive: symmetric thicken about the midplane at Z = 1 puts the floor's underside at 1 − 1.5
+  - id: params
+    label: wall exists and drives the thickness
+    parameters: {required: [wall], must_drive: true}
+  - id: thicker
+    label: "Change test: wall 3 → 4 mm"
+    change: {wall: 4 mm}
+    expect: {volume: 58992, body: Tray 3mm, tol: 0.05%, rebuild: clean}
+    derive: 102 · 62 · 31 − 94 · 54 · 27 = 196044 − 137052 = 58992
+advice:
+  - id: one-sided
+    when: {fails: centred}
+    say: >-
+      The new tray is not centred on the old walls: Thicken put the whole thickness on one side.
+      Turn on Symmetric.
+fixtures:
+  reference.json: {passes: all}
+  wrong/one-sided.json: {passes: [bodies, mid-area, params], fails: [volume, size, centred, thicker]}
+  wrong/number-not-parameter.json: {passes: [bodies, mid-area, volume, size, centred], fails: [params, thicker]}
+stretch:
+  checks:
+    - id: envelope
+      label: A 1 mm clearance envelope of 15,600 mm²
+      area: 15600
+      body: {surface: true, created_by: OffsetSurfaceFeature}
+      tol: 0.01%
+      derive: >-
+        planes move exactly and keep their size: floor 100 · 60 + walls 2 · 100 · 30 + 2 · 60 · 30
+        = 6000 + 6000 + 3600 = 15600

@@ -1,0 +1,43 @@
+units: mm
+# With no pocket: V0 = 100·60·8 − 4·π·2²·8 = 48000 − 402.12 = 47597.88 mm³.
+# Target: 100 g / 2.7 g/cm³ = 37037.04 mm³, so pocket_depth = (47597.88 − 37037.04) / (80·40)
+# = 3.3003 mm; ± 0.5 g is ± 185.2 mm³, so any depth from 3.2424 to 3.3581 mm passes.
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: material
+    label: The body is Aluminum
+    material: {body: Mount, is: Aluminum}
+  - id: mass
+    label: Mass 100 g ± 0.5 g
+    mass: 100
+    tol: 0.5
+    derive: 2.7 g/cm³ · (47597.88 − 3200·pocket_depth) mm³ = 100 g at pocket_depth = 3.3003 mm
+  - id: sizes-kept
+    label: length, width, thickness and rim are unchanged
+    parameters: {values: {length: 100 mm, width: 60 mm, thickness: 8 mm, rim: 10 mm}}
+  - id: size
+    label: Overall size 100 × 60 × 8 mm
+    bbox: [100, 60, 8]
+    orientation: any
+    tol: 0.01
+advice:
+  - id: default-material
+    when: {fails: material}
+    say: >-
+      The mass shown is for the Default material, 1.29 g/cm³. Assign Aluminum first (Physical
+      Material), then read the mass.
+fixtures:
+  reference.json: {passes: all}
+  wrong/default-material.json: {passes: [bodies, sizes-kept, size], fails: [material, mass]}
+  wrong/thinner-plate.json: {passes: [bodies, material, mass], fails: [sizes-kept, size]}
+stretch:
+  checks:
+    - id: stretch-longer
+      label: "Change test: length 100 → 140 mm, still 100 g"
+      change: {length: 140 mm}
+      expect: {rebuild: clean, mass: 100, tol: 0.5}
+      derive: pocket_depth follows from the expression; 2.7 · 37037.04 mm³ = 100 g at any length
+  fixtures:
+    right/stretch-rule.json: {passes: all}   # also passes every base check

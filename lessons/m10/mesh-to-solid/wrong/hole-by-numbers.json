@@ -1,0 +1,6 @@
+{"commands":[
+ {"command":"file.insert_mesh","params":{"path":"angle.stl"}},
+ {"command":"component.activate","params":{"component":"angle"}},
+ {"command":"mesh.convert","params":{"body":"angle","name":"Converted"}},
+ {"command":"solid.hole","params":{"position":[31,8,10],"diameter":5,"name":"FlangeHole"}}
+]}

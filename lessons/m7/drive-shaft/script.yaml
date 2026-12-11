@@ -1,0 +1,88 @@
+# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 7}   # parameters and the three joined cylinders
+    intro: "Goal: a stepped shaft with a splined end and a timing pulley on its journal."
+    steps:
+      - id: shaft
+        caption: "The stepped shaft: body, spline end on top, journal below. All lengths are parameters."
+        still: true
+        do:
+          - view: front
+      - id: spline
+        caption: "Shaft Spline: the Ø19 face, then the end it starts from. Involute, 18 teeth, module 1."
+        do:
+          - view: iso
+          - zoom: {world: [0, 0, 72], factor: 3}
+          - open: shaft_spline.insert
+          - pick: {input: Shaft face, target: {face: {body: Shaft, at: [9.5, 0, 72]}}}
+          - pick: {input: Start, target: {face: {body: Shaft, normal: +Z, at: [0, 0, 85]}}}
+          - choose: {Type: Involute}
+          - fill: {Teeth: 18, Module: 1, Length: spline_l, Side clearance: 0.05, Tip clearance: 0.2}
+          - ok
+      - id: figures
+        caption: "Its result: pitch diameter 18 (teeth × module), major 19, minor 16.3."
+        still: true
+        do:
+          - callout: {target: {world: [0, 0, 85]}, text: "pitch Ø18 = 18 × 1", ms: 2500}
+      - id: pulley
+        caption: "Insert Pulley: GT2, 20 teeth, bore 8. It arrives at the origin, inside the shaft."
+        do:
+          - zoom: fit
+          - open: pulley.insert
+          - choose: {Profile: GT2}
+          - fill: {Teeth: 20, Bore diameter: 8}
+          - ok
+      - id: move
+        caption: "Move the pulley's occurrence down by journal_l: the parameter, not 15."
+        do:
+          - click: "row:Pulley"
+          - open: occurrence.move
+          - fill: {Z: "-journal_l"}
+          - ok
+      - id: check
+        caption: "Interference: none. The pulley sits on the journal's end."
+        still: true
+        do:
+          - view: front
+          - open: inspect.interference
+          - click: "button:All bodies"
+          - ok
+          - expect: {interference: {count: 0}}
+    end:
+      expect: {check: pass}
+
+  hint-spline:
+    start: {reference_until: 7}
+    steps:
+      - id: faces
+        caption: "Two picks: the cylinder to cut, then the end face the spline starts from."
+        do:
+          - view: iso
+          - zoom: {world: [0, 0, 72], factor: 3}
+          - open: shaft_spline.insert
+          - pick: {input: Shaft face, target: {face: {body: Shaft, at: [9.5, 0, 72]}}}
+          - pick: {input: Start, target: {face: {body: Shaft, normal: +Z, at: [0, 0, 85]}}}
+          - choose: {Type: Involute}
+          - fill: {Teeth: 18, Module: 1, Length: spline_l}
+          - ok
+
+  hint-pulley:
+    start: {reference_until: 9}   # the shaft with its spline, the pulley just inserted
+    steps:
+      - id: where
+        caption: "The library pulley starts at the origin, overlapping the shaft's body."
+        do:
+          - view: front
+          - callout: {target: {world: [0, 0, 4.5]}, text: "inside the shaft", ms: 2000}
+      - id: move
+        caption: "Move its occurrence by -journal_l. Change journal_l and it follows."
+        do:
+          - click: "row:Pulley"
+          - open: occurrence.move
+          - fill: {Z: "-journal_l"}
+          - ok

@@ -1,0 +1,40 @@
+units: mm
+assets: [fan40.sc]              # provisional: built from assets/fan40.json, placed next to the design
+checks:
+  - id: plate-volume
+    label: Plate volume 5,318.27 mm³
+    volume: {body: Plate, value: 5318.27}
+    tol: 0.05%
+    derive: 50·50·4 − π·19²·4 − 4·π·1.7²·4 = 10000 − 4536.46 − 145.27 = 5318.27
+  - id: linked
+    label: The fan is a linked component of fan40.sc
+    links: {count: 1, file: fan40.sc, found: true}
+  - id: seated
+    label: The fan stands on the plate (its bottom at z = 4)
+    bbox: {body: Fan, min: [-20, -20, 4], max: [20, 20, 14]}
+    tol: 0.01
+  - id: lined-up
+    label: The plate's four screw holes are coaxial with the fan's
+    coaxial: {body: Plate, with: Fan, diameter: 3.4, count: 4}
+    tol: 0.01
+  - id: no-overlap
+    label: No interference
+    interference: {count: 0}
+  - id: params
+    label: plate_size, plate_t and hole_pitch exist and drive the model
+    parameters: {required: [plate_size, plate_t, hole_pitch], must_drive: true}
+  - id: thicker
+    label: "Change test: plate_t 4 → 6 mm, plate_size 50 → 60 mm"
+    change: {plate_t: 6 mm, plate_size: 60 mm}
+    expect:
+      rebuild: clean
+      volume: {body: Plate, value: 14577.41}
+      tol: 0.05%
+      interference: {count: 0}
+      bbox: {body: Fan, min: [-20, -20, 6], max: [20, 20, 16]}
+      coaxial: {body: Plate, with: Fan, diameter: 3.4, count: 4}
+    derive: 60·60·6 − π·19²·6 − 4·π·1.7²·6 = 21600 − 6804.69 − 217.90 = 14577.41
+fixtures:
+  reference.json: {passes: all}
+  wrong/placed-by-number.json: {passes: [plate-volume, linked, seated, lined-up, no-overlap, params], fails: [thicker]}
+  wrong/holes-off-pitch.json: {passes: [plate-volume, linked, seated, no-overlap, params], fails: [lined-up, thicker]}

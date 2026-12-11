@@ -1,0 +1,47 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+  - agent: {kind: api, name: Demo model, base_url: "http://127.0.0.1:11434/v1", model: qwen3:8b}   # provisional
+
+scenes:
+  demo:
+    start: start                      # the Sample Plate
+    deterministic: false
+    intro: "The agent explains the Sample Plate, changes it, and the change is undone in one step."
+    steps:
+      - id: open
+        caption: Open the Assistant and start a new chat. Tick Attach view.
+        do:
+          - shortcut: Ctrl+Shift+A
+          - click: agent_chat:connect
+          - wait: {for: {handle: agent_chat:input}, timeout_ms: 30000}
+          - check: {agent_chat:attach: true}
+      - id: explain
+        caption: Ask for an explanation. Read it against the History.
+        still: true
+        do:
+          - assistant: {send: "Explain how this design is built, step by step, in the order of its History: what each sketch and feature does and which parameters drive it. Don't change anything."}
+          - assistant: {wait: done, timeout_s: 180}
+          - expect: {check: {pass: [same-history]}}
+      - id: change
+        caption: Now a change. The card says how many changes, and that they are one undo step.
+        still: true
+        do:
+          - assistant: {send: "Make the boss 20 mm tall instead of 14 mm."}
+          - assistant: {wait: done, timeout_s: 180}
+          - expect: {check: {fail: [same-history]}}
+          - view: iso
+      - id: bore
+        caption: The bore no longer goes through. Its sketch stayed at the old height.
+        do:
+          - section: {plane: XZ, offset: 25}            # provisional action: a section view
+          - pause: 2000
+          - section: off
+      - id: undo
+        caption: Undo these changes. The boss is 14 mm again, and the History is the sample's.
+        still: true
+        do:
+          - click: agent_chat:undo
+          - wait: {for: idle, timeout_ms: 10000}
+    end:
+      expect: {check: {pass: [same-history, same-volume, marker-at-end, agent-changed, undone]}}

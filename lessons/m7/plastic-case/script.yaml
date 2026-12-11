@@ -1,0 +1,127 @@
+# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 14}   # parameters, rule, the shelled base with its lip and four bosses
+    intro: "Goal: a lid that snaps onto the base, and proof that the shut case has no interference."
+    steps:
+      - id: lid
+        caption: "The lid: a new block on top of the base, given the same rule."
+        do:
+          - view: iso
+          - open: solid.box
+          - fill: {Length: L, Width: W, Height: lid_h, Center Z: "H + lid_h/2", Operation: New body, Body name: Lid}
+          - ok
+          - open: plastic.assign_rule
+          - pick: {input: Bodies, target: {body: Lid}}
+          - choose: {Rule: ABS 2mm}
+          - ok
+      - id: lid-shell
+        caption: "Shell it open at the bottom, wall thick."
+        do:
+          - view: bottom
+          - open: solid.shell
+          - pick: {input: Faces, target: {face: {body: Lid, normal: -Z, at: [0, 0, 25]}}}
+          - fill: {Thickness: wall}
+          - ok
+      - id: groove
+        caption: "A groove in the lid's rim, to take the base's lip. The rule adds 0.1 mm of fit."
+        still: true
+        do:
+          - open: plastic.lip
+          - choose: {Type: Groove}
+          - pick: {input: Face, target: {face: {body: Lid, normal: -Z, at: [0, -24, 25]}}}
+          - fill: {Width: 1 mm, Height: 2 mm}
+          - ok
+      - id: snaps
+        caption: "Two snap fits, pointing down, hooks outwards."
+        do:
+          - view: front
+          - open: plastic.snap_fit
+          - fill: {Position: "0, 22.9, 31", Direction: "0, 0, -1", Hook: "0, 1, 0", Length: 12 mm, Thickness: 1.5 mm, Width: 8 mm, Catch depth: 1.5 mm, Catch length: 2 mm}
+          - choose: {Body: Lid}
+          - ok
+          - open: plastic.snap_fit
+          - fill: {Position: "0, -22.9, 31", Direction: "0, 0, -1", Hook: "0, -1, 0", Length: 12 mm, Thickness: 1.5 mm, Width: 8 mm, Catch depth: 1.5 mm, Catch length: 2 mm}
+          - choose: {Body: Lid}
+          - ok
+      - id: clash
+        caption: "Interference: one clash, about 13 mm³. The catches run into the base wall."
+        still: true
+        do:
+          - open: inspect.interference
+          - pick: {input: Bodies, target: {body: Base}}
+          - pick: {input: Bodies, target: {body: Lid}, with: [ctrl]}
+          - ok
+          - expect: {interference: {bodies: [Base, Lid], count: 1}}
+      - id: windows
+        caption: "Cut a window in each long wall where a catch lands."
+        do:
+          - open: solid.box
+          - fill: {Length: 9 mm, Width: 4 mm, Height: 3 mm, Center Y: "W/2 - wall/2", Center Z: 20 mm, Operation: Cut}
+          - pick: {input: Targets, target: {body: Base}}
+          - ok
+          - open: solid.box
+          - fill: {Length: 9 mm, Width: 4 mm, Height: 3 mm, Center Y: "-(W/2 - wall/2)", Center Z: 20 mm, Operation: Cut}
+          - pick: {input: Targets, target: {body: Base}}
+          - ok
+      - id: fit
+        caption: "Check again: no interference. The case shuts."
+        still: true
+        do:
+          - open: inspect.interference
+          - pick: {input: Bodies, target: {body: Base}}
+          - pick: {input: Bodies, target: {body: Lid}, with: [ctrl]}
+          - ok
+          - expect: {interference: {bodies: [Base, Lid], count: 0}}
+    end:
+      expect: {check: pass}
+
+  hint-bosses:
+    start: {reference_until: 5}   # the parameters only
+    steps:
+      - id: rule
+        caption: "Make the rule first: ABS, 2 mm walls. Its 2° draft goes into every boss."
+        do:
+          - open: plastic.manage_rules
+          - click: "button:New from…"
+          - choose: {From: ABS (1.5mm)}
+          - fill: {Name: ABS 2mm, Thickness: 2 mm}
+          - check: {Active: true}
+          - ok
+      - id: base
+        caption: "Base block, assigned to the rule, shelled open at the top."
+        do:
+          - cut_to: {reference_until: 9}
+          - view: iso
+      - id: boss
+        caption: "A boss stands on the floor: Ø7, 10 high, a 2.5 mm hole. It comes out slightly tapered."
+        still: true
+        do:
+          - open: plastic.boss
+          - fill: {Position: "30, 15, 2", Diameter: 7 mm, Height: 10 mm, Hole diameter: 2.5 mm}
+          - ok
+          - callout: {target: {world: [30, 15, 12]}, text: "2° draft from the rule", ms: 2000}
+
+  hint-snap:
+    start: {reference_until: 20}   # both parts, lip and groove, no snap fits or windows yet
+    steps:
+      - id: snap
+        caption: "The arm hangs 0.6 mm inside the base wall; its catch reaches 1.5 mm outwards."
+        do:
+          - view: front
+          - open: plastic.snap_fit
+          - fill: {Position: "0, 22.9, 31", Direction: "0, 0, -1", Hook: "0, 1, 0", Length: 12 mm, Thickness: 1.5 mm, Width: 8 mm, Catch depth: 1.5 mm, Catch length: 2 mm}
+          - choose: {Body: Lid}
+          - ok
+      - id: check
+        caption: "Interference finds where the catch runs into the wall. That is where the window goes."
+        still: true
+        do:
+          - open: inspect.interference
+          - pick: {input: Bodies, target: {body: Base}}
+          - pick: {input: Bodies, target: {body: Lid}, with: [ctrl]}
+          - ok

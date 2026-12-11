@@ -1,0 +1,61 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: a 4 mm deep pocket with a 3 mm wall, made from the block's own edges."
+    steps:
+      - id: face
+        caption: Create Sketch, then click the top face. Its edges come into the sketch, linked.
+        still: true
+        do:
+          - view: iso
+          - open: sketch.create
+          - click: {face: {body: Tray, normal: +Z}}
+          - callout: {target: {sketch: [0, 30]}, text: linked edges, ms: 2000}
+      - id: offset
+        caption: "Offset: pick one edge, the chain follows. Click inside, wall = 3."
+        do:
+          - open: sketch.offset
+          - click: {sketch: [0, 30]}
+          - click: {sketch: [0, 0]}
+          - type: wall = 3
+          - key: Enter
+      - id: cut
+        caption: Finish Sketch. Extrude the inner region as a cut, depth = 4, into the block.
+        still: true
+        do:
+          - open: sketch.finish
+          - open: solid.extrude
+          - pick: {input: Profiles, target: {world: [0, 0, 10]}}
+          - choose: {Operation: Cut}
+          - fill: {ui.distance: depth = 4}
+          - choose: {Direction: Reverse}
+          - ok
+      - id: follow
+        caption: The test. length = 100 mm, and the pocket follows.
+        do:
+          - open: parameters.change
+          - fill: {param:length: 100 mm}
+          - ok
+          - pause: 1500
+          - open: parameters.change
+          - fill: {param:length: 80 mm}
+          - ok
+    end:
+      expect: {check: pass}
+
+  hint-offset:
+    start: {reference_until: 9}        # start.json and the sketch on the top face
+    steps:
+      - id: offset
+        caption: One edge picks the whole outline. The offset gets one dimension, named here.
+        do:
+          - open: sketch.offset
+          - click: {sketch: [0, 30]}
+          - click: {sketch: [0, 0]}
+          - type: wall = 3
+          - key: Enter
+          - callout: {target: {sketch: [0, 27]}, text: "3 mm in", ms: 2500}

@@ -1,0 +1,103 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: blank
+    intro: "Goal: a 100 × 60 × 6 mm plate with two slots that stay centred when they change."
+    steps:
+      - id: plate
+        caption: Sketch on XY. Center Rectangle, length = 100, width = 60.
+        do:
+          - open: sketch.create
+          - click: {plane: XY}
+          - open: sketch.rectangle.center
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [50, 30]}
+          - type: length = 100
+          - key: Tab
+          - type: width = 60
+          - key: Enter
+      - id: slot
+        caption: Overall Slot, end to end along Y. Name its length and width.
+        still: true
+        do:
+          - open: sketch.slot.overall
+          - click: {sketch: [30, -15]}
+          - click: {sketch: [30, 15]}
+          - click: {sketch: [34.25, 15]}
+          - type: slot_len = 30
+          - key: Tab
+          - type: slot_w = 8.5
+          - key: Enter
+      - id: centre
+        caption: Symmetry, the slot's two arc centres about the horizontal axis.
+        do:
+          - open: sketch.constraint.symmetry
+          - click: {sketch: [30, -10.75]}
+          - click: {sketch: [30, 10.75]}
+          - click: {axis: X}
+      - id: mirror
+        caption: Mirror the slot about the vertical axis. The copy is tied to it.
+        still: true
+        do:
+          - open: sketch.mirror
+          - click: {sketch: [25.75, 0]}
+          - click: {sketch: [34.25, 0]}
+          - click: {sketch: [30, 15]}
+          - click: {sketch: [30, -15]}
+          - pick: {input: Mirror line, target: {axis: Y}}
+          - ok
+      - id: pitch
+        caption: "One dimension between the two slots: slot_pitch = 60. The sketch is fully constrained."
+        do:
+          - open: sketch.dimension
+          - click: {sketch: [-30, 10.75]}
+          - click: {sketch: [30, 10.75]}
+          - click: {sketch: [0, 40]}
+          - type: slot_pitch = 60
+          - key: Enter
+          - key: Escape
+      - id: extrude
+        caption: Finish Sketch, Extrude 6 mm.
+        do:
+          - open: sketch.finish
+          - open: solid.extrude
+          - fill: {ui.distance: thickness = 6}
+          - ok
+          - view: iso
+      - id: test
+        caption: The test. slot_len = 40 mm, and both slots grow both ways.
+        still: true
+        do:
+          - open: parameters.change
+          - fill: {param:slot_len: 40 mm}
+          - ok
+          - pause: 1500
+          - open: parameters.change
+          - fill: {param:slot_len: 30 mm}
+          - ok
+    end:
+      expect: {check: pass}
+
+  hint-mirror:
+    start: {reference_until: 3}        # the plate rectangle and one slot, in the open sketch
+    steps:
+      - id: centre
+        caption: Symmetry keeps the slot centred on the horizontal axis.
+        do:
+          - open: sketch.constraint.symmetry
+          - click: {sketch: [30, -10.75]}
+          - click: {sketch: [30, 10.75]}
+          - click: {axis: X}
+      - id: mirror
+        caption: Mirror copies it across the vertical axis, already constrained.
+        do:
+          - open: sketch.mirror
+          - click: {sketch: [25.75, 0]}
+          - click: {sketch: [34.25, 0]}
+          - click: {sketch: [30, 15]}
+          - click: {sketch: [30, -15]}
+          - pick: {input: Mirror line, target: {axis: Y}}
+          - ok

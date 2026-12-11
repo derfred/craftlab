@@ -1,0 +1,96 @@
+units: mm
+# F, the material the 1 mm rim round takes off, is the only term without a closed form: a quarter
+# round on 100 mm of rim (2 × 30 + 2 × 20) is (1 − π/4)·1²·100 = 21.46 mm³, and the four corners
+# where the rim edges meet a sharp inside corner add a little. Measured: F = 21.8376 mm³
+# (reference.json, 0.59.0), the same at every parameter value tested.
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: rebuild
+    label: Every feature builds
+    rebuild: clean
+  - id: volume
+    label: Volume 21,574.97 mm³
+    volume: 21574.97
+    tol: 0.1%
+    derive: 80·50·6 − 30·20·(6 − 3) − 2·π·4²·6 − F = 24000 − 1800 − 603.19 − 21.84 = 21574.97
+    sanity: F between 20 and 24
+  - id: size
+    label: Overall size 80 × 50 × 6 mm
+    bbox: [80, 50, 6]
+    orientation: any
+    tol: 0.01
+  - id: params
+    label: length, width and thickness exist and drive the model
+    parameters: {required: [length, width, thickness], must_drive: true}
+  - id: longer
+    label: "Change test: length 80 → 120 mm keeps the pocket centred and the hole 10 mm from the end"
+    change: {length: 120 mm}
+    expect:
+      rebuild: clean
+      volume: 33574.97
+      center_of_mass: {at: [60, 25, null]}
+      tol: {volume: 0.1%, center_of_mass: 0.05}
+    derive: >-
+      120·50·6 − 1800 − 603.19 − 21.84 = 33574.97; pocket and holes are symmetric about
+      x = length/2 = 60 and y = width/2 = 25. A pocket left at x 25–55 puts the centre at 61.44,
+      a hole left at x = 70 lands in the pocket and cuts less.
+  - id: narrower
+    label: "Change test: width 50 → 30 mm rebuilds, pocket and holes on the centre line"
+    change: {width: 30 mm}
+    expect:
+      rebuild: clean
+      volume: 11974.97
+      center_of_mass: {at: [40, 15, null]}
+      tol: {volume: 0.1%, center_of_mass: 0.05}
+    derive: 80·30·6 − 1800 − 603.19 − 21.84 = 11974.97; symmetric about y = 15
+  - id: thicker
+    label: "Change test: thickness 6 → 10 mm keeps a 3 mm pocket floor"
+    change: {thickness: 10 mm}
+    expect: {rebuild: clean, volume: 34772.85, tol: 0.1%}
+    derive: 80·50·10 − 30·20·(10 − 3) − 2·π·4²·10 − 21.84 = 40000 − 4200 − 1005.31 − 21.84 = 34772.85
+advice:
+  - id: free-sketch
+    when: {sketch_dof_above: 0}
+    say: >-
+      A sketch still has free geometry. It passes today because nothing moved it; give its
+      position and size dimensions so a change can't leave it behind.
+  - id: fillet-symptom
+    when: {fails: narrower}
+    say: >-
+      The rim round reports the lost edge, but it is the pocket that stayed where it was drawn and
+      broke out of the side. Fix the pocket's sketch first; the round then finds its edge.
+fixtures:
+  reference.json: {passes: all}
+  wrong/unrepaired.json: {passes: [bodies, rebuild, volume, size, params], fails: [longer, narrower, thicker]}
+  wrong/holes-still-fixed.json: {passes: [bodies, rebuild, volume, size, params, thicker], fails: [longer, narrower]}
+  right/edited-start.json: {passes: all}   # provisional: a second passing solution, the start edited as a learner would
+variants:
+  reviewer:
+    # The reviewer works on the unrepaired start file; see lessons/a4/module.md for the convention.
+    checks:
+      - id: found-pocket-sketch
+        label: Finds the free pocket sketch
+        finding:
+          kinds: [under-constrained-sketch, fragile-reference, not-parametric]
+          items_any: [{feature: 2, name: PocketSketch}, {feature: 3, name: Pocket}, {feature: 4, name: PocketRim}]
+      - id: found-pocket-depth
+        label: Finds the pocket depth that ignores thickness
+        finding:
+          kinds: [not-parametric, parameter-range]
+          items_any: [{feature: 3, name: Pocket}]
+      - id: found-holes
+        label: Finds the holes placed by typed coordinates
+        finding:
+          kinds: [not-parametric, fragile-reference]
+          items_any: [{feature: 5, name: HoleLeft}, {feature: 6, name: HoleRight}]
+      - id: well-formed
+        label: Findings follow the review convention, at most two extra
+        findings: {max_unmatched: 2, max_items_each: 4, note_each: true}
+      - id: unchanged
+        label: The review changed nothing
+        unchanged_from: start
+    fixtures:
+      reviewer/review.json: {passes: all}
+      reviewer/fixed-instead.json: {passes: [], fails: [found-pocket-sketch, found-pocket-depth, found-holes, well-formed, unchanged]}

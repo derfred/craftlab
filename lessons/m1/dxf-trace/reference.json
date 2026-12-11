@@ -1,0 +1,21 @@
+{"commands":[
+ {"command": "sketch.create", "params": {"plane": "XY", "name": "Drawing"}},
+ {"command": "sketch.insert_dxf", "params": {"text": "0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nOUTLINE\n10\n0\n20\n0\n30\n0\n11\n80\n21\n0\n31\n0\n0\nLINE\n8\nOUTLINE\n10\n80\n20\n0\n30\n0\n11\n80\n21\n20\n31\n0\n0\nLINE\n8\nOUTLINE\n10\n80\n20\n20\n30\n0\n11\n40\n21\n20\n31\n0\n0\nARC\n8\nOUTLINE\n10\n40\n20\n30\n30\n0\n40\n10\n50\n180\n51\n270\n0\nLINE\n8\nOUTLINE\n10\n30\n20\n30\n30\n0\n11\n30\n21\n50\n31\n0\n0\nLINE\n8\nOUTLINE\n10\n30\n20\n50\n30\n0\n11\n0\n21\n50\n31\n0\n0\nLINE\n8\nOUTLINE\n10\n0\n20\n50\n30\n0\n11\n0\n21\n0\n31\n0\n0\nCIRCLE\n8\nHOLES\n10\n15\n20\n35\n30\n0\n40\n4\n0\nCIRCLE\n8\nHOLES\n10\n65\n20\n10\n30\n0\n40\n4\n0\nENDSEC\n0\nEOF\n"}},
+ {"command": "sketch.finish", "params": {}},
+ {"command": "sketch.edit", "params": {"sketch": "Drawing"}},
+ {"command": "sketch.auto_constrain", "params": {"dimensions": false}},
+ {"command": "sketch.constraint.coincident", "params": {"a": "l1.start", "b": "origin"}},
+ {"command": "sketch.dimension", "params": {"entities": ["l1"], "value": "length = 80"}},
+ {"command": "sketch.dimension", "params": {"entities": ["l2"], "value": "20"}},
+ {"command": "sketch.dimension", "params": {"entities": ["l6"], "value": "50"}},
+ {"command": "sketch.dimension", "params": {"entities": ["l5"], "value": "30"}},
+ {"command": "sketch.dimension", "params": {"entities": ["a1"], "type": "radius", "value": "10"}},
+ {"command": "sketch.dimension", "params": {"entities": ["c1"], "type": "diameter", "value": "hole_d = 8"}},
+ {"command": "sketch.constraint.equal", "params": {"a": "c1", "b": "c2"}},
+ {"command": "sketch.dimension", "params": {"entities": ["origin", "c1.center"], "type": "horizontal", "value": "15"}},
+ {"command": "sketch.dimension", "params": {"entities": ["origin", "c1.center"], "type": "vertical", "value": "35"}},
+ {"command": "sketch.dimension", "params": {"entities": ["l2", "c2.center"], "value": "15"}},
+ {"command": "sketch.dimension", "params": {"entities": ["origin", "c2.center"], "type": "vertical", "value": "10"}},
+ {"command": "sketch.finish", "params": {}},
+ {"command": "solid.extrude", "params": {"distance": "thickness = 5", "body_name": "Bracket", "name": "Bracket"}}
+]}

@@ -1,0 +1,128 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: blank
+    intro: "Goal: a 2 mm gasket whose sketch is fully constrained, with its key dimensions named."
+    steps:
+      - id: sketch
+        caption: Create Sketch on the XY plane.
+        do:
+          - open: sketch.create
+          - click: {plane: XY}
+      - id: outline
+        caption: "Center Rectangle from the origin. Type the names with the values: length = 90, width = 50."
+        still: true
+        do:
+          - open: sketch.rectangle.center
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [45, 25]}
+          - type: length = 90
+          - key: Tab
+          - type: width = 50
+          - key: Enter
+      - id: corners
+        caption: Fillet the four corners, R8.
+        do:
+          - open: sketch.fillet
+          - click: {sketch: [45, 25]}
+          - type: corner_r = 8
+          - key: Enter
+          - click: {sketch: [-45, 25]}
+          - click: {sketch: [-45, -25]}
+          - click: {sketch: [45, -25]}
+          - key: Escape
+      - id: circles
+        caption: Three circles. The centre one snaps to the origin.
+        do:
+          - open: sketch.circle.center
+          - click: {sketch: [-35, 0.5]}
+          - click: {sketch: [-30.5, 0.5]}
+          - click: {sketch: [35, 1]}
+          - click: {sketch: [39.5, 1]}
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [13, 0]}
+          - key: Escape
+      - id: inspect
+        caption: Inspect Sketch. The bolt holes are still free.
+        still: true
+        do:
+          - open: sketch.inspect
+          - pause: 2500
+      - id: symmetric
+        caption: Symmetry, the two bolt holes about the vertical axis. Horizontal, the origin and one bolt centre.
+        do:
+          - open: sketch.constraint.symmetry
+          - click: {sketch: [-30.5, 0.5]}
+          - click: {sketch: [39.5, 1]}
+          - click: {axis: Y}
+          - open: sketch.constraint.horizontal
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [-35, 0.5]}
+      - id: dims
+        caption: "Dimensions with names: bolt_pitch = 70, bolt_d = 9, bore_d = 26."
+        still: true
+        do:
+          - open: sketch.dimension
+          - click: {sketch: [-35, 0]}
+          - click: {sketch: [35, 0]}
+          - click: {sketch: [0, 32]}
+          - type: bolt_pitch = 70
+          - key: Enter
+          - click: {sketch: [-30.5, 0]}
+          - click: {sketch: [-28, -8]}
+          - type: bolt_d = 9
+          - key: Enter
+          - click: {sketch: [13, 0]}
+          - click: {sketch: [18, 10]}
+          - type: bore_d = 26
+          - key: Enter
+          - key: Escape
+      - id: zero
+        caption: Inspect Sketch again. Nothing is free.
+        do:
+          - open: sketch.inspect
+          - pause: 2000
+      - id: extrude
+        caption: Finish Sketch, then Extrude 2 mm.
+        do:
+          - open: sketch.finish
+          - open: solid.extrude
+          - fill: {ui.distance: thickness = 2}
+          - ok
+          - view: iso
+    end:
+      expect: {check: pass}
+
+  hint-outline:
+    start: blank
+    steps:
+      - id: rect
+        caption: "In the value boxes, a name and a value: length = 90."
+        do:
+          - open: sketch.create
+          - click: {plane: XY}
+          - open: sketch.rectangle.center
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [45, 25]}
+          - type: length = 90
+          - key: Tab
+          - type: width = 50
+          - key: Enter
+          - callout: {target: {dimension: d2}, text: "named: length", ms: 2500}
+
+  hint-inspect:
+    start: {reference_until: 6}       # outline, corners and three circles, nothing tying the holes
+    steps:
+      - id: open
+        caption: Inspect Sketch lists each point and whether it is fully constrained.
+        do:
+          - open: sketch.inspect
+          - pause: 1500
+      - id: free
+        caption: The two bolt centres are free. Each needs two ties and a size.
+        do:
+          - callout: {target: {sketch: [-35, 0]}, text: free, ms: 2000}
+          - callout: {target: {sketch: [35, 0]}, text: free, ms: 2000}

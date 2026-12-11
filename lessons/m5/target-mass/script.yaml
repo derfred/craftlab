@@ -1,0 +1,64 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: make this plate 100 g in aluminium by changing only the pocket's depth."
+    steps:
+      - id: default
+        caption: "Measure with nothing selected: 53.1 g. That is the Default material, 1.29 g/cm³."
+        do:
+          - view: iso
+          - open: inspect.measure
+          - pause: 2500
+          - key: Escape
+      - id: material
+        caption: "Physical Material (Modify group): the body Mount, Aluminum."
+        still: true
+        do:
+          - open: material.assign
+          - pick: {input: Bodies, target: {row: Mount}}
+          - choose: {Material: Aluminum}
+          - ok
+      - id: heavy
+        caption: "Now 111.2 g. The pocket must take off another 11.2 g: about 4,160 mm³, or 1.3 mm over its 80 × 40 mm."
+        still: true
+        do:
+          - open: inspect.measure
+          - pause: 3000
+          - key: Escape
+      - id: depth
+        caption: "pocket_depth = 3.3 mm."
+        do:
+          - open: parameters.change
+          - fill: {param:pocket_depth: 3.3 mm}
+          - ok
+          - wait: {for: idle}
+      - id: check
+        caption: 100.0 g.
+        still: true
+        do:
+          - open: inspect.measure
+          - expect: {mass: 100, tol: 0.5}
+          - pause: 2500
+          - key: Escape
+    end:
+      expect: {check: pass}
+
+  hint-material:
+    start: start
+    steps:
+      - id: assign
+        caption: Physical Material sets the density the mass comes from.
+        do:
+          - open: material.assign
+          - pick: {input: Bodies, target: {row: Mount}}
+          - choose: {Material: Aluminum}
+          - ok
+      - id: read
+        caption: Measure with nothing selected shows the mass.
+        do:
+          - open: inspect.measure
+          - pause: 2500

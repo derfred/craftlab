@@ -1,0 +1,7 @@
+{"commands":[
+ {"command":"solid.cylinder","params":{"diameter":70,"height":8,"base":[0,0,0],"operation":"new","body_name":"Cap","name":"Flange"}},
+ {"command":"solid.cylinder","params":{"diameter":40,"height":12,"base":[0,0,8],"operation":"join","name":"Hub"}},
+ {"command":"solid.cylinder","params":{"diameter":22,"height":20,"base":[0,0,0],"operation":"cut","name":"Bore"}},
+ {"command":"solid.cylinder","params":{"diameter":6.6,"height":8,"base":[27.5,0,0],"operation":"cut","name":"BoltHole"}},
+ {"command":"solid.pattern.circular","params":{"features":["BoltHole"],"axis":"Z","count":4,"name":"BoltHoles"}}
+]}

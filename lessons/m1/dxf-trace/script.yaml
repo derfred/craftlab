@@ -1,0 +1,117 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+  - asset: bracket.dxf            # provisional: copy a lesson asset where the file dialog opens
+
+scenes:
+  demo:
+    start: blank
+    intro: "Goal: an imported DXF made into a constrained, parametric sketch."
+    steps:
+      - id: insert
+        caption: Sketch on XY, then INSERT › DXF and pick bracket.dxf. It lands at the origin.
+        still: true
+        do:
+          - open: sketch.create
+          - click: {plane: XY}
+          - open: sketch.insert_dxf
+          - file: bracket.dxf          # provisional: answer the file dialog with a lesson asset
+          - ok
+          - view: fit
+      - id: inspect
+        caption: Inspect Sketch. Every point is free.
+        do:
+          - open: sketch.inspect
+          - pause: 2000
+      - id: auto
+        caption: Auto Constrain with Add dimensions off. Lines become horizontal and vertical, the arc tangent.
+        do:
+          - open: sketch.auto_constrain
+          - check: {Add dimensions: false}
+          - ok
+      - id: dims
+        caption: "Your dimensions: length = 80 on the bottom edge, the arms, the round, hole_d = 8."
+        still: true
+        do:
+          - open: sketch.dimension
+          - click: {sketch: [40, 0]}
+          - click: {sketch: [40, -8]}
+          - type: length = 80
+          - key: Enter
+          - click: {sketch: [80, 10]}
+          - click: {sketch: [88, 10]}
+          - type: "20"
+          - key: Enter
+          - click: {sketch: [0, 25]}
+          - click: {sketch: [-8, 25]}
+          - type: "50"
+          - key: Enter
+          - click: {sketch: [15, 50]}
+          - click: {sketch: [15, 58]}
+          - type: "30"
+          - key: Enter
+          - click: {sketch: [32.9, 22.9]}
+          - click: {sketch: [36, 26]}
+          - type: "10"
+          - key: Enter
+          - click: {sketch: [19, 35]}
+          - click: {sketch: [22, 42]}
+          - type: hole_d = 8
+          - key: Enter
+          - key: Escape
+      - id: holes
+        caption: The right hole from the right edge, not from the origin.
+        do:
+          - open: sketch.constraint.equal
+          - click: {sketch: [19, 35]}
+          - click: {sketch: [69, 10]}
+          - open: sketch.dimension
+          - click: {sketch: [80, 10]}
+          - click: {sketch: [65, 10]}
+          - click: {sketch: [72, -6]}
+          - type: "15"
+          - key: Enter
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [65, 10]}
+          - click: {sketch: [60, 4]}
+          - type: "10"
+          - key: Enter
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [15, 35]}
+          - click: {sketch: [7, 44]}
+          - type: "15"
+          - key: Enter
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [15, 35]}
+          - click: {sketch: [-6, 30]}
+          - type: "35"
+          - key: Enter
+          - key: Escape
+          - open: sketch.inspect
+          - pause: 1500
+      - id: extrude
+        caption: Fully constrained. Finish Sketch, Extrude 5 mm.
+        do:
+          - open: sketch.finish
+          - open: solid.extrude
+          - fill: {ui.distance: thickness = 5}
+          - ok
+          - view: iso
+    end:
+      expect: {check: pass}
+
+  hint-constrain:
+    start: {reference_until: 3}        # the DXF inserted into the sketch Drawing
+    steps:
+      - id: auto
+        caption: Edit the sketch, Auto Constrain, and untick Add dimensions.
+        do:
+          - edit: Drawing
+          - open: sketch.auto_constrain
+          - check: {Add dimensions: false}
+          - ok
+      - id: left
+        caption: What is left are sizes and positions, and those you choose.
+        do:
+          - open: sketch.inspect
+          - pause: 2000

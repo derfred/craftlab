@@ -1,0 +1,127 @@
+# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 9}   # the four parameters and the five plates, overlapping at the corners
+    intro: "Goal: five plywood plates that slot together, and a DXF of each for the laser cutter."
+    steps:
+      - id: overlaps
+        caption: "Five plates, each in place. They overlap at every corner. Interference finds eight overlaps."
+        still: true
+        do:
+          - view: iso
+          - open: inspect.interference
+          - click: "button:All bodies"
+          - ok
+          - expect: {interference: {bodies: [Bottom, Front, Back, Left, Right], count: 8}}
+      - id: bottom-joints
+        caption: "Finger Joint: the bottom first, then the four walls. Three fingers per edge."
+        do:
+          - open: solid.finger_joint
+          - pick: {input: Plates, target: {body: Bottom}}
+          - pick: {input: Plates, target: {body: Front}, with: [ctrl]}
+          - pick: {input: Plates, target: {body: Back}, with: [ctrl]}
+          - pick: {input: Plates, target: {body: Left}, with: [ctrl]}
+          - pick: {input: Plates, target: {body: Right}, with: [ctrl]}
+          - fill: {Count: 3}
+          - ok
+      - id: corners
+        caption: "The corners: Left to Front and Back, then Right to Front and Back. Two fingers each."
+        do:
+          - open: solid.finger_joint
+          - pick: {input: Plates, target: {body: Left}}
+          - pick: {input: Plates, target: {body: Front}, with: [ctrl]}
+          - pick: {input: Plates, target: {body: Back}, with: [ctrl]}
+          - fill: {Count: 2}
+          - ok
+          - open: solid.finger_joint
+          - pick: {input: Plates, target: {body: Right}}
+          - pick: {input: Plates, target: {body: Front}, with: [ctrl]}
+          - pick: {input: Plates, target: {body: Back}, with: [ctrl]}
+          - fill: {Count: 2}
+          - ok
+      - id: fit
+        caption: "Interference again: none. Total volume 73,068 mm³, the block less its inside."
+        still: true
+        do:
+          - open: inspect.interference
+          - click: "button:All bodies"
+          - ok
+          - expect: {interference: {bodies: [Bottom, Front, Back, Left, Right], count: 0}, volume: {body: all, value: 73068, tol: 0.01%}}
+      - id: rule
+        caption: "A sheet rule for 3 mm plywood: thickness t. No bends, so K-factor and radius do not matter."
+        do:
+          - open: sheet.manage_rules
+          - click: "button:New rule"
+          - fill: {Name: Ply3, Thickness: t, K-factor: 0.5, Bend radius: 1 mm}
+          - check: {Active: true}
+          - ok
+      - id: convert
+        caption: "Convert each plate to a sheet part: pick its big face."
+        do:
+          - open: sheet.convert
+          - pick: {input: Face, target: {face: {body: Bottom, normal: +Z, at: [0, 0, 3]}}}
+          - ok
+          - open: sheet.convert
+          - pick: {input: Face, target: {face: {body: Front, normal: -Y, at: [0, -40, 25]}}}
+          - ok
+          - open: sheet.convert
+          - pick: {input: Face, target: {face: {body: Back, normal: +Y, at: [0, 40, 25]}}}
+          - ok
+          - open: sheet.convert
+          - pick: {input: Face, target: {face: {body: Left, normal: -X, at: [-50, 0, 25]}}}
+          - ok
+          - open: sheet.convert
+          - pick: {input: Face, target: {face: {body: Right, normal: +X, at: [50, 0, 25]}}}
+          - ok
+      - id: export
+        caption: "Export DXF, one file per body. Each plate's outline, fingers and all."
+        still: true
+        do:
+          - open: sheet.export_dxf
+          - check: {One file per body: true}
+          - fill: {File name: box}
+          - ok
+    end:
+      expect: {check: pass}
+
+  hint-joints:
+    start: {reference_until: 9}
+    steps:
+      - id: order
+        caption: "The first plate you pick is joined to each of the others, one pair at a time."
+        do:
+          - view: iso
+          - open: solid.finger_joint
+          - pick: {input: Plates, target: {body: Bottom}}
+          - callout: {target: {body: Bottom}, text: "first: joined to every later plate", ms: 2000}
+          - pick: {input: Plates, target: {body: Front}, with: [ctrl]}
+          - pick: {input: Plates, target: {body: Back}, with: [ctrl]}
+          - fill: {Count: 3}
+          - ok
+      - id: left
+        caption: "Front and Back still overlap Left and Right at the corners. That needs another joint."
+        do:
+          - open: inspect.interference
+          - click: "button:All bodies"
+          - ok
+
+  hint-dxf:
+    start: {reference_until: 13}   # joints made, rule Ply3 made
+    steps:
+      - id: convert
+        caption: "A plate must be a sheet part before it has a flat pattern."
+        do:
+          - view: iso
+          - open: sheet.convert
+          - pick: {input: Face, target: {face: {body: Bottom, normal: +Z, at: [0, 0, 3]}}}
+          - ok
+      - id: flat
+        caption: "Its flat pattern is the plate itself: 100 × 80, with the fingers along each edge."
+        still: true
+        do:
+          - open: sheet.flat_pattern
+          - view: top

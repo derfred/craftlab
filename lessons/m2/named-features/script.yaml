@@ -1,0 +1,117 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: blank
+    intro: "Goal: a shaft support whose parameters, features and body all have names."
+    steps:
+      - id: box-named
+        caption: "Box (Create group). Name each value as you type it: base_w = 50 mm."
+        still: true
+        do:
+          - open: solid.box
+          - fill: {ui.length: base_w = 50 mm, ui.width: base_d = 30 mm, ui.height: base_t = 8 mm, ui.body_name: Support}
+          - callout: {target: dialog:ui.length, text: "adds the parameter base_w and uses it", ms: 2500}
+      - id: box-ok
+        caption: OK. The Parameters dialog now lists base_w, base_d and base_t.
+        do:
+          - ok
+          - view: iso
+          - view: fit
+          - expect: {params: {base_w: 50 mm, base_d: 30 mm, base_t: 8 mm}}
+      - id: boss-d
+        caption: The cylinder's diameter doesn't take a definition yet, so add boss_d in Parameters first.
+        do:
+          - open: parameters.change
+          - click: dialog:table:parameters:add
+          - type: boss_d
+          - key: Tab
+          - type: 24 mm
+          - key: Enter
+          - ok
+      - id: boss
+        caption: "Cylinder, Join: centred on the top face with expressions, boss_h = 20 mm named as it is typed."
+        still: true
+        do:
+          - open: solid.cylinder
+          - choose: {ui.operation: Join}
+          - fill: {ui.diameter: boss_d, ui.height: boss_h = 20 mm, ui.base_x: base_w/2, ui.base_y: base_d/2, ui.base_z: base_t}
+          - ok
+      - id: bore
+        caption: "Hole on the boss's top face, centred the same way: bore_d = 12 mm, through all."
+        do:
+          - open: solid.hole
+          - pick: {face: {body: Support, normal: +Z, at: [25, 15, 28]}}
+          - fill: {Diameter: bore_d = 12 mm}
+          - choose: {Extent: Through all}
+          - ok
+          - key: Escape
+          - expect: {check: {pass: [bodies, volume, params]}}
+      - id: rename-features
+        caption: "Now the names. Right-click Box1 in the History, Rename: Base."
+        still: true
+        do:
+          - menu: {at: {timeline: Box1}, pick: Rename}
+          - type: Base
+          - key: Enter
+      - id: rename-rest
+        caption: Cylinder1 becomes Boss, Hole1 becomes Bore.
+        do:
+          - menu: {at: {timeline: Cylinder1}, pick: Rename}
+          - type: Boss
+          - key: Enter
+          - menu: {at: {timeline: Hole1}, pick: Rename}
+          - type: Bore
+          - key: Enter
+          - expect: {check: {pass: [feature-names, body-name]}}
+      - id: try-change
+        caption: The test. Change base_w to 70 mm …
+        do:
+          - open: parameters.change
+          - fill: {param:base_w: 70 mm}
+          - ok
+          - key: Escape
+      - id: see-change
+        caption: … the boss and the bore stay centred, because their positions are expressions.
+        still: true
+        do:
+          - callout: {target: {face: {body: Support, type: cylinder, largest: true}}, text: "still centred", ms: 2500}
+      - id: back
+        caption: Back to 50 mm.
+        do:
+          - open: parameters.change
+          - fill: {param:base_w: 50 mm}
+          - ok
+          - key: Escape
+    end:
+      expect: {check: pass}
+
+  hint-inline:
+    start: blank
+    steps:
+      - id: type-def
+        caption: "In any value field, name = value adds the parameter and uses it."
+        do:
+          - open: solid.box
+          - fill: {ui.length: base_w = 50 mm}
+          - callout: {target: dialog:ui.length, text: "base_w = 50 mm", ms: 2500}
+          - cancel
+
+  hint-rename:
+    start: {script: wrong/default-names.json}   # provisional: start from a fixture with default names
+    steps:
+      - id: feature
+        caption: Right-click a History item, Rename. F2 works too.
+        do:
+          - menu: {at: {timeline: Cylinder1}, pick: Rename}
+          - pause: 1000
+          - key: Escape
+      - id: body
+        caption: The body is renamed in the Browser the same way.
+        do:
+          - click: fold:Bodies
+          - menu: {at: row:Body1, pick: Rename}
+          - pause: 1000
+          - key: Escape

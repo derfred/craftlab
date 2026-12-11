@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"length","expression":"90 mm"}},
+ {"command":"solid.box","params":{"length":"length","width":20,"height":5,"body_name":"Bracket","name":"Bar"}}
+]}

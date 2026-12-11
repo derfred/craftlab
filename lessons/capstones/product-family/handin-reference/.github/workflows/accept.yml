@@ -1,0 +1,11 @@
+name: accept
+on: [push, pull_request]
+jobs:
+  family:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install solidcraft-cli
+        run: pip install solidcraft==0.59.0
+      - name: Acceptance checks
+        run: SOLIDCRAFT_CLI=solidcraft python3 ci/accept.py family.sc

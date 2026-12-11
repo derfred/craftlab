@@ -1,0 +1,50 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: rebuild
+    label: Every feature builds
+    rebuild: clean
+  - id: boss-gone
+    label: The boss and its round are gone
+    features_absent: [{name: Boss, id: 2}, {name: BossFillet, id: 3}]
+  - id: volume
+    label: Volume 23,830.35 mm³
+    volume: 23830.35
+    tol: 0.1%
+    derive: 80·50·6 − π·3²·6 = 24000 − 169.65 = 23830.35
+  - id: size
+    label: Overall size 80 × 50 × 6 mm (no boss)
+    bbox: [80, 50, 6]
+    orientation: any
+    tol: 0.01
+  - id: hole-place
+    label: The hole is 20 mm from the right end, centred
+    center_of_mass: {at: [39.8576, 25, 3]}
+    tol: 0.01
+    derive: x = (24000·40 − 169.646·60) / 23830.354 = 39.8576
+  - id: longer
+    label: "Change test: length 80 → 100 mm, the hole follows the right end"
+    change: {length: 100 mm}
+    expect:
+      rebuild: clean
+      volume: 29830.35
+      center_of_mass: {at: [49.8294, 25, null]}
+      tol: {volume: 0.1%, center_of_mass: 0.01}
+    derive: 100·50·6 − 169.65 = 29830.35; x = (30000·50 − 169.646·80) / 29830.354 = 49.8294
+  - id: thicker
+    label: "Change test: thickness 6 → 10 mm, the hole stays through"
+    change: {thickness: 10 mm}
+    expect: {rebuild: clean, volume: 39717.26, tol: 0.1%}
+    derive: 80·50·10 − π·3²·10 = 40000 − 282.74 = 39717.26
+advice:
+  - id: new-hole
+    when: {fails: [longer, thicker]}
+    say: >-
+      The hole was drawn again with numbers. Redefine the original sketch onto the plate's top face
+      instead: it keeps the dimensions that follow length and width.
+fixtures:
+  reference.json: {passes: all}
+  wrong/deleted-boss.json: {passes: [bodies, boss-gone, size], fails: [rebuild, volume, hole-place, longer, thicker]}
+  wrong/new-hole-numbers.json: {passes: [bodies, rebuild, boss-gone, volume, size, hole-place], fails: [longer, thicker]}

@@ -1,0 +1,132 @@
+# Ported from the prototype's demo.json. The one change: Box is opened through its ribbon
+# group (open: solid.box), not with ui.start, so the cursor shows the way.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: blank
+    intro: "Goal: a 60 × 40 × 8 mm plate with a centred 12 mm hole, driven by four named parameters."
+    steps:
+      - id: add-width
+        caption: Parameters first. Open Parameters (Configure group) and add width = 60 mm.
+        do:
+          - open: parameters.change
+          - click: dialog:table:parameters:add
+          - type: width
+          - key: Tab
+          - type: 60 mm
+          - key: Enter
+      - id: add-rest
+        caption: "Enter starts the next row: depth = 40 mm, thickness = 8 mm, hole_d = 12 mm."
+        still: true
+        do:
+          - {type: depth}
+          - {key: Tab}
+          - {type: 40 mm}
+          - {key: Enter}
+          - {type: thickness}
+          - {key: Tab}
+          - {type: 8 mm}
+          - {key: Enter}
+          - {type: hole_d}
+          - {key: Tab}
+          - {type: 12 mm}
+          - {key: Enter}
+      - id: unused
+        caption: OK. "Used by" is still 0, because nothing uses the parameters yet.
+        do:
+          - ok
+          - expect: {params: {width: 60 mm, depth: 40 mm, thickness: 8 mm, hole_d: 12 mm}}
+      - id: box
+        caption: Box (Create group). Where a size goes, type a parameter's name instead of a number.
+        still: true
+        do:
+          - open: solid.box
+          - fill: {ui.length: width, ui.width: depth, ui.height: thickness, ui.body_name: Plate}
+      - id: box-ok
+        caption: OK, and frame the plate.
+        do:
+          - ok
+          - view: fit
+          - camera: {zoom: 1.6}
+          - expect: {bodies: 1}
+      - id: hole-face
+        caption: "Hole: click the top face where the hole goes."
+        do:
+          - open: solid.hole
+          - pick: {face: {body: Plate, normal: +Z}, at: [30, 20, 8]}
+      - id: hole-place
+        caption: "Place it from two edges with expressions: width / 2 from the left, depth / 2 from the front."
+        still: true
+        do:
+          - pick: {input: Reference 1, target: {edge: {body: Plate, at: [0, 20, 8]}}}
+          - pick: {input: Reference 2, target: {edge: {body: Plate, at: [30, 0, 8]}}}
+          - fill: {Distance 1: width/2, Distance 2: depth/2}
+      - id: hole-size
+        caption: Depth = thickness, so it goes right through; diameter = hole_d.
+        do:
+          - scroll: {at: dialog:Drill Point, delta: -100}
+          - fill: {Depth: thickness, Diameter: hole_d}
+      - id: hole-ok
+        caption: Done.
+        do:
+          - ok
+          - key: Escape
+          - expect: {check: {pass: [bodies, volume, size, hole]}}
+      - id: try-change
+        caption: The test. "Used by" now counts each parameter's uses. Change width to 80 mm …
+        do:
+          - open: parameters.change
+          - fill: {param:width: 80 mm}
+      - id: see-change
+        caption: … the plate grows and the hole stays centred.
+        still: true
+        do:
+          - ok
+          - key: Escape
+          - callout: {target: {face: {body: Plate, type: cylinder}}, text: still centred, ms: 2500}
+      - id: back
+        caption: "Back to 60 mm. Now build it yourself: the checklist checks the shape and that the parameters drive it."
+        do:
+          - open: parameters.change
+          - fill: {param:width: 60 mm}
+          - ok
+          - key: Escape
+    end:
+      expect: {check: pass}
+
+  hint-parameters:
+    start: blank
+    steps:
+      - id: open
+        caption: Change Parameters is in the Configure group.
+        do:
+          - open: parameters.change
+      - id: add
+        caption: "+ adds a row: a name, Tab, a value with its unit."
+        do:
+          - click: dialog:table:parameters:add
+          - type: width
+          - key: Tab
+          - type: 60 mm
+          - key: Enter
+          - ok
+
+  hint-hole:
+    start: {reference_until: box-done}   # parameters and the box, built off screen
+    steps:
+      - id: face
+        caption: Hole, then the top face.
+        do:
+          - view: iso
+          - open: solid.hole
+          - pick: {face: {body: Plate, normal: +Z}, at: [30, 20, 8]}
+      - id: refs
+        caption: Two reference edges, and the distances as expressions.
+        do:
+          - pick: {input: Reference 1, target: {edge: {body: Plate, at: [0, 20, 8]}}}
+          - pick: {input: Reference 2, target: {edge: {body: Plate, at: [30, 0, 8]}}}
+          - fill: {Distance 1: width/2, Distance 2: depth/2}
+          - callout: {target: dialog:Distance 1, text: "an expression, not 30", ms: 2500}

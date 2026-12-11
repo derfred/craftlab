@@ -1,0 +1,19 @@
+units: mm                      # angles in deg
+checks_from: m8.four-bar-linkage   # components, volume, grounded, pins, loop-closes, dof, study, path, trace-kept
+checks:
+  - id: rest-pose
+    label: The crank is back at 0, as modelled
+    joint_value: {joint: Crank pin, value: 0}
+    tol: 0.01
+    derive: the spec's pose is the crank at its joint value 0 (36.87° to the ground line as modelled)
+advice:
+  - id: left-driven
+    when: {fails: rest-pose}
+    say: >-
+      The agent left the linkage where it last drove it. Ask it to drive Crank pin back to 0 (or
+      play the study at step 0) before saving. The path check traces from the saved pose, so it
+      fails too.
+fixtures:
+  reference.json: {passes: all}
+  wrong/left-driven.json: {passes: [components, volume, grounded, pins, loop-closes, dof, study, trace-kept], fails: [rest-pose, path]}
+  wrong/coupler-pin-not-flipped.json: {passes: [components, volume, grounded, pins, study, trace-kept, rest-pose], fails: [loop-closes, dof, path]}

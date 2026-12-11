@@ -1,0 +1,42 @@
+units: mm
+handin: {folder: report, files: [repro.json, boundary.json, report.md]}   # provisional
+checks:
+  - id: reproduces
+    label: repro.json fails when run
+    artifact: {file: repro.json, runs: {expect: fail}}
+  - id: planted
+    label: It fails with the planted failure (a Shell with no room for a cavity)
+    artifact: {file: repro.json, fails_with: {command: solid.shell, or_feature_type: ShellFeature}}
+  - id: minimal
+    label: At most 3 commands
+    artifact: {file: repro.json, max_commands: 3}
+  - id: fails-at-the-step
+    label: Without the failing step, the script builds
+    artifact: {file: repro.json, builds_without_step: failing}
+  - id: boundary
+    label: The boundary in boundary.json is real and at most 0.5 apart
+    artifact:
+      file: boundary.json
+      boundary: {script: repro.json, works: build, fails: fail, max_gap: 0.5}
+    derive: >-
+      the true boundary is half the box's width (12 / 2 = 6 mm); on 0.59.0 5.99 builds and 6 fails
+  - id: template
+    label: report.md follows the template
+    artifact: {file: report.md, markdown_has: ["**Reproduced on:**", "### Steps", "### Expected", "### Actual", "### Attachments"]}
+  - id: version
+    label: report.md names the version it was reproduced on
+    artifact: {file: report.md, regex: 'Reproduced on:\*\* SolidCraft \d+\.\d+\.\d+'}
+  - id: actual-quoted
+    label: The Actual section quotes the error exactly
+    artifact: {file: report.md, quotes_error_of: repro.json}
+  - id: script-in-report
+    label: The report holds the same script as a json block
+    artifact: {file: report.md, json_block_equals: repro.json}
+  - id: privacy
+    label: No paths from your computer in the report
+    artifact: {file: report.md, no_match: '(/home/|/Users/|[A-Z]:\\Users\\)'}
+fixtures:
+  reference/: {passes: all}
+  wrong/not-minimal/: {passes: [reproduces, planted, template, version, actual-quoted, privacy], fails: [minimal, boundary, script-in-report]}
+  wrong/wrong-boundary/: {passes: [reproduces, planted, minimal, fails-at-the-step, template, version, actual-quoted, script-in-report, privacy], fails: [boundary]}
+  wrong/paraphrased/: {passes: [reproduces, planted, minimal, fails-at-the-step, boundary, template, version, script-in-report], fails: [actual-quoted, privacy]}

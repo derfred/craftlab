@@ -1,0 +1,63 @@
+units: mm
+handin: {kind: git_repo}        # provisional
+milestones:
+  family: [six-rows, rows-match]
+  checks-pass: [accept-passes, ci-file, commits]
+  checks-catch: [catches-mutants]
+  review: [review-max-volume, review-rows, review-selection]
+checks:
+  - id: six-rows
+    label: family.sc has the rows B060, B080, B100, B120, B150 and B200
+    artifact: {kind: git_repo, design: family.sc, config_rows: {include: [B060, B080, B100, B120, B150, B200]}}
+  - id: rows-match
+    label: Each row rebuilds to its arm length, height and hole count
+    artifact:
+      kind: git_repo
+      design: family.sc
+      per_row:                  # provisional: activate each row on a copy, then check
+        B060: {rebuild: clean, body_count: 1, bbox: [60, 20, 60], face_types: {cylinder: 3}}
+        B080: {rebuild: clean, body_count: 1, bbox: [80, 20, 60], face_types: {cylinder: 3}}
+        B100: {rebuild: clean, body_count: 1, bbox: [100, 20, 60], face_types: {cylinder: 3}}
+        B120: {rebuild: clean, body_count: 1, bbox: [120, 20, 60], face_types: {cylinder: 4}}
+        B150: {rebuild: clean, body_count: 1, bbox: [150, 20, 60], face_types: {cylinder: 4}}
+        B200: {rebuild: clean, body_count: 1, bbox: [200, 20, 60], face_types: {cylinder: 5}}
+      tol: 0.01
+    derive: the table; one cylindrical face per hole, the wall hole included
+  - id: accept-passes
+    label: ci/accept family.sc exits 0
+    artifact: {kind: git_repo, run: "ci/accept* family.sc", exit: 0, runs_learner_code: true, timeout_s: 300}
+  - id: ci-file
+    label: A CI workflow runs ci/accept
+    artifact: {kind: git_repo, any_file_matches: {glob: [".github/workflows/*.yml", ".gitlab-ci.yml", ".woodpecker.yml", ".forgejo/workflows/*.yml"], regex: 'ci/accept'}}
+  - id: commits
+    label: At least three commits
+    artifact: {kind: git_repo, commits: {min: 3}}
+  - id: catches-mutants
+    label: Your checks fail on each broken copy of your design
+    artifact:
+      kind: git_repo
+      catches_mutants:
+        design: family.sc
+        run: "ci/accept* {design}"
+        mutants: [mutants/arm-off.json, mutants/row-missing.json, mutants/holes-short.json]
+        expect_exit: nonzero
+      runs_learner_code: true
+  - id: review-max-volume
+    label: review_max_volume matches the largest member
+    review_answer: {param: review_max_volume, measure: {max_volume_over_rows: all}, tol: 0.5%}
+    derive: >-
+      reference: B200, 200·20·5 + 5·20·60 − 5·20·5 − π·2.5²·5 − 4·π·2²·5 = 25500 − 98.17 − 251.33
+      = 25150.50 (measured 25150.498)
+  - id: review-rows
+    label: review_rows matches the table's row count
+    review_answer: {param: review_rows, measure: {config_row_count: true}, tol: 0}
+  - id: review-selection
+    label: The review left nothing selected
+    selection: {nothing: true}
+self_assessment:
+  - id: agent-built
+    label: An agent wrote most of the design and of ci/accept; I reviewed and steered
+fixtures:
+  handin-reference/ + reference.json as family.sc: {passes: [six-rows, rows-match, accept-passes, ci-file, catches-mutants]}
+  handin-reference/ + wrong/five-rows.json as family.sc: {passes: [ci-file], fails: [six-rows, rows-match, accept-passes]}
+  wrong/weak-accept/ over handin-reference/ + reference.json: {passes: [six-rows, rows-match, accept-passes, ci-file], fails: [catches-mutants]}

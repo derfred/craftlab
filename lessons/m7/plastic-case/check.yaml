@@ -1,0 +1,68 @@
+units: mm
+checks:
+  - id: bodies
+    label: Two solid bodies, Base and Lid
+    body_count: {solid: 2, surface: 0}
+  - id: rule
+    label: Both bodies use the 2 mm ABS rule
+    plastic_rule: {bodies: [Base, Lid], rule: ABS 2mm, thickness: 2}
+  - id: bosses
+    label: Four bosses
+    feature_count: {kind: plastic.boss, count: 4}
+  - id: snaps
+    label: Two snap fits on the lid
+    feature_count: {kind: plastic.snap_fit, count: 2}
+  - id: fit
+    label: The shut case has no interference
+    interference: {bodies: [Base, Lid], count: 0}
+  - id: base
+    label: Base volume about 21,175 mm³
+    volume: 21174.55
+    body: Base
+    tol: 0.05%
+    derive: >-
+      shell 80·50·25 − 76·46·23 = 19592; lip ring (78·48 − 76·46)·2 = 496; four bosses, each a
+      frustum with the rule's 2° draft, r1 = 3.5, r2 = 3.5 − 10·tan 2° = 3.1508,
+      π·10/3·(r1² + r1·r2 + r2²) = 347.725 less the hole π·1.25²·10 = 49.087, so 298.637 each;
+      two windows through the 2 mm wall 9·2·3 = 54 each, so −108;
+      19592 + 496 + 1194.549 − 108 = 21174.549
+  - id: lid
+    label: Lid volume about 10,762 mm³
+    volume: 10762.20
+    body: Lid
+    tol: 0.05%
+    derive: >-
+      shell 80·50·8 − 76·46·6 = 11024; the groove is 1.1 mm wide and 2.1 mm deep (the rule's
+      0.1 mm fit) on the 2 mm rim, measured −573.804 on 0.59.0 (sanity: a 1.1 × 2.1 ring around
+      a 77.1 × 47.1 midline is 2·(77.1 + 47.1)·2.31 = 573.80); two snap fits, each an arm
+      1.5·8·12 = 144 plus a catch ½·1.5·2·8 = 12, so +312; 11024 − 573.804 + 312 = 10762.196
+  - id: params
+    label: L, W, H, lid_h and wall exist and drive the model
+    parameters: {required: [L, W, H, lid_h, wall], must_drive: true}
+  - id: longer
+    label: "Change test: L 80 → 100 mm"
+    change: {L: 100 mm}
+    expect:
+      rebuild: clean
+      volumes: {Base: 25094.55, Lid: 13149.80}
+      tol: 0.05%
+      interference: {bodies: [Base, Lid], count: 0}
+    derive: >-
+      Base: shell 100·50·25 − 96·46·23 = 23432, lip (98·48 − 96·46)·2 = 576, bosses and windows
+      unchanged: 23432 + 576 + 1194.549 − 108 = 25094.549. Lid: 100·50·8 − 96·46·6 = 13504,
+      groove 2·(97.1 + 47.1)·2.31 = 666.204, snaps 312: 13149.796
+advice:
+  - id: windows
+    when: {fails: fit}
+    say: >-
+      The catches reach 0.9 mm into the base wall. Cut a window in each long wall where the catch
+      lands (9 × 4 × 3 mm at z = 20). If the overlap is about 13 mm³, that is the cause.
+  - id: rule
+    when: {fails: rule}
+    say: >-
+      Make the rule (Plastic Rules), then use Assign Rule on both bodies before you add the bosses.
+      Bosses read their draft from the rule when they are made.
+fixtures:
+  reference.json: {passes: all}
+  wrong/no-windows.json: {passes: [bodies, rule, bosses, snaps, lid, params], fails: [fit, base, longer]}
+  wrong/no-rule.json: {passes: [bodies, bosses, snaps, fit, params], fails: [rule, base, lid, longer]}

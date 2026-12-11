@@ -1,0 +1,7 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":60,"width":30,"height":10,"center":[0,0,5],"body_name":"Block","name":"Base"}},
+ {"command":"solid.cylinder","params":{"diameter":28,"height":30,"base":[0,-15,20],"axis":"Y","operation":"join","name":"Boss"}},
+ {"command":"solid.cylinder","params":{"diameter":16,"height":30,"base":[0,-15,20],"axis":"Y","operation":"cut","name":"Bore"}},
+ {"command":"solid.hole","params":{"position":[23,0,10],"diameter":6.6,"name":"BoltHole"}},
+ {"command":"solid.mirror","params":{"features":["BoltHole"],"plane":"YZ","name":"BoltHoles"}}
+]}

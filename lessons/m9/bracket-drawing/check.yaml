@@ -1,0 +1,53 @@
+units: mm
+checks:
+  - id: part-unchanged
+    label: The bracket is as given (25,065.73 mm³)
+    volume: 25065.73
+    tol: 0.1%
+    derive: >-
+      as in m3.l-bracket: profile (50·5 + 35·5)·60 = 25500, + inside bend 321.90, − outside bend
+      1287.61, + gusset 1535.67, − four holes 684.25, − chamfers 320 = 25065.73
+  - id: drawing
+    label: A drawing named Bracket drawing
+    drawing_views: {drawing: Bracket drawing}
+    expect: {base: {min: 2}, projected: {min: 2}}
+    derive: the front and the isometric are base views; top and right are projected from the front
+  - id: check-clean
+    label: Check Drawing finds nothing
+    drawing_check: {drawing: Bracket drawing}
+    expect: {findings: 0}
+  - id: coverage
+    label: Every feature a view shows is dimensioned
+    drawing_check: {drawing: Bracket drawing}
+    expect: {coverage: {not_covered: 0, unknown: 0}}
+    derive: eight solid features (Bracket, Bend inside, Bend outside, Gusset, Base hole, Wall hole, Mirror holes, Corners) covered; the two sketches (Profile, Gusset line) are not_applicable
+  - id: dims-present
+    label: The required sizes appear
+    drawing_dimensions: {drawing: Bracket drawing}
+    expect: {includes: ["60.00", "50.00", "40.00", "5.00", "R5.00", "R10.00", "Ø6.60", "36.00", "12.00", "8.00", "30.00"]}
+    derive: >-
+      By hand from the M3 spec: 36 = 2·(width/2 − inset); 12 = inset (base hole to the free end, upright hole to the top); R10 = bend_r + thickness; 8 = the chamfer's legs; 30 = thickness + rib (the gusset's top, and its toe, from the outside faces); 5.00 is both the plate and the gusset thickness.
+      Compared as the dimension's text at the drawing's 2 decimals.
+  - id: title-block
+    label: Title block filled in
+    title_block: {drawing: Bracket drawing}
+    expect: {identification_number: CL-M3-001, material: Aluminum, finish: {not_empty: true}, legal_owner: {not_empty: true}}
+  - id: pdf
+    label: The PDF was exported from this design
+    artifact: {file: "*.pdf", kind: pdf}
+    expect: {verify_export: match, drawing: Bracket drawing}
+    derive: file.verify_export compares the stamp's design hash with the saved design
+advice:
+  - id: overridden
+    when: {fails: check-clean}
+    say: >-
+      Read the findings' kinds. "overridden" means a dimension's text was typed over; delete the
+      text so it reads the model again. "empty_field" names the title block cell to fill.
+  - id: pdf-stale
+    when: {fails: pdf, passes: check-clean}
+    say: The PDF is from an earlier version of the design. Save, then export the PDF again.
+fixtures:
+  reference.json: {passes: all}
+  wrong/views-only.json: {passes: [part-unchanged, drawing], fails: [check-clean, coverage, dims-present, title-block]}
+  wrong/title-block-empty.json: {passes: [part-unchanged, drawing, coverage, dims-present], fails: [check-clean, title-block]}
+  # pdf: for each fixture the runner exports Sheet 1 as PDF from the saved fixture and verifies it

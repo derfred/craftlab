@@ -1,0 +1,17 @@
+{"commands":[
+ {"command": "sketch.create", "params": {"plane": "XY", "name": "Flange"}},
+ {"command": "sketch.polygon.inscribed", "params": {"center": [0, 0], "radius": 34.641, "sides": 6, "angle": 0}},
+ {"command": "sketch.constraint.horizontal", "params": {"line": "l2"}},
+ {"command": "sketch.dimension", "params": {"entities": ["l2", "l5"], "value": "flats = 60"}},
+ {"command": "sketch.circle.center", "params": {"center": [0, 0], "diameter": 30}},
+ {"command": "sketch.dimension", "params": {"entities": ["c2"], "type": "diameter", "value": "bore_d = 30"}},
+ {"command": "sketch.circle.center", "params": {"center": [0, 0], "diameter": 46, "construction": true}},
+ {"command": "sketch.dimension", "params": {"entities": ["c3"], "type": "diameter", "value": "pcd = 46"}},
+ {"command": "sketch.circle.center", "params": {"center": [23, 0], "diameter": 6}},
+ {"command": "sketch.constraint.coincident", "params": {"a": "c4.center", "b": "c3"}},
+ {"command": "sketch.constraint.horizontal", "params": {"points": ["origin", "c4.center"]}},
+ {"command": "sketch.dimension", "params": {"entities": ["c4"], "type": "diameter", "value": "hole_d = 6"}},
+ {"command": "sketch.pattern.circular", "params": {"entities": ["c4"], "center": "origin", "count": "n_holes = 6", "angle": 360}},
+ {"command": "sketch.finish", "params": {}},
+ {"command": "solid.extrude", "params": {"distance": "thickness = 4", "body_name": "Flange", "name": "Flange"}}
+]}

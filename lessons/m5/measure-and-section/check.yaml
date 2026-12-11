@@ -1,0 +1,32 @@
+units: mm
+# Block 50 × 40 × 30. Bore Ø16 along +Y from the front face (y = 0), axis at x = 20, z = 12:
+# Rev A 28 mm deep, Rev B 32 mm deep. Cross hole Ø6 from the top at x = 20, y = 20, into the bore.
+checks:
+  - id: bore-depth
+    label: "Answer 1: bore depth"
+    answer: {param: ans_bore_depth, value: 32, unit: mm, tol: 0.1}
+    derive: Rev B's bore runs from y = 0 to y = 32
+  - id: min-wall
+    label: "Answer 2: thinnest wall"
+    answer: {param: ans_min_wall, value: 4, unit: mm, tol: 0.1}
+    derive: >-
+      bore axis 12 mm above the bottom, radius 8: 12 − 8 = 4. The others are larger: to the left
+      face 20 − 8 = 12, to the back face 40 − 32 = 8, to the top 30 − 20 = 10.
+  - id: diff-volume
+    label: "Answer 3: material Rev A has that Rev B hasn't"
+    answer: {param: ans_diff_volume, value: 804.25, unit: mm3, tol: 1}
+    derive: the extra 4 mm of Ø16 bore in Rev B, π·8²·4 = 804.25
+  - id: unchanged
+    label: The bodies are as they were
+    unchanged_from: start
+    ignore_parameters: ["ans_*"]
+    body_volumes: {Rev A: 54083.47, Rev B: 53279.23}
+    tol: 0.01%
+    derive: >-
+      60000 − π·8²·28 − X = 54083.47 and 60000 − π·8²·32 − X = 53279.23, where X, the cross
+      hole above the bore, is π·3²·18 − ∫ from −3 to 3 of 2·√(9 − x²)·√(64 − x²) dx = 286.79
+      (integrated numerically; measured on 0.59.0: the same to 0.01 mm³)
+fixtures:
+  reference.json: {passes: all}
+  wrong/rev-a-and-bore-end.json: {passes: [diff-volume, unchanged], fails: [bore-depth, min-wall]}
+  wrong/deleted-rev-a.json: {passes: [bore-depth, min-wall, diff-volume], fails: [unchanged]}

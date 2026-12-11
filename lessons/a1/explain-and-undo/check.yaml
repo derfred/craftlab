@@ -1,0 +1,37 @@
+units: mm
+checks:
+  - id: same-history
+    label: The History is the sample's again, feature by feature
+    same_as_start: {script: true}                # provisional kind: timeline.export_script equality
+  - id: same-volume
+    label: Volume back to 34,793.84 mm³
+    volume: 34793.84
+    tol: 0.01%
+    derive: the sample's volume (m0.first-look)
+  - id: marker-at-end
+    label: Nothing rolled back
+    timeline: {rolled_back: none}
+  - id: explained
+    label: The agent explained the design
+    assistant_transcript: {user_messages: {min: 2}}          # provisional kind: assistant.read
+  - id: agent-changed
+    label: The agent made a change in one message
+    assistant_transcript: {changes: {min: 1}}
+  - id: undone
+    label: Its change was undone, not hidden
+    assistant_transcript: {changes: {all_undone: true}}
+  - id: explanation-matched
+    label: I checked the explanation against the History
+    self_check: true
+advice:
+  - id: rebuilt-by-hand
+    when: {passes: same-history}
+    and: {document: {redo: 0}}                   # provisional: document.inspect's redo depth
+    say: >-
+      The design matches, but nothing is left to redo, so it was rebuilt rather than undone.
+      Next time use Undo these changes: it is one step however much the agent did.
+fixtures:
+  reference.json: {passes: [same-history, same-volume, marker-at-end]}
+  wrong/change-kept.json: {passes: [marker-at-end], fails: [same-history, same-volume]}
+  wrong/suppressed-not-undone.json: {passes: [same-volume, marker-at-end], fails: [same-history]}
+  wrong/rolled-back-not-undone.json: {fails: [same-history, same-volume, marker-at-end]}

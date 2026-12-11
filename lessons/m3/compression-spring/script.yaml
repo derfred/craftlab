@@ -1,0 +1,100 @@
+# Written from the docs, not yet recorded. Coil dialog field names follow the solid.coil
+# parameters (Diameter, Revolutions, Pitch, Section, Section Size); confirm with ui.handles.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 4}        # the four parameters, made offscreen
+    intro: "Goal: a steel compression spring, 8 coils, ends ground flat, its length following coils and pitch."
+    steps:
+      - id: coil
+        caption: "Coil: Diameter mean_d, Revolutions coils, Pitch pitch. Not Height: that would stay 48."
+        still: true
+        do:
+          - open: solid.coil
+          - fill: {Diameter: mean_d, Revolutions: coils, Pitch: pitch}
+          - choose: {Section: Circular}
+          - fill: {Section Size: wire_d, Body Name: Spring}
+          - ok
+          - view: front
+          - expect: {volume: 1579.14, tol: 0.05%}
+      - id: grind-bottom
+        caption: "Bottom end: a rectangle bigger than the spring on XY, cut downwards by wire_d."
+        do:
+          - open: sketch.create
+          - click: {plane: XY}
+          - open: sketch.rectangle.center
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [15, 15]}
+          - open: sketch.finish
+          - open: solid.extrude
+          - pick: {sketch: [13, 13]}
+          - choose: {Operation: Cut}
+          - click: dialog:flip
+          - fill: {Distance: wire_d}
+          - ok
+      - id: grind-top
+        caption: "Top end: the same on a plane offset coils * pitch, cut upwards."
+        still: true
+        do:
+          - open: sketch.create
+          - click: {plane: XY}
+          - fill: {Offset: coils * pitch}
+          - open: sketch.rectangle.center
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [15, 15]}
+          - open: sketch.finish
+          - open: solid.extrude
+          - pick: {sketch: [13, 13]}
+          - choose: {Operation: Cut}
+          - fill: {Distance: wire_d}
+          - ok
+          - focus: {target: {world: [10, 0, 48]}, zoom: 3, ms: 2500}
+      - id: material
+        caption: Steel.
+        do:
+          - open: material.assign
+          - choose: {Material: Steel}
+          - ok
+      - id: change
+        caption: "The test: coils = 10. Ten turns, 60 mm, both ends still flat."
+        still: true
+        do:
+          - open: parameters.change
+          - fill: {param:coils: 10}
+          - ok
+          - view: front
+          - expect: {check: {pass: [more-coils]}}
+          - open: parameters.change
+          - fill: {param:coils: 8}
+          - ok
+    end:
+      expect: {check: pass}
+
+  hint-coil:
+    start: {reference_until: 4}
+    steps:
+      - id: coil
+        caption: "Two of Revolutions, Height and Pitch. Pick Revolutions and Pitch so the length follows both."
+        do:
+          - open: solid.coil
+          - fill: {Diameter: mean_d, Revolutions: coils, Pitch: pitch}
+          - choose: {Section: Circular}
+          - fill: {Section Size: wire_d}
+          - callout: {target: dialog:Revolutions, text: "a count parameter", ms: 2500}
+          - ok
+          - view: front
+
+  hint-grind:
+    start: {reference_until: 5}        # the coil
+    steps:
+      - id: plane
+        caption: "The top cut's sketch plane is offset by an expression, so it moves with the spring."
+        do:
+          - view: front
+          - open: sketch.create
+          - click: {plane: XY}
+          - fill: {Offset: coils * pitch}
+          - callout: {target: dialog:Offset, text: "not 48", ms: 2500}

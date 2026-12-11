@@ -1,0 +1,56 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: volume
+    label: Volume 18,295.22 mm³
+    volume: 18295.22
+    tol: 0.1%
+    derive: 60·40·8 − π·6²·8 = 19200 − 904.78 = 18295.22
+  - id: size
+    label: Overall size 60 × 40 × 8 mm
+    bbox: [60, 40, 8]
+    orientation: any
+    tol: 0.01
+  - id: hole
+    label: One cylindrical face (the hole)
+    face_types: {cylinder: 1}
+  - id: params
+    label: The four parameters exist and drive the model
+    parameters: {required: [width, depth, thickness, hole_d], must_drive: true}
+  - id: wider
+    label: "Change test: width 60 → 80 mm"
+    change: {width: 80 mm}
+    expect:
+      volume: 24695.22
+      tol: 0.1%
+      rebuild: clean
+      center_of_mass: {at: [40, 20, 4], tol: 0.05}
+    derive: >-
+      80·40·8 − 904.78 = 24695.22. The volume alone can't tell a centred hole from one left
+      at x = 30 (same volume); the centre of mass can: 40.00 centred, 40.37 pinned.
+  - id: bigger-hole
+    label: "Change test: hole_d 12 → 16 mm"
+    change: {hole_d: 16 mm}
+    expect: {volume: 17591.50, tol: 0.1%, rebuild: clean}
+    derive: 19200 − π·8²·8 = 19200 − 1608.50 = 17591.50
+advice:
+  - id: hole-centred
+    when: {fails: wider}
+    say: >-
+      If the plate grew but the check still fails, the hole probably stayed at x = 30. Give its
+      position as width / 2.
+fixtures:
+  reference.json: {passes: all}
+  wrong/numbers-not-parameters.json: {passes: [bodies, volume, size, hole], fails: [params, wider, bigger-hole]}
+  wrong/pinned-hole.json: {passes: [bodies, volume, size, hole, params, bigger-hole], fails: [wider]}
+stretch:
+  checks:
+    - id: stretch-volume
+      label: Five holes
+      face_types: {cylinder: 5}
+    - id: stretch-margin
+      label: "Change test: margin 8 → 10 mm keeps four corner holes"
+      change: {margin: 10 mm}
+      expect: {face_types: {cylinder: 5}, rebuild: clean}

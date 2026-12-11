@@ -1,0 +1,96 @@
+# Written from the docs, not yet recorded. Pattern dialog field names (Quantity, Distance, Direction)
+# follow the user guide's wording; confirm with ui.handles.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 6}        # the six parameters, made offscreen
+    intro: "Goal: a heat sink whose fin count is a parameter, the fins always filling the base."
+    steps:
+      - id: base
+        caption: "Box for the base: width × depth × base_t, centred on the origin."
+        do:
+          - open: solid.box
+          - fill: {ui.length: width, ui.width: depth, ui.height: base_t, ui.body_name: Heat sink}
+          - ok
+          - view: iso
+      - id: fin-sketch
+        caption: "One fin: a rectangle on the top face, fin_t wide, at the left end."
+        still: true
+        do:
+          - open: sketch.create
+          - click: {face: {body: Heat sink, normal: +Z}}
+          - open: sketch.rectangle.two_point
+          - click: {sketch: [-30, -25]}
+          - click: {sketch: [-28, 25]}
+          - open: sketch.finish
+      - id: fin
+        caption: "Extrude it fin_h, Join."
+        do:
+          - open: solid.extrude
+          - pick: {sketch: [-29, 0]}
+          - fill: {Distance: fin_h}
+          - choose: {Operation: Join}
+          - ok
+      - id: pattern
+        caption: "Rectangular Pattern of the fin feature. Quantity: fins."
+        do:
+          - open: solid.pattern.rectangular
+          - choose: {Object Type: Features}
+          - click: timeline:Fin
+          - pick: {input: Direction 1, target: {edge: {body: Heat sink, at: [0, -25, 0]}}}
+          - fill: {Quantity: fins}
+      - id: pitch
+        caption: "Spacing: the width left after one fin, divided by the gaps."
+        still: true
+        do:
+          - fill: {Distance: (width - fin_t) / (fins - 1)}
+          - callout: {target: dialog:Distance, text: "follows width and fins", ms: 3000}
+          - ok
+          - expect: {faces: 34}
+      - id: material
+        caption: Aluminium.
+        do:
+          - open: material.assign
+          - choose: {Material: Aluminum}
+          - ok
+      - id: change
+        caption: "The test: fins = 12. Twelve fins, still edge to edge."
+        still: true
+        do:
+          - open: parameters.change
+          - fill: {param:fins: 12}
+          - ok
+          - view: front
+          - expect: {check: {pass: [more-fins]}}
+      - id: back
+        caption: Back to 8.
+        do:
+          - open: parameters.change
+          - fill: {param:fins: 8}
+          - ok
+          - view: iso
+    end:
+      expect: {check: pass}
+
+  hint-pattern:
+    start: {reference_until: 11}       # base and the first fin
+    steps:
+      - id: count
+        caption: "A count parameter has no unit. Use it as the pattern's Quantity."
+        do:
+          - view: iso
+          - open: solid.pattern.rectangular
+          - choose: {Object Type: Features}
+          - click: timeline:Fin
+          - pick: {input: Direction 1, target: {edge: {body: Heat sink, at: [0, -25, 0]}}}
+          - fill: {Quantity: fins}
+      - id: pitch
+        caption: "Spacing (width - fin_t) / (fins - 1) puts the last fin flush with the end."
+        do:
+          - fill: {Distance: (width - fin_t) / (fins - 1)}
+          - ok
+          - view: front
+          - callout: {target: {world: [29, -25, 20]}, text: flush, ms: 2500}

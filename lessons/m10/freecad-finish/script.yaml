@@ -1,0 +1,110 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: blank
+    intro: "Goal: open a FreeCAD bracket, name its dimensions, make the bore follow them, add two counterbored holes."
+    steps:
+      - id: open
+        caption: Open the .FCStd file. Its sketches and features arrive as SolidCraft features.
+        still: true
+        do:
+          - open: file.open
+          - file_dialog: {path: start.FCStd}       # provisional action
+          - wait: {for: idle, timeout_ms: 20000}
+          - view: iso
+          - callout: {target: "timeline:Pad", text: "rebuilt, not an Import", ms: 2500}
+      - id: rename
+        caption: Change Parameters. The sketch dimensions came in as d1, d2, … Rename the ones you'll use.
+        still: true
+        do:
+          - open: parameters.change
+          - click: {double: true, target: "dialog:table:parameters:name:d1"}
+          - {type: length}
+          - {key: Enter}
+          - click: {double: true, target: "dialog:table:parameters:name:d2"}
+          - {type: width}
+          - {key: Enter}
+          - click: {double: true, target: "dialog:table:parameters:name:d4"}
+          - {type: bore_d}
+          - {key: Enter}
+      - id: centre
+        caption: "The bore sits at a fixed 20 mm. Make d5 = length / 2 and d6 = width / 2."
+        do:
+          - fill: {param:d5: length / 2, param:d6: width / 2}
+          - click: dialog:table:parameters:add
+          - {type: height}
+          - {key: Tab}
+          - {type: 10 mm}
+          - {key: Enter}
+          - {type: inset}
+          - {key: Tab}
+          - {type: 6 mm}
+          - {key: Enter}
+          - ok
+      - id: pad
+        caption: The Pad's 10 mm was a feature value, not a dimension. Edit Pad and type height.
+        do:
+          - edit: Pad
+          - fill: {Distance: height}
+          - ok
+      - id: hole
+        caption: "A counterbored hole inset from the left end, on the centre line."
+        do:
+          - open: solid.hole
+          - pick: {face: {body: Bracket, normal: +Z, at: [6, 10, 10]}}
+          - choose: {Type: Counterbore}
+          - fill: {X: inset, Y: width / 2, Diameter: "3.4", CB diameter: "6.5", CB depth: "3.3"}
+          - ok
+      - id: mirror
+        caption: Mirror it about the plane at length / 2.
+        still: true
+        do:
+          - open: solid.mirror
+          - pick: {input: Features, target: "timeline:MountHole"}
+          - fill: {Plane origin X: length / 2}
+          - ok
+          - expect: {check: {pass: [bodies, volume, holes, params]}}
+      - id: test
+        caption: The test. length = 60 mm, and the bore and the holes follow.
+        still: true
+        do:
+          - open: parameters.change
+          - fill: {param:length: 60 mm}
+          - ok
+          - view: top
+          - pause: 1500
+          - open: parameters.change
+          - fill: {param:length: 40 mm}
+          - ok
+    end:
+      expect: {check: pass}
+
+  hint-rename:
+    start: {file: start.FCStd}                    # provisional: open the start file offscreen
+    steps:
+      - id: used-by
+        caption: Used by tells you what each d drives. d1 is the sketch's long side.
+        do:
+          - open: parameters.change
+          - hover: "dialog:table:parameters:used_by:d1"
+          - pause: 1500
+      - id: rename
+        caption: Double-click a name to rename it. Expressions that use it follow.
+        do:
+          - click: {double: true, target: "dialog:table:parameters:name:d1"}
+          - {type: length}
+          - {key: Enter}
+
+  hint-pad:
+    start: {reference_until: 7}
+    steps:
+      - id: edit
+        caption: Double-click Pad in the History; the distance field takes an expression.
+        do:
+          - edit: Pad
+          - fill: {Distance: height}
+          - callout: {target: "dialog:Distance", text: a parameter, ms: 2000}
+          - ok

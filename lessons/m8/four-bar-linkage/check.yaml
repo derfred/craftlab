@@ -1,0 +1,76 @@
+units: mm                      # angles in deg
+checks:
+  - id: components
+    label: Four links in components Frame, Crank, Rocker and Coupler
+    components: {required: [Frame, Crank, Rocker, Coupler]}
+  - id: volume
+    label: "Total volume 13,758.19 mm³"
+    volume: 13758.19
+    tol: 0.1%
+    derive: >-
+      A slot of length L (pivot to pivot) and width w is L·w + π(w/2)²; each link has two 5 mm
+      holes (2·π·2.5² = 39.27) and is 5 mm thick. Frame 5·(960 + 113.10 − 39.27) = 5169.14; Crank
+      5·(300 + 78.54 − 39.27) = 1696.35; Rocker 5·(600 + 78.54 − 39.27) = 3196.35; Coupler
+      5·(700 + 78.54 − 39.27) = 3696.35; sum 13758.19.
+  - id: grounded
+    label: The frame is grounded, and nothing else
+    grounded: {exactly: [Frame:1]}
+  - id: pins
+    label: Four revolute pins
+    joint_count: {revolute: 4}
+  - id: loop-closes
+    label: The loop closes (no conflicts, nothing floating)
+    joints_solved: true
+  - id: dof
+    label: One degree of freedom for each moving link
+    dof: {"Crank:1": 1, "Rocker:1": 1, "Coupler:1": 1}
+    derive: Grübler for planar links, 3·(4 − 1) − 2·4 = 1; SolidCraft reports each moving occurrence's remaining freedom, 1.
+  - id: study
+    label: Motion study Crank turn keys Crank pin 0 → 360° over 36 steps
+    study: {name: Crank turn, steps: 36, keys: [{joint: Crank pin, points: [[0, 0], [36, 360]]}]}
+  - id: path
+    label: The coupler point's path matches the coupler curve
+    trace: {occurrence: Coupler:1, point: [40, 55, 20], study: Crank turn, samples: 13}
+    expect:
+      stopped: false
+      compare: ordered
+      path:   # x, y every 30° of crank; z stays 20
+        - [40.0, 55.0]
+        - [33.711, 61.415]
+        - [20.934, 61.779]
+        - [7.027, 55.601]
+        - [-4.067, 44.522]
+        - [-10.401, 31.757]
+        - [-11.694, 20.387]
+        - [-8.327, 12.574]
+        - [-1.109, 10.252]
+        - [8.941, 15.280]
+        - [21.562, 28.074]
+        - [34.908, 43.573]
+        - [40.0, 55.0]
+    tol: 0.05
+    derive: >-
+      Closed form, open branch. For crank angle φ = 36.87° + 30°·i: B = 30(cos φ, sin φ); C is the
+      intersection of the circle of radius 70 about B and radius 60 about D = (80, 0) on the side
+      with y > 0 (the branch the model starts on); with u = (C − B)/70 and n = (−u_y, u_x),
+      P = B + 35u + 20n. At i = 0 this gives (40, 55). The reference build matches to 0.0006 mm.
+    sanity: the curve lies within x −11.81…40.0, y 10.25…62.40 (37 samples)
+  - id: trace-kept
+    label: The trace is kept as the sketch Coupler path
+    kept_trace: {sketch: Coupler path, study: Crank turn}
+advice:
+  - id: close-last
+    when: {fails: loop-closes}
+    say: >-
+      The joint that closes the loop disagrees with the other three. Open the joint list: the
+      conflict names it and how far off it is. "Off by 0 mm and 180°" means Flip is missing.
+  - id: branch
+    when: {fails: path, passes: loop-closes}
+    say: >-
+      The loop closes but the path is elsewhere. Check each pivot against the table, and that the
+      coupler point is (40, 55, 20) with the crank at 36.87°.
+fixtures:
+  reference.json: {passes: all}
+  wrong/coupler-pin-not-flipped.json: {passes: [components, volume, grounded, pins, study, trace-kept], fails: [loop-closes, dof, path]}
+  wrong/ground-70.json: {passes: [components, grounded, pins, loop-closes, dof, study, trace-kept], fails: [volume, path]}
+  wrong/no-study.json: {passes: [components, volume, grounded, pins, loop-closes, dof], fails: [study, path, trace-kept]}

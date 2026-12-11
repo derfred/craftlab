@@ -1,0 +1,62 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+# A capstone has no full demo: the learner designs it. The demo shows the requirements being
+# checked on the reference, so the learner sees what "fits" and "follows" mean.
+scenes:
+  demo:
+    start: reference
+    intro: "Goal: a case that fits the board, still fits a bigger board, and leaves the USB port free."
+    steps:
+      - id: board
+        caption: The Board component is given, driven by board_l and board_w. The orange box is the keep-out.
+        still: true
+        do:
+          - view: iso
+          - callout: {target: "row:Board", text: given, ms: 2000}
+          - callout: {target: {face: {body: USB access, normal: +X}}, text: keep-out, ms: 2500}
+      - id: interference
+        caption: Interference against the board. Nothing overlaps; the standoffs only touch.
+        do:
+          - open: inspect.interference
+          - ok
+          - pause: 2500
+          - key: Escape
+      - id: grow
+        caption: The change test. A bigger board, and the case follows.
+        still: true
+        do:
+          - open: parameters.change
+          - fill: {param:board_l: 100 mm, param:board_w: 60 mm}
+          - ok
+          - view: top
+          - pause: 2000
+          - open: parameters.change
+          - fill: {param:board_l: 80 mm, param:board_w: 50 mm}
+          - ok
+    end:
+      expect: {check: {pass: [case-body, no-overlap, surrounds, standoffs, bigger-board]}}
+
+  hint-standoffs:
+    start: {reference_until: 8}     # the start design, then the reference up to the first standoff and pilot
+    steps:
+      - id: pattern
+        caption: One standoff placed from board_l/2 − hole_inset, then a 2 × 2 pattern spaced board_l − 2·hole_inset.
+        do:
+          - view: top
+          - open: solid.pattern.rectangular
+          - pick: {input: Features, target: "timeline:Standoff"}
+          - pick: {input: Features, target: "timeline:Pilot", with: [ctrl]}
+          - fill: {Count 1: "2", Spacing 1: board_l - 2*hole_inset, Count 2: "2", Spacing 2: board_w - 2*hole_inset}
+          - ok
+
+  hint-keepout:
+    start: {reference_until: 9}     # the start design, then the whole reference but the USB opening
+    steps:
+      - id: overlap
+        caption: Without an opening, Interference finds the case in the keep-out.
+        do:
+          - open: inspect.interference
+          - ok
+          - callout: {target: {face: {body: USB access, normal: -X}}, text: overlap, ms: 2500}

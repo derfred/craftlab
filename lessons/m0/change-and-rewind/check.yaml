@@ -1,0 +1,29 @@
+units: mm
+checks:
+  - id: width
+    label: width is 100 mm
+    parameters: {values: {width: 100 mm}, tol: 0.001}     # provisional: values, not only names
+  - id: marker
+    label: The marker is after step 5 (Holes); Boss and Bore are rolled back
+    timeline: {marker: 5, rolled_back: [Boss, Boss, Bore, Bore]}   # provisional kind
+  - id: volume
+    label: Volume 38,948.53 mm³ (no boss yet)
+    volume: 38948.53
+    tol: 0.01%
+    derive: >-
+      plate 100·50·8 − 4 corners (6² − π·6²/4)·8 = 40000 − 247.22 = 39752.78;
+      minus holes 2·π·4²·8 = 804.25; = 38948.53
+  - id: stepped
+    label: I stepped through the History forward and back
+    self_check: true
+advice:
+  - id: boss-still-there
+    when: {passes: width, fails: marker}
+    say: >-
+      The width is right. Now step back from the end until the boss and its bore are rolled back:
+      four steps, two sketches and two features.
+fixtures:
+  reference.json: {passes: [width, marker, volume]}
+  wrong/marker-at-end.json: {passes: [width], fails: [marker, volume]}
+  wrong/width-unchanged.json: {passes: [marker], fails: [width, volume]}
+  wrong/rolled-too-far.json: {passes: [width], fails: [marker, volume]}

@@ -1,0 +1,38 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: smooth
+    label: Both seams of the blend are G2 or better
+    continuity: {body: Rest, edges_at: [[30, 8, 20], [30, 0, 12]], min_order: g2}
+    derive: the seams lie blend_r = 8 back from the edge at y = 0, z = 20, on the top and the front
+  - id: not-round
+    label: The blend is not a circular fillet
+    face_types: {cylinder: 0}
+  - id: volume
+    label: Volume 47,175.93 mm³
+    volume: 47175.93
+    tol: 0.05%
+    derive: >-
+      60·40·20 − (1 − π/4)·8²·60 = 48000 − 824.07 = 47175.93. This is the round fillet's
+      formula; measured on 0.59.0, the curvature fillet with the same setback removes the same
+      area (equal to 0.0001 mm³).
+  - id: size
+    label: Overall size 60 × 40 × 20 mm
+    bbox: [60, 40, 20]
+    orientation: any
+    tol: 0.01
+  - id: bigger
+    label: "Change test: blend_r 8 → 12 mm, still G2"
+    change: {blend_r: 12 mm}
+    expect:
+      rebuild: clean
+      volume: 46145.84
+      continuity: {body: Rest, edges_at: [[30, 12, 20], [30, 0, 8]], min_order: g2}
+      tol: {volume: 0.05%}
+    derive: 48000 − (1 − π/4)·12²·60 = 48000 − 1854.16 = 46145.84
+fixtures:
+  reference.json: {passes: all}
+  wrong/tangent-fillet.json: {passes: [bodies, volume, size], fails: [smooth, not-round, bigger]}
+  wrong/radius-typed.json: {passes: [bodies, smooth, not-round, volume, size], fails: [bigger]}

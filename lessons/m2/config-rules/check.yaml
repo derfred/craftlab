@@ -1,0 +1,50 @@
+units: mm
+checks:
+  - id: table
+    label: The table still has its four rows, M6x20 active
+    config_table:
+      columns: [param:d, param:L, param:s, param:k]
+      rows: [M5x16, M6x20, M6x30, M8x25]
+      active: M6x20
+  - id: rows
+    label: The four rows still weigh what they did
+    config_rows:
+      expect_each:
+        M5x16: {mass: 3.989}
+        M6x20: {mass: 7.158}
+        M6x30: {mass: 9.378}
+        M8x25: {mass: 15.954}
+      tol: 0.1%
+      rebuild: clean
+    derive: as m2.bolt-family (row-m5x16 … row-m8x25)
+  - id: probe-size
+    label: "A row with d = 7 mm is refused"
+    config_probe:
+      row: {name: M7x20, values: {d: 7 mm, L: 20 mm, s: 11 mm, k: 5 mm}}
+      expect: {refused: true}
+  - id: probe-length
+    label: "A row with L = 60 mm is refused"
+    config_probe:
+      row: {name: M6x60, values: {d: 6 mm, L: 60 mm, s: 10 mm, k: 4 mm}}
+      expect: {refused: true}
+  - id: probe-head
+    label: "An M8x30 row typed with s = 10 mm gets a 13 mm head (17.927 g)"
+    config_probe:
+      row: {name: M8x30, values: {d: 8 mm, L: 30 mm, s: 10 mm, k: 5.3 mm}}
+      activate: true
+      expect: {params: {s: 13 mm}, mass: 17.927, tol: 0.1%, rebuild: clean}
+    derive: (√3/2·13²·5.3 + π/4·8²·30)·0.00785 = (775.70 + 1507.96)·0.00785 = 17.927; with s = 10 mm it would be 15.441
+advice:
+  - id: use-restrictions
+    when: {fails: [probe-size]}
+    say: Allowed Values is the restriction that lists the only values a parameter may take.
+  - id: rule-types
+    when: {config_rules_include_not: [allow_parameter_values, parameter_range, drive_parameter]}
+    say: >-
+      The spec's rules map to three effect types: allowed values, a range, and a driven
+      parameter. Other combinations can pass; these are the plain ones.
+fixtures:
+  reference.json: {passes: all}
+  start.json: {passes: [table, rows], fails: [probe-size, probe-length, probe-head]}
+  wrong/no-restrictions.json: {passes: [table, rows, probe-head], fails: [probe-size, probe-length]}
+  wrong/no-head-rules.json: {passes: [table, rows, probe-size, probe-length], fails: [probe-head]}

@@ -1,0 +1,24 @@
+[package]
+name = "craftlab-desktop"
+description = "craftlab's desktop shell: the lessons in a window of their own, bridged to the SolidCraft desktop app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "craftlab"
+path = "src/main.rs"
+
+[dependencies]
+craftlab-core.workspace = true
+serde_json.workspace = true
+dirs = "6"
+tao = "0.38"
+# linux-body: request bodies for the craftlab:// protocol on Linux (WebKitGTK 2.40 or later).
+wry = { version = "0.58", default-features = false, features = ["os-webview", "linux-body"] }
+
+
+[lints]
+workspace = true

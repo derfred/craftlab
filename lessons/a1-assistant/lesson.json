@@ -1,0 +1,12 @@
+{
+  "id": "a1-assistant",
+  "title": "Meet the Assistant",
+  "module": "A1",
+  "level": "L1",
+  "track": "ai",
+  "order": 100,
+  "summary": "Have the Assistant explain a design, then undo what it did.",
+  "entry": "lesson.js",
+  "needs": ["assistant"],
+  "prompt": "Explain how this design is built: its sketches, features and parameters. Don't change anything."
+}

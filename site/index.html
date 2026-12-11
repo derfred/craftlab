@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>craftlab</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/catalog.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="./"><img src="favicon.svg" alt="" width="24" height="24"> craftlab</a>
+  <span class="grow"></span>
+  <span id="platform" class="pill" hidden></span>
+</header>
+<main class="page">
+  <section class="intro">
+    <h1>Learn SolidCraft by building</h1>
+    <p id="intro-text">Every lesson gives you a part to model and checks your design as you go.</p>
+    <p id="edition-note" class="note" hidden></p>
+  </section>
+  <div id="problems" class="note warn" hidden></div>
+  <div id="catalog" aria-live="polite"><p class="muted">Loading lessons…</p></div>
+</main>
+</body>
+</html>

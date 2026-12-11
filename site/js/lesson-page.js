@@ -1,6 +1,6 @@
 // The lesson workspace. The shell loads the lesson's own module (lesson.json's `entry`) and
 // hands it a context; the lesson renders its instructions, hints, demo and check into the
-// panel. Contract: docs/harness.md.
+// panel. Contract: docs/shell.md.
 //
 //   web       the instructions beside the SolidCraft web app, framed from /app/. They can pop
 //             out into a window of their own (?popout=1), which drives the app in this window.

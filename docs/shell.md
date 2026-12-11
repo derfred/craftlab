@@ -1,10 +1,10 @@
-# The harness
+# The shell
 
-The harness is the shell that carries the lessons: it lists them, loads them, connects them to
+The shell carries the lessons: it lists them, loads them, connects them to
 SolidCraft and keeps the learner's progress. It knows nothing about what a lesson teaches or
 how it is checked: lessons bring their own rendering, and the checker is a stub for now.
 
-It follows the decisions taken on the [harness design space](https://claude.ai/artifact/QrV6KSka69JGNbSkPczi64)
+It follows the decisions taken on the [design space](https://claude.ai/artifact/QrV6KSka69JGNbSkPczi64)
 (10 December 2026):
 
 | Decision | Taken | Here |

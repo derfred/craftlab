@@ -1,4 +1,4 @@
-//! What the page in the window can ask for, over the `craftlab://` protocol (docs/harness.md).
+//! What the page in the window can ask for, over the `craftlab://` protocol (docs/shell.md).
 //!
 //! Nothing listens on the network: the protocol exists only inside this program's web view,
 //! and the window won't navigate anywhere else (main.rs). So, unlike the prototype's local web

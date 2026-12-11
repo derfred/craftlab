@@ -1,7 +1,7 @@
 //! craftlab-web: the web shell, made to run in a container.
 //!
 //! It serves three things on one origin:
-//! - `/`          the harness site (built in, or `--site-dir`);
+//! - `/`          the shell's site (built in, or `--site-dir`);
 //! - `/lessons/`  the lessons (built in, or `--lessons-dir`, for a mounted folder);
 //! - `/app/`      SolidCraft's web app, the static wasm build from its release zip (`--app-dir`).
 //!
@@ -21,7 +21,7 @@ const USAGE: &str = "usage: craftlab-web [--listen ADDR] [--app-dir DIR] [--less
   --app-dir DIR       SolidCraft's web build, served at /app/ (default $CRAFTLAB_APP_DIR,
                       else /srv/solidcraft)
   --lessons-dir DIR   lessons from this folder instead of the built-in ones ($CRAFTLAB_LESSONS_DIR)
-  --site-dir DIR      the harness site from this folder instead of the built-in one ($CRAFTLAB_SITE_DIR)
+  --site-dir DIR      the shell's site from this folder instead of the built-in one ($CRAFTLAB_SITE_DIR)
 
   $CRAFTLAB_DOWNLOADS_URL  where craftlab desktop can be downloaded, linked from the catalog";
 

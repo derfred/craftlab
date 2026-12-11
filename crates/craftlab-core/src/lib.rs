@@ -13,5 +13,5 @@ pub mod content;
 pub mod files;
 pub mod lessons;
 
-/// The harness version, reported by `/api/platform`.
+/// The shell's version, reported by `/api/platform`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

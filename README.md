@@ -12,7 +12,7 @@ Two shells carry the same lessons:
 - **craftlab desktop**: for the whole course, including the Assistant lessons. A window of its
   own, beside the SolidCraft desktop app, which it connects to. Progress is kept in a file.
 
-How they work, and what a lesson provides: [docs/harness.md](docs/harness.md).
+How they work, and what a lesson provides: [docs/shell.md](docs/shell.md).
 
 ```sh
 cargo test --workspace

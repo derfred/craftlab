@@ -1,5 +1,5 @@
 // Rendering helpers shared by the lessons. Lessons own how they look: the shell only mounts
-// their module (docs/harness.md). A first cut, to grow with the lesson format.
+// their module (docs/shell.md). A first cut, to grow with the lesson format.
 
 export function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);

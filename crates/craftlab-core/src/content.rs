@@ -15,7 +15,7 @@ pub enum Source {
     Disk(PathBuf),
 }
 
-/// What a shell serves: the harness site at `/`, the lessons at `/lessons/`.
+/// What a shell serves: its site at `/`, the lessons at `/lessons/`.
 #[derive(Clone, Debug)]
 pub struct Content {
     pub site: Source,

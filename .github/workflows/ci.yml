@@ -28,7 +28,7 @@ jobs:
       - run: cargo test --workspace --locked
 
   desktop:
-    # craftlab desktop for each system. Unsigned for now (docs/harness.md, "Signing").
+    # craftlab desktop for each system. Unsigned for now (docs/shell.md, "Signing").
     strategy:
       fail-fast: false
       matrix:

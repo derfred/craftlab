@@ -49,7 +49,7 @@ export function webApp(getFrame) {
         await new Promise((r) => setTimeout(r, 300));
       }
     },
-    // Keeping designs: in embed mode the app keeps nothing, the page does (docs/harness.md).
+    // Keeping designs: in embed mode the app keeps nothing, the page does (docs/shell.md).
     exportDesign: () => api().request("document.export"),
     markSaved: (revision) => api().request("document.saved", { revision }),
     importDesign: (text, name) => api().request("document.import", { text, name }),

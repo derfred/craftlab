@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# craftlab's web shell as a container: the harness site, the lessons and SolidCraft's web app
+# craftlab's web shell as a container: the shell's site, the lessons and SolidCraft's web app
 # (wasm) on one origin, served by craftlab-web on port 8080 as an unprivileged user.
 #
 #   docker build -t craftlab-web .

@@ -3,7 +3,7 @@
 //! The shell knows only what it needs to list a lesson and load it. Everything a lesson shows
 //! (its instructions, hints, demo, check) is the lesson's own business: its `entry` module
 //! renders it. Folders whose names start with `_` or `.` hold shared files, not lessons.
-//! The format is a first cut, to be grown with the lessons themselves (docs/harness.md).
+//! The format is a first cut, to be grown with the lessons themselves (docs/shell.md).
 
 use serde::{Deserialize, Serialize};
 

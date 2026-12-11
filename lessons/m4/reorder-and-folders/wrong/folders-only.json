@@ -1,0 +1,14 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"length","expression":"80 mm"}},
+ {"command":"parameters.add","params":{"name":"width","expression":"50 mm"}},
+ {"command":"parameters.add","params":{"name":"height","expression":"30 mm"}},
+ {"command":"parameters.add","params":{"name":"wall","expression":"2 mm"}},
+ {"command":"parameters.add","params":{"name":"corner_r","expression":"6 mm"}},
+ {"command":"solid.box","params":{"length":"length","width":"width","height":"height","center":[0,0,"height/2"],"body_name":"Tray","name":"Block"}},
+ {"command":"solid.shell","params":{"faces":[[0,0,30]],"thickness":"wall","name":"Shell"}},
+ {"command":"solid.fillet","params":{"edges":[[40,25,15],[-40,25,15],[40,-25,15],[-40,-25,15]],"radius":"corner_r","name":"Corners"}},
+ {"command":"solid.cylinder","params":{"diameter":3,"height":"wall + 10 mm","base":[0,0,-1],"operation":"cut","name":"ScrewHole"}},
+ {"command":"solid.cylinder","params":{"diameter":10,"height":"9 mm","base":[0,0,"wall - 1 mm"],"operation":"join","name":"Boss"}},
+ {"command":"timeline.group","params":{"name":"Tray","features":["Block","Shell","Corners"]}},
+ {"command":"timeline.group","params":{"name":"Mounting","features":["ScrewHole","Boss"]}}
+]}

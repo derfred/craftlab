@@ -1,0 +1,19 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"L","expression":"110 mm"}},
+ {"command":"parameters.add","params":{"name":"W","expression":"62 mm"}},
+ {"command":"parameters.add","params":{"name":"edge_r","expression":"6 mm"}},
+ {"command":"parameters.add","params":{"name":"wall","expression":"2 mm"}},
+ {"command":"sketch.create","params":{"plane":"XY","name":"Outline"}},
+ {"command":"sketch.ellipse","params":{"center":[0,0],"major":["L/2",0],"minor_radius":"W/2"}},
+ {"command":"sketch.constraint.coincident","params":{"a":"e1.center","b":"origin"}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"surface.extrude","params":{"sketch":"Outline","distance":"50 mm","name":"Sides","body_name":"Mouse"}},
+ {"command":"sketch.create","params":{"plane":"XZ","name":"Crown"}},
+ {"command":"sketch.spline.fit_point","params":{"points":[[-65,-18],[-30,-34],[10,-38],[45,-28],[65,-20]]}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"surface.extrude","params":{"sketch":"Crown","curves":["s1"],"distance":"80 mm","direction":"symmetric","name":"Top","body_name":"Top"}},
+ {"command":"surface.trim","params":{"body":"Mouse","with":"Top","keep":[0,-31,5],"keep_with":[0,0,37],"stitch":true,"name":"Trim top"}},
+ {"command":"surface.patch","params":{"sketch":"Outline","name":"Base","body_name":"Base"}},
+ {"command":"surface.stitch","params":{"bodies":["Mouse","Base"],"name":"Close"}},
+ {"command":"solid.fillet","params":{"edges":[[-55,0,23.28]],"radius":"edge_r","name":"Top round"}}
+]}

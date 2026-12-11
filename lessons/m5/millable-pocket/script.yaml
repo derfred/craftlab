@@ -1,0 +1,75 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: make this housing millable with a 6 mm and a 10 mm cutter, from the top."
+    steps:
+      - id: reach
+        caption: "Accessibility Analysis (Inspect), from +Z, shades what a cutter from the top can't reach. It says nothing about cutter size."
+        do:
+          - view: iso
+          - open: inspect.accessibility
+          - ok
+          - pause: 2000
+          - open: inspect.accessibility
+          - check: {Clear: true}
+          - ok
+      - id: report
+        caption: "Check Machinability: 3-axis, tools 6 and 10 mm, minimum inside radius 3 mm."
+        still: true
+        do:
+          - open: {command: inspect.machinability, via: search}
+          - choose: {Machine: 3-axis}
+          - fill: {Tools: "6, 10", Minimum inside radius: 3 mm}
+          - ok
+          - wait: {for: idle}
+      - id: read
+        caption: Four sharp corners in the pocket. The slot's 1.5 mm ends and 3 mm gap need a 3 mm cutter.
+        still: true
+        do:
+          - focus: {target: {world: [15, 12, 14]}, zoom: 2, ms: 2000}
+          - focus: {target: {world: [66, 30, 16]}, zoom: 2, ms: 2000}
+          - key: Escape
+      - id: corners
+        caption: "Fillet the four vertical inside corners, R4 mm."
+        do:
+          - open: solid.fillet
+          - pick: {edge: {body: Housing, at: [15, 12, 14]}}
+          - pick: {edge: {body: Housing, at: [55, 12, 14]}}
+          - pick: {edge: {body: Housing, at: [15, 48, 14]}}
+          - pick: {edge: {body: Housing, at: [55, 48, 14]}}
+          - fill: {Radius: 4 mm}
+          - ok
+      - id: slot
+        caption: "slot_w = 6.5 mm: the 6 mm cutter fits, with its R3.25 ends."
+        do:
+          - open: parameters.change
+          - fill: {param:slot_w: 6.5 mm}
+          - ok
+          - wait: {for: idle}
+      - id: again
+        caption: The report again. Nothing.
+        still: true
+        do:
+          - open: {command: inspect.machinability, via: search}
+          - ok
+          - wait: {for: idle}
+          - expect: {machinability: {errors: 0, warnings: 0}}
+          - pause: 2000
+    end:
+      expect: {check: pass}
+
+  hint-report:
+    start: start
+    steps:
+      - id: before
+        caption: Each issue says what it is and the cutter it would need.
+        do:
+          - open: {command: inspect.machinability, via: search}
+          - choose: {Machine: 3-axis}
+          - fill: {Tools: "6, 10", Minimum inside radius: 3 mm}
+          - ok
+          - pause: 3000

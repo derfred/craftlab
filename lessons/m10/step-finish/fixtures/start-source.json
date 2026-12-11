@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":80,"width":50,"height":12,"center":[0,0,6],"body_name":"Housing"}},
+ {"command":"solid.cylinder","params":{"diameter":30,"height":8,"base":[0,0,12],"operation":"join","name":"Boss"}}
+]}

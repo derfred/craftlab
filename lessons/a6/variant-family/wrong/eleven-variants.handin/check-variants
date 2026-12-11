@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Build every variant in variants.csv from part.json and check its mass.
+
+Exit 0 when every variant builds and its mass is within TOL of the table, 1 otherwise.
+Runs solidcraft-cli, or the command in $SOLIDCRAFT (such as "solidcraft" from the Python
+package).
+"""
+import csv, json, os, subprocess, sys, tempfile
+
+TOL = 0.005  # 0.5 %
+here = os.path.dirname(os.path.abspath(__file__))
+failed = 0
+with open(os.path.join(here, "variants.csv"), newline="") as f:
+    rows = list(csv.DictReader(f))
+for row in rows:
+    out = tempfile.NamedTemporaryFile(suffix=".json", delete=False).name
+    cmd = os.environ.get("SOLIDCRAFT", "solidcraft-cli").split() + ["eval", os.path.join(here, "part.json"), "--quiet", "--json-out", out,
+           "--param", f"od={row['od']} mm", "--param", f"n={row['n']}", "--param", f"t={row['t']} mm"]
+    run = subprocess.run(cmd, capture_output=True, text=True)
+    if run.returncode != 0:
+        print(f"FAIL {row['name']}: does not build: {run.stderr.strip().splitlines()[-1:]}")
+        failed += 1
+        continue
+    result = json.load(open(out))
+    os.remove(out)
+    mass, want = result["total"]["mass_g"], float(row["mass_g"])
+    bodies = result["body_count"]
+    ok = abs(mass - want) <= TOL * want and bodies == 1
+    print(f"{'ok  ' if ok else 'FAIL'} {row['name']}: {mass:.3f} g (table {want:.3f} g), {bodies} body")
+    failed += not ok
+print(f"{len(rows) - failed} of {len(rows)} variants pass")
+sys.exit(1 if failed or len(rows) == 0 else 0)

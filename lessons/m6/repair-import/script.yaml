@@ -1,0 +1,106 @@
+# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: an imported part with a missing round and a stray hole, repaired into a closed solid."
+    steps:
+      - id: look
+        caption: "The import is open. The Browser says so, and Measure shows no volume."
+        still: true
+        do:
+          - view: iso
+          - hover: row:Cover
+          - callout: {target: {world: [0, 22, 17]}, text: missing round, ms: 2000}
+          - callout: {target: {world: [25, 0, 20]}, text: stray hole, ms: 2000}
+      - id: untrim-top
+        caption: "Untrim the top face: only the stray hole's loop, not the bore's."
+        still: true
+        do:
+          - open: surface.untrim
+          - pick: {input: Face, target: {face: {body: Cover, normal: +Z}}}
+          - pick: {input: Holes, target: {edge: {body: Cover, at: [30, 0, 20]}}}
+          - check: {In place: true}
+          - ok
+      - id: untrim-bottom
+        caption: "The same on the bottom face."
+        do:
+          - view: bottom
+          - open: surface.untrim
+          - pick: {input: Face, target: {face: {body: Cover, normal: -Z}}}
+          - pick: {input: Holes, target: {edge: {body: Cover, at: [30, 0, 0]}}}
+          - check: {In place: true}
+          - ok
+          - view: iso
+      - id: arc
+        caption: "The round: a quarter circle R 6 on the end plane, centre 6 mm in from both faces."
+        do:
+          - open: sketch.create
+          - pick: {plane: YZ}
+          - fill: {Offset: -40 mm}
+          - open: sketch.arc.center_point
+          - click: {sketch: [19, 14]}
+          - click: {sketch: [25, 14]}
+          - click: {sketch: [19, 20]}
+          - open: sketch.finish
+      - id: round
+        caption: "Surface Extrude the arc 80 mm along the edge."
+        do:
+          - open: surface.extrude
+          - pick: {input: Curves, target: {world: [-40, 23.24, 18.24]}}
+          - fill: {Distance: 80 mm, Body name: Round}
+          - ok
+      - id: stitch
+        caption: "Stitch the round into Cover. Nothing is open any more."
+        still: true
+        do:
+          - open: surface.stitch
+          - click: row:Cover
+          - {click: "row:Round", with: [ctrl]}
+          - ok
+          - expect: {closed: Cover}
+      - id: verify
+        caption: "Continuity Analysis on the round's long edges reads G1."
+        do:
+          - open: inspect.continuity
+          - pick: {edge: {body: Cover, at: [0, 25, 14]}}
+          - pick: {edge: {body: Cover, at: [0, 19, 20]}}
+          - ok
+    end:
+      expect: {check: pass}
+
+  hint-auto:
+    start: start
+    steps:
+      - id: repair
+        caption: "Repair Part with hole patching on."
+        do:
+          - open: body.repair
+          - click: row:Cover
+          - check: {Patch holes: true}
+          - ok
+      - id: result
+        caption: "It refuses the missing round, and patches the bore's rim, which must stay open."
+        do:
+          - view: iso
+          - callout: {target: {world: [0, 0, 20]}, text: bore closed over, ms: 2500}
+          - shortcut: Ctrl+Z
+
+  hint-untrim:
+    start: start
+    steps:
+      - id: face
+        caption: "Untrim takes the face and the loop to remove."
+        do:
+          - view: top
+          - open: surface.untrim
+          - pick: {input: Face, target: {face: {body: Cover, normal: +Z}}}
+      - id: loop
+        caption: "Pick only the stray hole's edge. Leaving Holes empty means every hole, the bore too."
+        do:
+          - pick: {input: Holes, target: {edge: {body: Cover, at: [30, 0, 20]}}}
+          - check: {In place: true}
+          - ok

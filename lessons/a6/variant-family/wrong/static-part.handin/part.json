@@ -1,0 +1,13 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"od","expression":"80 mm"}},
+ {"command":"parameters.add","params":{"name":"n","expression":"4","unit":""}},
+ {"command":"parameters.add","params":{"name":"t","expression":"8 mm"}},
+ {"command":"sketch.create","params":{"plane":"XY","name":"RingSketch"}},
+ {"command":"sketch.circle.center","params":{"center":[0,0],"radius":40}},
+ {"command":"sketch.circle.center","params":{"center":[0,0],"radius":15}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"solid.extrude","params":{"distance":8,"name":"Ring","body_name":"Flange"}},
+ {"command":"solid.hole","params":{"position":[27.5,0,8],"diameter":6.6,"name":"BoltHole"}},
+ {"command":"solid.pattern.circular","params":{"features":["BoltHole"],"axis":"Z","count":4,"name":"BoltHoles"}},
+ {"command":"material.assign","params":{"bodies":["Flange"],"material":"Aluminum"}}
+]}

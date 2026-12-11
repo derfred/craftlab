@@ -1,0 +1,7 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"width","expression":"60 mm"}},
+ {"command":"parameters.add","params":{"name":"depth","expression":"40 mm"}},
+ {"command":"parameters.add","params":{"name":"thickness","expression":"3 mm"}},
+ {"command":"solid.box","params":{"length":"width","width":"depth","height":"thickness","center":[0,0,"thickness/2"],"body_name":"Cover","name":"Cover"}},
+ {"command":"solid.hole","params":{"position":[0,0,"thickness"],"diameter":10,"name":"CableHole"}}
+]}

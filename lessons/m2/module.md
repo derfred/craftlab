@@ -2,7 +2,12 @@
 id: m2
 title: Parametric thinking
 level: L1–L2
-lessons: [parametric-plate]
+lessons:
+  - parametric-plate
+  - named-features
+  - three-change-tests
+  - bolt-family
+  - config-rules
 ---
 
 Designs that change correctly. This module teaches user parameters and expressions, naming

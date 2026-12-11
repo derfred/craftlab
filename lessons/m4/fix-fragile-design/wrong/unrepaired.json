@@ -1,0 +1,13 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"length","expression":"80 mm","comment":"plate length, 60 to 140 mm"}},
+ {"command":"parameters.add","params":{"name":"width","expression":"50 mm","comment":"plate width, 30 to 70 mm"}},
+ {"command":"parameters.add","params":{"name":"thickness","expression":"6 mm","comment":"plate thickness, 5 to 12 mm; the pocket floor stays 3 mm"}},
+ {"command":"solid.box","params":{"length":"length","width":"width","height":"thickness","body_name":"Plate","name":"Plate"}},
+ {"command":"sketch.create","params":{"plane":"XY","offset":"thickness","name":"PocketSketch"}},
+ {"command":"sketch.rectangle.two_point","params":{"p0":[25,15],"p1":[55,35]}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"solid.extrude","params":{"distance":3,"direction":"negative","operation":"cut","name":"Pocket"}},
+ {"command":"solid.fillet","params":{"edges":[[40,15,6],[40,35,6],[25,25,6],[55,25,6]],"radius":1,"tangent_chain":false,"name":"PocketRim"}},
+ {"command":"solid.hole","params":{"position":[10,25,6],"diameter":8,"name":"HoleLeft"}},
+ {"command":"solid.hole","params":{"position":[70,25,6],"diameter":8,"name":"HoleRight"}}
+]}

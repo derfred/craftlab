@@ -1,0 +1,36 @@
+checks:
+  - id: two-reports
+    label: Two benchmark reports, standard test v1, all eleven tasks each
+    artifact:
+      files: "bench-*.json"
+      count: 2
+      each:
+        json: {test: v1}
+        json_count: {"results[repeat=1]": 11}           # one full run at least
+  - id: two-models
+    label: Two different models
+    artifact: {files: "bench-*.json", distinct: [model]}
+  - id: local
+    label: Both ran on this computer
+    artifact:
+      files: "bench-*.json"
+      each: {json_match: {base_url: "^https?://(localhost|127\\.0\\.0\\.1|\\[::1\\])(:[0-9]+)?(/|$)"}}
+  - id: this-version
+    label: Both on the SolidCraft version this course is pinned to
+    artifact: {files: "bench-*.json", each: {json: {solidcraft: "0.59.0"}}}
+  - id: a3-designs
+    label: The A3 bracket from each model, graded with A3's check
+    artifact:
+      as: design
+      files: "a3-*.sc"
+      count: 2
+      with_check: a3.spec-to-part
+      require: graded                                   # recorded and shown, not required to pass
+  - id: decided
+    label: I can say which model I'd use, and what A3 showed that the benchmark didn't
+    self_check: true
+fixtures:
+  fixtures/good/: {passes: [two-reports, two-models, local, this-version]}
+  fixtures/same-model-twice/: {passes: [two-reports, local, this-version], fails: [two-models]}
+  fixtures/remote-endpoint/: {passes: [two-reports, two-models, this-version], fails: [local]}
+  fixtures/partial-run/: {passes: [two-models, local, this-version], fails: [two-reports]}

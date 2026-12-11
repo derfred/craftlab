@@ -1,0 +1,34 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+terminal: {width: 100, height: 28, cwd: "~"}            # provisional: a recorded shell beside the app
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false, mcp_allow_agents: false}
+
+scenes:
+  demo:
+    start: blank
+    deterministic: false
+    intro: "Goal: a terminal agent that builds into the design you have open."
+    steps:
+      - id: setup
+        caption: Register the server with your agent. --dry-run shows what it would write.
+        still: true
+        do:
+          - terminal: {type: "solidcraft-cli mcp setup --dry-run --client claude-code --live", wait_for: solidcraft}
+          - terminal: {type: "solidcraft-cli mcp setup --client claude-code --live", wait_for: solidcraft}
+      - id: allow
+        caption: In the app, Preferences › Assistant › Agents through MCP › Let AI agents connect.
+        do:
+          - open: app.preferences
+          - click: tab:Assistant
+          - check: {Let AI agents connect: true}
+          - ok
+      - id: agent
+        caption: Start the agent and ask it to build into the open design.
+        still: true
+        do:
+          - terminal: {type: "claude", wait_for: ">"}
+          - terminal: {type: "Using the solidcraft tools, read the skill solidcraft-modeling first. Then, in the design that is open in the app, add a 20 mm cube named Hello with one corner at the origin. Measure it and tell me its volume. Don't start a new design.", wait_for: "8000", timeout_s: 300}
+          - view: iso
+          - expect: {check: pass}
+    end:
+      expect: {check: pass}

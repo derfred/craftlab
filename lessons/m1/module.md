@@ -2,7 +2,7 @@
 id: m1
 title: Sketching
 level: L1
-lessons: [gasket, slotted-plate, dxf-trace]
+lessons: [gasket, slotted-plate, hex-flange, tray-pocket, cam-profile, dxf-trace]
 ---
 
 Sketches that say what you mean: constraints and dimensions until nothing is left free, construction

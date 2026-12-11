@@ -1,0 +1,113 @@
+# Configuration-table handles are taken from crates/ui-egui/src/configurations_ui.rs:
+# dialog:table:configuration_table:add, config:new:name (Tab commits the row),
+# config:name:<row> (double-click renames), config:rename:<row>, config:cell:<row>:<column>,
+# config:activate:<row>. Add Column is dialog:menu:Add Column, its rows "menu:<name> (parameter)".
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 13}   # the M6x20 bolt with its parameters and material, offscreen
+    intro: "Goal: one bolt design, four sizes, each a row of the configuration table."
+    steps:
+      - id: look
+        caption: "The M6x20 bolt: d, L, s and k drive it, and it is steel."
+        do:
+          - view: iso
+          - view: fit
+          - expect: {check: {pass: [bodies, material, volume, mass, params]}}
+      - id: open-table
+        caption: MANAGE tab, Configurations.
+        do:
+          - open: config.table
+          - wait: {for: dialog}
+      - id: columns
+        caption: "Add column: the four parameters. The first row, Default, takes today's values."
+        still: true
+        do:
+          - click: dialog:menu:Add Column
+          - click: "menu:d (parameter)"
+          - click: dialog:menu:Add Column
+          - click: "menu:L (parameter)"
+          - click: dialog:menu:Add Column
+          - click: "menu:s (parameter)"
+          - click: dialog:menu:Add Column
+          - click: "menu:k (parameter)"
+      - id: rename
+        caption: Double-click Default and call it M6x20.
+        do:
+          - click: {target: config:name:Default, double: true}
+          - shortcut: Ctrl+A
+          - type: M6x20
+          - key: Enter
+      - id: add-m6x30
+        caption: "+ adds a row, a copy of the current values. M6x30 differs from M6x20 only in L."
+        still: true
+        do:
+          - click: dialog:table:configuration_table:add
+          - type: M6x30
+          - key: Tab
+          - fill: {config:cell:M6x30:param:L: 30 mm}
+      - id: add-others
+        caption: The same for M5x16 and M8x25.
+        do:
+          - click: dialog:table:configuration_table:add
+          - type: M5x16
+          - key: Tab
+          - fill: {config:cell:M5x16:param:d: 5 mm, config:cell:M5x16:param:L: 16 mm, config:cell:M5x16:param:s: 8 mm, config:cell:M5x16:param:k: 3.5 mm}
+          - click: dialog:table:configuration_table:add
+          - type: M8x25
+          - key: Tab
+          - fill: {config:cell:M8x25:param:d: 8 mm, config:cell:M8x25:param:L: 25 mm, config:cell:M8x25:param:s: 13 mm, config:cell:M8x25:param:k: 5.3 mm}
+      - id: order
+        caption: The arrows move a row. M5x16 goes first.
+        do:
+          - click: config:up:M5x16
+          - click: config:up:M5x16
+      - id: activate
+        caption: Activate M8x25 to see it …
+        still: true
+        do:
+          - click: config:activate:M8x25
+          - wait: {for: idle}
+          - expect: {mass: 15.954, tol: 0.1%}
+      - id: back
+        caption: "… and M6x20 again. The check rebuilds every row on a copy and weighs it."
+        do:
+          - click: config:activate:M6x20
+          - wait: {for: idle}
+          - ok
+    end:
+      expect: {check: pass}
+
+  hint-table:
+    start: {reference_until: 13}
+    steps:
+      - id: open
+        caption: Configurations is in the MANAGE tab. Add column offers every user parameter.
+        do:
+          - open: config.table
+          - click: dialog:menu:Add Column
+          - pause: 1500
+          - key: Escape
+          - cancel
+
+  hint-row:
+    start: {reference_until: 15}   # table with the M6x20 row
+    steps:
+      - id: add
+        caption: "+ adds a row; type its name, then its cells."
+        do:
+          - open: config.table
+          - click: dialog:table:configuration_table:add
+          - type: M6x30
+          - key: Tab
+          - fill: {config:cell:M6x30:param:L: 30 mm}
+      - id: activate
+        caption: Activate switches the design to the row.
+        do:
+          - click: config:activate:M6x30
+          - wait: {for: idle}
+          - pause: 1500
+          - cancel

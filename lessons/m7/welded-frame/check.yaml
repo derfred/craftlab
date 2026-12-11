@@ -1,0 +1,68 @@
+units: mm
+checks:
+  - id: member-count
+    label: Five tube members
+    body_count: 5
+    body: {created_by: frame.member}
+    derive: the five sketch lines; each weld also makes a bead body, so the solid count of the design is not checked
+  - id: no-surfaces
+    label: No surface bodies
+    body_count: {surface: 0}
+  - id: members-clear
+    label: The members don't overlap
+    interference: {bodies: {created_by: frame.member}, count: 0}
+  - id: steel
+    label: The members are steel
+    material: Steel
+    body: {created_by: frame.member}
+  - id: volume
+    label: Steel volume 1,047,840 mm³
+    volume: 1047840
+    body: {created_by: frame.member}
+    tol: 0.01%
+    derive: >-
+      section 40² − 34² = 444 mm²; centre lines 2·600 + 2·400 = 2000 (mitres add outside what they
+      take inside) plus the cross member between the rails' inner faces 400 − 40 = 360;
+      444 · 2360 = 1047840
+  - id: mass
+    label: Mass about 8.23 kg
+    mass: {value: 8225.54, body: {created_by: frame.member}, tol: 0.05%}
+    derive: 1047840 mm³ · 7.85 g/cm³ (the library's Steel, measured 2091.24 g / 266.4 cm³ = 7.85) = 8225.54 g
+  - id: welds
+    label: Four fillet welds, all built
+    welds: {count: 4, status: built, type: fillet}
+  - id: weld-size
+    label: Each bead is a 3 mm fillet on the 40 mm side
+    volume: 523.50
+    body: {created_by: weld.create, each: true}
+    tol: 0.5%
+    derive: measured from reference.json on 0.59.0
+    sanity: >-
+      a = 3 gives legs z = a·√2 = 4.243 (the bead's bbox measures 4.2426 × 4.2426 × 40); the flat
+      triangle z²/2 · 40 = 360 mm³, the bead with its convex face lies between that and the full
+      square z² · 40 = 720
+  - id: params
+    label: L, W and bay exist and drive the model
+    parameters: {required: [L, W, bay], must_drive: true}
+  - id: longer
+    label: "Change test: L 600 → 800 mm"
+    change: {L: 800 mm}
+    expect:
+      rebuild: clean
+      volume: {value: 1225440, body: {created_by: frame.member}, tol: 0.01%}
+      welds: {count: 4, status: built}
+    derive: two rails 200 mm longer, 444 · (2360 + 400) = 1225440; the welds stay at bay = 300
+advice:
+  - id: lost
+    when: {fails: longer}
+    say: >-
+      Look at the Weld Status after the change. A lost weld's face has moved from where you
+      picked it. Place the cross member with a dimension from the left side (bay) so it stays put
+      when the frame gets longer.
+  - id: material
+    when: {fails: mass, passes: volume}
+    say: The volume is right but the mass is not. Give the members the Steel material.
+fixtures:
+  reference.json: {passes: all}
+  wrong/one-side-welded.json: {passes: [member-count, no-surfaces, members-clear, steel, volume, mass, weld-size, params], fails: [welds, longer]}
+  wrong/no-material.json: {passes: [member-count, no-surfaces, members-clear, volume, welds, weld-size, params, longer], fails: [steel, mass]}

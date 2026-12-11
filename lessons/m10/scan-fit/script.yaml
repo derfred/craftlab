@@ -1,0 +1,100 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: blank
+    intro: "Goal: align a scan, model the block it shows, and prove the fit with a deviation measure."
+    steps:
+      - id: insert
+        caption: Insert Point Cloud (Insert tab). The points join the design; they never become a body.
+        do:
+          - open: pointcloud.insert
+          - file_dialog: {path: scan.xyz}          # provisional action
+          - wait: {for: idle, timeout_ms: 20000}
+          - view: top
+      - id: align
+        caption: "Align Scan: plane XY, a direction along the long edge, the corner as origin."
+        still: true
+        do:
+          - open: scan.align
+          - choose: {Plane: XY}
+          - pick: {input: Direction from, target: {world: [100, 50, 0]}}
+          - pick: {input: Direction to, target: {world: [158.69, 62.47, 0]}}
+          - pick: {input: Origin, target: {world: [100, 50, 0]}}
+          - ok
+          - view: fit
+      - id: measure
+        caption: Measure on the aligned points. Round to 0.5 mm.
+        do:
+          - open: inspect.measure
+          - click: {world: [0, 20, 15]}
+          - click: {world: [60, 20, 15]}
+          - pause: 2000
+          - key: Escape
+      - id: model
+        caption: Parameters, a Box from the origin, a centred Hole.
+        still: true
+        do:
+          - open: parameters.change
+          - click: dialog:table:parameters:add
+          - {type: length}
+          - {key: Tab}
+          - {type: 60 mm}
+          - {key: Enter}
+          - {type: width}
+          - {key: Tab}
+          - {type: 40 mm}
+          - {key: Enter}
+          - {type: height}
+          - {key: Tab}
+          - {type: 15 mm}
+          - {key: Enter}
+          - {type: bore_d}
+          - {key: Tab}
+          - {type: 20 mm}
+          - {key: Enter}
+          - ok
+          - open: solid.box
+          - fill: {ui.length: length, ui.width: width, ui.height: height, ui.body_name: Block}
+          - ok
+          - open: solid.hole
+          - pick: {face: {body: Block, normal: +Z, at: [30, 20, 15]}}
+          - fill: {X: length / 2, Y: width / 2, Diameter: bore_d}
+          - ok
+      - id: score
+        caption: Point Cloud Deviation (Inspect). RMS 0.03 mm, the scan's own noise.
+        still: true
+        do:
+          - open: pointcloud.deviation
+          - pick: {input: Body, target: {face: {body: Block, normal: +Z}}}
+          - ok
+          - pause: 2500
+    end:
+      expect: {check: pass}
+
+  hint-align:
+    start: {reference_until: 1}
+    steps:
+      - id: align
+        caption: Pick the plane, then two points along the edge, then the corner.
+        do:
+          - view: top
+          - open: scan.align
+          - choose: {Plane: XY}
+          - pick: {input: Direction from, target: {world: [100, 50, 0]}}
+          - pick: {input: Direction to, target: {world: [158.69, 62.47, 0]}}
+          - pick: {input: Origin, target: {world: [100, 50, 0]}}
+          - ok
+
+  hint-deviation:
+    start: reference
+    steps:
+      - id: deviation
+        caption: Deviation colours each point by its distance. Look at RMS and the worst point.
+        do:
+          - open: pointcloud.deviation
+          - pick: {input: Body, target: {face: {body: Block, normal: +Z}}}
+          - ok
+          - pause: 2500

@@ -1,0 +1,48 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: volume
+    label: Volume 10,536.9 mm³
+    volume: 10536.9
+    tol: 0.1%
+    derive: >-
+      area ½∫r² dt with r = A − c·cos t, A = base_r + lift/2 = 24, c = lift/2 = 4:
+      π·A² + π·c²/2 = π·(576 + 8) = 1834.69; minus bore π·5² = 78.54; 1756.15 × 6 = 10536.9
+      (measured 10535.78 on 0.59.0, −0.011%: the curve is fitted within 0.01 mm)
+  - id: size
+    label: From −28 to +20 mm along X
+    bbox: {min: [-28, null, 0], max: [20, null, 6]}
+    tol: 0.02
+    derive: r(0) = base_r = 20 on +X; r(180°) = base_r + lift = 28 on −X
+  - id: profile
+    label: The outline is closed, 1,756.15 mm² with the bore as its hole
+    sketch_profile: {of: features, area: 1756.15, holes: 1, tol: 0.1%}
+  - id: params
+    label: base_r, lift and bore_d exist and drive the sketch
+    parameters: {required: [base_r, lift, bore_d], must_drive: true}
+  - id: more-lift
+    label: "Change test: lift 8 → 12 mm"
+    change: {lift: 12 mm}
+    expect: {volume: 12610.4, tol: 0.1%, rebuild: clean}
+    derive: A = 26, c = 6; π·(676 + 18) = 2180.27; (2180.27 − 78.54)·6 = 12610.4 (measured 12608.86)
+  - id: bigger-base
+    label: "Change test: base_r 20 → 25 mm"
+    change: {base_r: 25 mm}
+    expect: {volume: 15532.0, tol: 0.1%, rebuild: clean}
+    derive: A = 29, c = 4; π·(841 + 8) = 2667.21; (2667.21 − 78.54)·6 = 15532.0 (measured 15530.46)
+advice:
+  - id: radians
+    when: {fails: profile}
+    say: >-
+      The outline doesn't close. Equation curves read sin and cos in degrees: run t from 0 to 360,
+      not to 2·pi.
+fixtures:
+  reference.json: {passes: all}
+  wrong/end-in-radians.json:
+    passes: [bodies, params]
+    fails: [volume, size, profile, more-lift, bigger-base]
+  wrong/numbers-in-formula.json:
+    passes: [bodies, volume, size, profile]
+    fails: [params, more-lift, bigger-base]

@@ -1,0 +1,41 @@
+units: mm
+checks:
+  - id: part-unchanged
+    label: The bracket is as given (25,065.73 mm³)
+    volume: 25065.73
+    tol: 0.1%
+    derive: the hand arithmetic in m3.l-bracket's check.yaml (25500 + 321.90 − 1287.61 + 1535.67 − 684.25 − 320)
+  - id: look
+    label: The bracket has its own non-metallic appearance
+    appearance: {body: Bracket}                 # provisional kind, reads appearance.list
+    expect: {name: {not: Aluminum}, pbr: {metallic: {max: 0.2}}}
+    derive: the start's look is the material's own (name Aluminum, #ccd0d6, no pbr override)
+  - id: setup
+    label: A render setup named Catalogue, 800 × 600
+    render_setup: {name: Catalogue}             # provisional kind, reads render.settings.get
+    expect: {width: 800, height: 600}
+  - id: png
+    label: The PNG is the Catalogue shot's size
+    artifact: {as: png, file: "*.png"}
+    expect: {width: 800, height: 600}
+    derive: from the setup; re-rendered headless from the reference it is 800 × 600 RGBA
+  - id: holes-visible
+    label: All four holes, the gusset and the inside of the bend can be seen
+    self_check: true
+  - id: framed
+    label: The bracket fills a good part of the frame and nothing is cut off
+    self_check: true
+  - id: reads
+    label: The colour and finish read as a real coating, not as a flat CAD shade
+    self_check: true
+advice:
+  - id: setup-name
+    when: {fails: setup}
+    say: >-
+      A render made without saving a setup is lost with its camera. Render › Render Setup, name
+      it Catalogue, then render from it.
+fixtures:
+  reference.json: {passes: all}
+  wrong/no-setup.json: {passes: [part-unchanged, look], fails: [setup, png]}
+  wrong/default-look.json: {passes: [part-unchanged, setup, png], fails: [look]}
+  # png: the runner renders each fixture's Catalogue setup headless; with no setup there is no PNG

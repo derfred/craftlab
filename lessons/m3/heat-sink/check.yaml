@@ -1,0 +1,77 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: volume
+    label: Volume 35,000 mm³
+    volume: 35000
+    tol: 0.05%
+    derive: base 60·50·5 = 15000 + fins 8·2·25·50 = 20000 = 35000
+  - id: size
+    label: Overall size 60 × 50 × 30 mm, centred
+    bbox: {min: [-30, -25, 0], max: [30, 25, 30]}
+    tol: 0.01
+    derive: width and depth centred on the origin; 5 + 25 = 30 high
+  - id: fin-count
+    label: Eight fins (34 faces)
+    faces: 34
+    derive: >-
+      bottom, front, back and the two ends (the outer fins are flush with them) = 5;
+      a top per fin = 8; inner fin sides 2·8 − 2 = 14; base top between fins 8 − 1 = 7;
+      5 + 8 + 14 + 7 = 34 = 4·fins + 2
+  - id: mass
+    label: Aluminium, 94.5 g
+    mass: 94.5
+    material: Aluminum
+    tol: 0.1%
+    derive: 35000 mm³ · 2.70 g/cm³ = 94.5 g
+  - id: params
+    label: The six parameters exist and drive the model
+    parameters: {required: [width, depth, base_t, fin_t, fin_h, fins], must_drive: true}
+  - id: more-fins
+    label: "Change test: fins 8 → 12, still edge to edge"
+    change: {fins: 12}
+    expect:
+      volume: 45000
+      tol: 0.05%
+      bbox: {min: [-30, -25, 0], max: [30, 25, 30]}
+      faces: 50
+      rebuild: clean
+    derive: 15000 + 12·2500 = 45000; faces 4·12 + 2 = 50; the last fin still ends at x = 30
+  - id: wider
+    label: "Change test: width 60 → 80 mm, the fins spread out"
+    change: {width: 80 mm}
+    expect:
+      volume: 40000
+      tol: 0.05%
+      bbox: {min: [-40, -25, 0], max: [40, 25, 30]}
+      faces: 34
+      rebuild: clean
+    derive: 80·50·5 = 20000 + 20000 = 40000; faces unchanged only if the outer fins stay flush
+advice:
+  - id: pitch-typed
+    when: {fails: more-fins, passes: volume}
+    say: >-
+      With 12 fins the last ones run past the base. The pitch was typed as a number; make it
+      (width - fin_t) / (fins - 1).
+  - id: count-unitless
+    when: {fails: params}
+    say: Create fins with the unit left empty. A count with a unit (8 mm) can't drive a pattern.
+fixtures:
+  reference.json: {passes: all}
+  wrong/spacing-typed.json: {passes: [bodies, volume, size, fin-count, mass, params], fails: [more-fins, wider]}
+stretch:
+  checks:
+    - id: tapered-volume
+      label: Tapered fins, 30,000 mm³
+      volume: 30000
+      tol: 0.05%
+      derive: 15000 + 8·(2 + 1)/2·25·50 = 15000 + 8·1875 = 30000
+    - id: tapered-more-fins
+      label: "Change test: fins 8 → 12 with tapered fins"
+      change: {fins: 12}
+      expect: {volume: 37500, tol: 0.05%, rebuild: clean}
+      derive: 15000 + 12·1875 = 37500
+  fixtures:
+    stretch-reference.json: {passes: all}

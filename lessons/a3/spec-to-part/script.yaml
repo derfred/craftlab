@@ -1,0 +1,76 @@
+# Assistant scenes: not deterministic. The recorder keeps the last good recording unless asked
+# to re-record; the end check decides whether a new one is kept.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+  - prefs: {ai_custom_instructions: ""}        # provisional: start with no Custom instructions
+  - assistant_agent: recording-default           # provisional: which configured agent the recorder uses
+
+scenes:
+  demo:
+    start: blank
+    deterministic: false
+    intro: "Goal: the agent builds the L-bracket and it passes the change test. First, the usual attempt."
+    steps:
+      - id: open-chat
+        caption: Open the Assistant.
+        do:
+          - open: ui.assistant
+          - assistant: {connect: true}
+      - id: first
+        caption: The spec as a prompt, no instructions about parameters.
+        still: true
+        do:
+          - assistant: {send: prompt:1}             # the first ```prompt block of lesson.md
+          - assistant: {wait: done, timeout_s: 300}
+          - view: iso
+          - view: fit
+      - id: first-check
+        caption: It looks right. The check disagrees.
+        still: true
+        do:
+          - expect: {check: {pass: [bodies, volume, size]}}
+          - show_check: {ids: [params, wider, taller, thicker]}   # provisional: shows the checklist panel
+      - id: instructions
+        caption: "Preferences › Assistant › Custom instructions: say how designs must behave."
+        still: true
+        do:
+          - click: titlebar:preferences
+          - click: prefs:page:Assistant
+          - fill: {prefs:agent_instructions: "Every size and position comes from named user parameters. Write expressions such as width/2 - inset, never computed numbers. Use the parameter names the request gives."}
+          - key: Escape
+      - id: new-chat
+        caption: Custom instructions apply from the next chat. New chat, then Plan.
+        do:
+          - click: assistant:new-chat
+          - choose: {agent_chat:mode: Plan}          # the mode picker shows once an agent is connected
+      - id: plan
+        caption: The same prompt. While it plans, nothing in the design changes.
+        do:
+          - assistant: {send: prompt:1}
+          - assistant: {wait: plan, timeout_s: 300}  # provisional: until the plan question is shown
+      - id: review
+        caption: "Read the plan: eight parameters, and an expression for every position."
+        still: true
+        do:
+          - scroll: {at: assistant:transcript, delta: 200}   # (guess)
+          - callout: {target: assistant:plan, text: "positions as expressions?", ms: 3000}
+      - id: approve
+        caption: Approve, and let it build.
+        do:
+          - assistant: {approve: plan}               # provisional: answer the plan question with yes
+          - assistant: {wait: done, timeout_s: 600}
+    end:
+      expect: {check: pass}
+
+  hint-plan:
+    start: blank
+    deterministic: false
+    steps:
+      - id: mode
+        caption: Plan is a choice in the Assistant panel's header.
+        do:
+          - open: ui.assistant
+          - assistant: {connect: true}
+          - choose: {agent_chat:mode: Plan}
+          - callout: {target: agent_chat:mode, text: "plan first, build after approval", ms: 2500}

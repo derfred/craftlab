@@ -1,0 +1,37 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+terminal: {width: 100, height: 28, cwd: pillow-block}   # provisional
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false, mcp_allow_agents: true, mcp_compact: true}
+
+scenes:
+  demo:
+    start: blank
+    deterministic: false
+    intro: "Goal: the same part twice, once in the window you watch and once headless as a script."
+    steps:
+      - id: bridged
+        caption: Part 1. The agent builds into the open design; each batch shows up in the History.
+        still: true
+        do:
+          - terminal: {type: "claude", wait_for: ">"}
+          - terminal: {type: "prompt:part-1", wait_for: "28137", timeout_s: 600}   # the lesson's first prompt block
+          - view: iso
+          - expect: {check: {pass: [bridged-volume, bridged-params]}}
+      - id: save
+        caption: Save it as pillow-block.sc.
+        do:
+          - open: file.save_as
+          - file_dialog: {path: pillow-block/pillow-block.sc}
+      - id: headless
+        caption: Part 2. A new session, headless. Nothing changes in the window.
+        still: true
+        do:
+          - terminal: {type: "/exit"}
+          - terminal: {type: "claude --mcp-config headless.json", wait_for: ">"}
+          - terminal: {type: "prompt:part-2", wait_for: "pillow-block.json", timeout_s: 600}
+      - id: rerun
+        caption: The script rebuilds the part anywhere, with no window.
+        do:
+          - terminal: {type: "solidcraft-cli eval pillow-block.json --quiet && echo rebuilt", wait_for: rebuilt}
+    end:
+      expect: {check: pass}

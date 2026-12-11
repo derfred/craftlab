@@ -1,0 +1,136 @@
+# Written from the docs, not recorded. reference.json steps: 0-3 frame, 4-7 gears inserted,
+# 8-10 moves, 11-14 joints, 15-16 couplings, 17 study.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 4}        # the frame plate, in its grounded component
+    intro: "Goal: a 9 : 1 two-stage spur gear train, phased so no teeth collide."
+    steps:
+      - id: insert
+        caption: "Insert › Gear: module 1, 20 teeth, 6 mm face, 5 mm bore."
+        still: true
+        do:
+          - open: gear.insert
+          - fill: {Module: 1, Teeth: 20, Face width: 6, Bore diameter: 5, Name: Input gear}
+          - ok
+      - id: insert-rest
+        caption: The 60-tooth gear, a second 20 and a second 60 the same way.
+        do:
+          - open: gear.insert
+          - fill: {Module: 1, Teeth: 60, Face width: 6, Bore diameter: 5, Name: Big gear}
+          - ok
+          - open: gear.insert
+          - fill: {Module: 1, Teeth: 20, Face width: 6, Bore diameter: 5, Name: Small gear}
+          - ok
+          - open: gear.insert
+          - fill: {Module: 1, Teeth: 60, Face width: 6, Bore diameter: 5, Name: Output gear}
+          - ok
+      - id: place
+        caption: "Move them to their shafts: (40, 0), (40, 0) one face higher, (80, 0) one face higher."
+        do:
+          - menu: {at: row:Big gear:1, pick: Move…}
+          - fill: {X: 40, Y: 0, Z: 0}
+          - ok
+          - menu: {at: row:Small gear:1, pick: Move…}
+          - fill: {X: 40, Y: 0, Z: 6}
+          - ok
+          - menu: {at: row:Output gear:1, pick: Move…}
+          - fill: {X: 80, Y: 0, Z: 6}
+          - ok
+          - view: top
+      - id: shafts
+        caption: Revolute joints to the frame at each shaft; the 60-tooth gears turned half a tooth.
+        still: true
+        do:
+          - open: joint.create
+          - choose: {Type: Revolute}
+          - pick: {input: Component 1, target: {face: {body: Plate, normal: +Z}, at: [0, 0, 0]}}
+          - pick: {input: Component 2, target: {edge: {body: Body1, at: [2.5, 0, 0]}}}
+          - check: {Flip: true}
+          - fill: {Name: Input shaft}
+          - ok
+          - open: joint.create
+          - choose: {Type: Revolute}
+          - pick: {input: Component 1, target: {face: {body: Plate, normal: +Z}, at: [40, 0, 0]}}
+          - pick: {input: Component 2, target: {edge: {body: Body2, at: [42.5, 0, 0]}}}
+          - check: {Flip: true}
+          - fill: {Name: Middle shaft, Angle: 3}
+          - ok
+      - id: compound
+        caption: The small gear is rigid to the big one, so they turn as one.
+        do:
+          - open: joint.create
+          - choose: {Type: Rigid}
+          - pick: {input: Component 1, target: {edge: {body: Body2, at: [42.5, 0, 6]}}}
+          - pick: {input: Component 2, target: {edge: {body: Body3, at: [42.5, 0, 6]}}}
+          - check: {Flip: true}
+          - fill: {Name: Compound}
+          - ok
+          - open: joint.create
+          - choose: {Type: Revolute}
+          - pick: {input: Component 1, target: {face: {body: Plate, normal: +Z}, at: [80, 0, 0]}}
+          - pick: {input: Component 2, target: {edge: {body: Body4, at: [82.5, 0, 6]}}}
+          - check: {Flip: true}
+          - fill: {Name: Output shaft, Angle: 2}
+          - ok
+      - id: gears
+        caption: "Assemble › Gear: Input shaft drives Middle shaft, 20 and 60 teeth; then Middle drives Output."
+        still: true
+        do:
+          - open: joint.gear
+          - choose: {Joint 1: Input shaft, Joint 2: Middle shaft}
+          - fill: {Radius 1: 20, Radius 2: 60}
+          - ok
+          - open: joint.gear
+          - choose: {Joint 1: Middle shaft, Joint 2: Output shaft}
+          - fill: {Radius 1: 20, Radius 2: 60}
+          - ok
+          - expect: {check: {pass: [couplings]}}
+      - id: study
+        caption: A study turns the input once. Check collisions finds none.
+        still: true
+        do:
+          - open: motion.study
+          - fill: {Name: Input turn, Steps: 36}
+          - click: dialog:keys:add
+          - choose: {Joint: Input shaft}
+          - fill: {Step 1: 0, Value 1: 0, Step 2: 36, Value 2: 360}
+          - click: motion:check
+          - wait: {for: idle, timeout_ms: 60000}
+          - ok
+    end:
+      expect: {check: pass}
+
+  hint-gear:
+    start: {reference_until: 15}       # gears placed and jointed
+    steps:
+      - id: couple
+        caption: A gear coupling joins two revolute joints; the second follows the first.
+        do:
+          - view: top
+          - open: joint.gear
+          - choose: {Joint 1: Input shaft, Joint 2: Middle shaft}
+          - fill: {Radius 1: 20, Radius 2: 60}
+          - ok
+      - id: drag
+        caption: Drag the input gear; the big gear turns a third as far, the other way.
+        do:
+          - drag: {from: {world: [0, 10, 6]}, to: {world: [-10, 0, 6]}, via: {world: [-7, 7, 6]}}
+
+  hint-phase:
+    start: reference
+    steps:
+      - id: unphase
+        caption: With the big gear's half-tooth turn taken out, the collision check finds the mesh.
+        do:
+          - edit: Middle shaft
+          - fill: {Angle: 0}
+          - ok
+          - open: motion.study
+          - click: motion:check
+          - wait: {for: idle, timeout_ms: 60000}
+          - callout: {target: motion:collision:1, text: teeth pass through each other, ms: 2500}
+          - cancel

@@ -1,0 +1,21 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"centre_distance","expression":"48 mm"}},
+ {"command":"parameters.add","params":{"name":"face_width","expression":"10 mm"}},
+ {"command":"parameters.add","params":{"name":"wall","expression":"4 mm"}},
+ {"command":"parameters.add","params":{"name":"gap","expression":"2 mm"}},
+ {"command":"solid.box","params":{"length":"centre_distance + 75 mm/2 + 27 mm/2 + 2*gap + 2*wall","width":"75 mm + 2*gap + 2*wall","height":"face_width + 2*gap + wall","corner":["-27 mm/2 - gap - wall","-75 mm/2 - gap - wall","-wall - gap"],"body_name":"Case"}},
+ {"command":"solid.shell","params":{"faces":[[20,0,12]],"thickness":"wall","body":"Case","name":"Walls"}},
+ {"command":"solid.cylinder","params":{"diameter":5.8,"height":"face_width + gap + wall","base":[0,0,"-wall - gap"],"operation":"new","body_name":"InShaft"}},
+ {"command":"solid.cylinder","params":{"diameter":7.8,"height":"face_width + gap + wall","base":["centre_distance",0,"-wall - gap"],"operation":"new","body_name":"OutShaft"}},
+ {"command":"component.create","params":{"name":"Housing","parent":"root","activate":false}},
+ {"command":"component.move_bodies","params":{"bodies":["Case","InShaft","OutShaft"],"component":"Housing"}},
+ {"command":"occurrence.ground","params":{"occurrence":"Housing:1","grounded":true}},
+ {"command":"gear.insert","params":{"module":1.5,"teeth":16,"face_width":10,"bore_diameter":6,"name":"Pinion","backlash":0.1}},
+ {"command":"gear.insert","params":{"module":1.5,"teeth":48,"face_width":10,"bore_diameter":8,"name":"Wheel","backlash":0.1}},
+ {"command":"occurrence.move","params":{"occurrence":"Wheel:1","translate":["centre_distance",0,0]}},
+ {"command":"joint.create","params":{"type":"revolute","name":"InputShaft","a":{"occurrence":"Housing","point":[0,0,0],"z":[0,0,1]},"b":{"occurrence":"Pinion","point":[0,0,0],"z":[0,0,1]},"flip":true,"quiet":true}},
+ {"command":"joint.create","params":{"type":"revolute","name":"OutputShaft","a":{"occurrence":"Housing","point":[48,0,0],"z":[0,0,1]},"b":{"occurrence":"Wheel","point":[48,0,0],"z":[0,0,1]},"flip":true,"quiet":true}},
+ {"command":"joint.gear","params":{"a":"InputShaft","b":"OutputShaft","ra":16,"rb":48}},
+ {"command":"motion.study","params":{"name":"Turn","steps":72,"keys":[{"joint":"InputShaft","points":[[0,0],[72,360]]}]}},
+ {"command":"explode.create","params":{"name":"Exploded","scale":1}}
+]}

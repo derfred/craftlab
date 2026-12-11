@@ -1,0 +1,43 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: holes
+    label: Two Ø3.4 through holes at (−24, 20) and (24, −20)
+    holes:
+      count: 2
+      diameter: 3.4
+      through: true
+      centres: [[-24, 20, ~], [24, -20, ~]]
+    tol: 0.05
+    derive: >-
+      gaps between fins at an 8 mm pitch from x = −27: the first is −27 … −21 (centre −24), the
+      last 21 … 27 (centre 24)
+  - id: volume
+    label: Volume 34,409.21 mm³
+    volume: 34409.21
+    tol: 0.05%
+    derive: start 58·50·5 + 8·2·25·50 = 14500 + 20000 = 34500; − 2·π·1.7²·5 = 90.79; = 34409.21
+  - id: size
+    label: Same outline as the start (58 × 50 × 30 mm)
+    bbox: {min: [-29, -25, 0], max: [29, 25, 30]}
+    tol: 0.01
+  - id: faces
+    label: Nothing else changed (36 faces)
+    faces: 36
+    derive: the start's 4·8 + 2 = 34 faces + 2 hole walls
+  - id: show-in-model
+    label: I used Show in model and saw the two holes highlighted
+    self_check: true
+advice:
+  - id: size-kept
+    when: {holes: {diameter: 3}}
+    say: >-
+      The holes are Ø3: an M3 tapping size, not a clearance hole. M3 clearance is 3.4; correct
+      the Diameter in the review card before Apply.
+fixtures:
+  reference.json: {passes: all}
+  start.json: {passes: [bodies, size], fails: [holes, volume, faces]}
+  wrong/agent-default-size.json: {passes: [bodies, size, faces], fails: [holes, volume]}
+  wrong/hole-wrong-gap.json: {passes: [bodies, volume, size, faces], fails: [holes]}

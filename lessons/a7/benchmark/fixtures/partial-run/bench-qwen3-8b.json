@@ -1,0 +1,39 @@
+{
+ "test": "v1",
+ "model": "qwen3:8b",
+ "base_url": "http://127.0.0.1:1234/v1",
+ "solidcraft": "0.59.0",
+ "results": [
+  {
+   "task": 1,
+   "id": "01-cube",
+   "repeat": 1,
+   "passed": true,
+   "failure": "",
+   "failed_rules": [],
+   "timed_out": false,
+   "seconds": 12.5
+  },
+  {
+   "task": 2,
+   "id": "02-cylinder",
+   "repeat": 1,
+   "passed": true,
+   "failure": "",
+   "failed_rules": [],
+   "timed_out": false,
+   "seconds": 12.5
+  },
+  {
+   "task": 3,
+   "id": "03-block",
+   "repeat": 1,
+   "passed": true,
+   "failure": "",
+   "failed_rules": [],
+   "timed_out": false,
+   "seconds": 12.5
+  }
+ ],
+ "_fixture_note": "trimmed: prompt, check, items, before and after left out"
+}

@@ -1,0 +1,111 @@
+# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: three loose strips joined into one G2-smooth skin, then thickened 2 mm."
+    steps:
+      - id: look
+        caption: "Three open strips. Low is flat, High curves up, Lip stops short of High."
+        do:
+          - view: front
+          - orbit: {yaw: 30, pitch: 20, over_ms: 1500}
+      - id: blend
+        caption: "Blend Surface: Low's free edge to High's, G2 at both ends, stitched."
+        still: true
+        do:
+          - open: surface.blend
+          - pick: {input: From, target: {edge: {body: Low, at: [-15, 0, 0]}}}
+          - pick: {input: To, target: {edge: {body: High, at: [15, 0, 25]}}}
+          - choose: {Continuity start: G2, Continuity end: G2}
+          - check: {Stitch: true}
+          - fill: {Body name: Ramp}
+          - ok
+      - id: match
+        caption: "Match Surface: rebuild Lip's near edge onto Ramp's edge at x = 60, order G2."
+        still: true
+        do:
+          - open: surface.match
+          - pick: {input: Body, target: {face: {body: Lip, at: [75, 0, 36]}}}
+          - pick: {input: Target edge, target: {edge: {body: Ramp, at: [60, 0, 34]}}}
+          - choose: {Order: G2}
+          - ok
+      - id: stitch
+        caption: "Stitch Lip into Ramp."
+        do:
+          - open: surface.stitch
+          - click: row:Ramp
+          - {click: "row:Lip", with: [ctrl]}
+          - ok
+      - id: seams
+        caption: "Continuity Analysis on Ramp: three seams, all G2 or better."
+        still: true
+        do:
+          - open: inspect.continuity
+          - click: row:Ramp
+          - ok
+          - expect: {continuity: {body: Ramp, min_order: g2, seams: 3}}
+      - id: thicken
+        caption: "Add skin = 2 mm, Thicken Ramp by skin into a new solid, rename it Skin."
+        do:
+          - open: parameters.change
+          - click: dialog:table:parameters:add
+          - {type: skin}
+          - {key: Tab}
+          - {type: 2 mm}
+          - {key: Enter}
+          - ok
+          - open: surface.thicken
+          - click: row:Ramp
+          - fill: {Thickness: skin}
+          - choose: {Operation: New body}
+          - ok
+          - menu: {at: "row:Body1", pick: Rename}
+          - {type: Skin}
+          - {key: Enter}
+    end:
+      expect: {check: pass}
+
+  hint-blend:
+    start: start
+    steps:
+      - id: g1
+        caption: "With G1 the blend only follows the tangent of each strip."
+        do:
+          - view: front
+          - open: surface.blend
+          - pick: {input: From, target: {edge: {body: Low, at: [-15, 0, 0]}}}
+          - pick: {input: To, target: {edge: {body: High, at: [15, 0, 25]}}}
+          - choose: {Continuity start: G1, Continuity end: G1}
+          - callout: {target: {world: [0, 0, 12]}, text: "G1: tight bend near the ends", ms: 2000}
+      - id: g2
+        caption: "G2 follows their curvature too; the blend eases in."
+        do:
+          - choose: {Continuity start: G2, Continuity end: G2}
+          - check: {Stitch: true}
+          - ok
+      - id: zebra
+        caption: "Zebra stripes run on smoothly across both seams."
+        do:
+          - open: inspect.zebra
+          - orbit: {yaw: 20, pitch: 10, over_ms: 1500}
+
+  hint-match:
+    start: {reference_until: 14}   # start file, the parameter and the blend
+    steps:
+      - id: gap
+        caption: "Lip starts 3 mm short of Ramp, and lower."
+        do:
+          - view: front
+          - focus: {target: {world: [61, 0, 35]}, zoom: 3, ms: 2000}
+      - id: match
+        caption: "Match rebuilds only Lip's near edge; its far edge stays where it was."
+        do:
+          - open: surface.match
+          - pick: {input: Body, target: {face: {body: Lip, at: [75, 0, 36]}}}
+          - pick: {input: Target edge, target: {edge: {body: Ramp, at: [60, 0, 34]}}}
+          - choose: {Order: G2}
+          - ok

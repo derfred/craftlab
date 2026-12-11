@@ -1,0 +1,52 @@
+units: mm
+checks:
+  - id: bodies
+    label: One body
+    body_count: 1
+  - id: exact
+    label: "Converted: 8 planes, 2 cylinders, no mesh faces"
+    face_types: {plane: 8, cylinder: 2, mesh: 0}
+  - id: volume
+    label: Volume 12,557.43 mm³
+    volume: 12557.43
+    tol: 0.05%
+    derive: >-
+      L profile 50·8 + 12·22 = 664 mm², minus the Ø6 hole π·3² = 28.27, × 20 deep = 12714.51
+      (the converted body measures this exactly; the mesh measured 12715.84); new hole π·2.5²·8 =
+      157.08; 12714.51 − 157.08 = 12557.43
+  - id: size
+    label: Overall size 50 × 30 × 20 mm
+    bbox: [50, 30, 20]
+    tol: 0.01
+  - id: hole-place
+    label: The Ø5 hole runs along Y through (31, ·, 10)
+    cylinders:
+      - {diameter: 5, axis: Y, at: [[31, 0, 10]]}
+    tol: 0.01
+  - id: params
+    label: hole_d and hole_x exist and drive the model
+    parameters: {required: [hole_d, hole_x], must_drive: true}
+  - id: move-hole
+    label: "Change test: hole_x 31 → 40 mm"
+    change: {hole_x: 40 mm}
+    expect:
+      rebuild: clean
+      volume: 12557.43
+      tol: 0.05%
+      cylinders:
+        - {diameter: 5, axis: Y, at: [[40, 0, 10]]}
+    derive: the hole moves to x = hole_x = 40 and stays inside the 50 mm leg; the volume doesn't change
+  - id: bigger-hole
+    label: "Change test: hole_d 5 → 6 mm"
+    change: {hole_d: 6 mm}
+    expect: {rebuild: clean, volume: 12488.32, tol: 0.05%}
+    derive: 12714.51 − π·3²·8 = 12714.51 − 226.19 = 12488.32
+fixtures:
+  reference.json: {passes: all}
+  wrong/kept-as-mesh.json: {passes: [bodies, size], fails: [exact, volume, hole-place, params, move-hole, bigger-hole]}
+  wrong/hole-by-numbers.json: {passes: [bodies, exact, volume, size, hole-place], fails: [params, move-hole, bigger-hole]}
+stretch:
+  checks:
+    - id: compare-done
+      label: The design holds the converted body and a second copy of the mesh
+      body_count: 2

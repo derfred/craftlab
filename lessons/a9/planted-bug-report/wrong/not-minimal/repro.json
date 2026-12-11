@@ -1,0 +1,15 @@
+{"commands":[
+  {"command":"parameters.add","params":{"name":"length","expression":"60 mm"}},
+  {"command":"parameters.add","params":{"name":"width","expression":"12 mm"}},
+  {"command":"parameters.add","params":{"name":"height","expression":"25 mm"}},
+  {"command":"parameters.add","params":{"name":"wall","expression":"2 mm"}},
+  {"command":"parameters.add","params":{"name":"slot_w","expression":"4 mm"}},
+  {"command":"parameters.add","params":{"name":"strap_d","expression":"3 mm"}},
+  {"command":"solid.box","params":{"length":"length","width":"width","height":"height","center":[0,0,"height/2"],"body_name":"Sled","name":"Body"}},
+  {"command":"solid.fillet","params":{"edges":[[30,6,12.5],[-30,6,12.5],[30,-6,12.5],[-30,-6,12.5]],"radius":1,"name":"Corners"}},
+  {"command":"solid.shell","params":{"faces":[[0,0,25]],"thickness":"wall","body":"Sled","name":"Hollow"}},
+  {"command":"solid.box","params":{"length":"length - 20 mm","width":"slot_w","height":"wall","center":[0,0,"wall/2"],"operation":"cut","targets":["Sled"],"name":"DrainSlot"}},
+  {"command":"solid.cylinder","params":{"diameter":"strap_d","height":"length","base":["-length/2","0","height - 6 mm"],"axis":"X","operation":"cut","targets":["Sled"],"name":"StrapHoles"}},
+  {"command":"appearance.assign","params":{"bodies":["Sled"],"color":"#3a7d44"}},
+  {"command":"parameters.change","params":{"name":"wall","expression":"6 mm"}}
+]}

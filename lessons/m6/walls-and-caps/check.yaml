@@ -1,0 +1,64 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body, no surface bodies left
+    body_count: {solid: 1, surface: 0}
+  - id: closed
+    label: Block is closed (a solid)
+    closed: Block
+  - id: volume
+    label: Volume 70,351.86 mm³
+    volume: 70351.86
+    body: Block
+    tol: 0.05%
+    derive: >-
+      rounded rectangle area w·d − (4 − π)·r² = 2400 − 0.858407·64 = 2345.062;
+      × h = 2345.062 · 30 = 70351.86
+  - id: size
+    label: Overall size 60 × 40 × 30 mm
+    bbox: [60, 40, 30]
+    body: Block
+    tol: 0.01
+  - id: faces
+    label: Six flat faces and four corner rounds
+    face_types: {plane: 6, cylinder: 4}
+    body: Block
+    derive: 4 walls + bottom + top = 6 planes; 4 corner arcs extruded = 4 cylinders
+  - id: params
+    label: The four parameters exist and drive the model
+    parameters: {required: [w, d, h, r], must_drive: true}
+  - id: longer
+    label: "Change test: w 60 → 80 mm"
+    change: {w: 80 mm}
+    expect: {closed: Block, volume: 94351.86, tol: 0.05%, rebuild: clean}
+    derive: (80·40 − 0.858407·64)·30 = 3145.062·30 = 94351.86
+  - id: lower
+    label: "Change test: h 30 → 20 mm"
+    change: {h: 20 mm}
+    expect: {closed: Block, volume: 46901.24, tol: 0.05%, rebuild: clean}
+    derive: 2345.062·20 = 46901.24
+advice:
+  - id: surfaces-used
+    when: {feature_absent: [SurfaceExtrudeFeature, PatchFeature, StitchFeature]}
+    say: >-
+      The shape is right, but this lesson is about building it from surfaces. Try Surface
+      Extrude, Patch and Stitch, and watch Measure show no volume until the last step.
+  - id: edge-patch
+    when: {fails: lower}
+    say: >-
+      If the h change test fails with "no edge at …", the top patch was made on picked edges.
+      Patch a sketch region on a plane offset by h instead.
+fixtures:
+  reference.json: {passes: all}
+  wrong/not-stitched.json: {passes: [size, params], fails: [bodies, closed, volume, faces, longer, lower]}
+  wrong/numbers-not-parameters.json: {passes: [bodies, closed, volume, size, faces], fails: [params, longer, lower]}
+stretch:
+  checks:
+    - id: cup
+      label: A closed cup 2 mm thick
+      volume: 14769.13
+      body: {closed: true}
+      tol: 0.05%
+      derive: >-
+        outer (60·40 − 0.858407·8²)·30 = 70351.86; inner (56·36 − 0.858407·6²)·28 =
+        1985.097·28 = 55582.73; 70351.86 − 55582.73 = 14769.13

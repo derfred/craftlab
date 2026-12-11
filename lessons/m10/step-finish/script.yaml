@@ -1,0 +1,99 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: blank
+    intro: "Goal: finish an imported STEP blank with a bore and four corner holes that follow bore_d, hole_d and inset."
+    steps:
+      - id: open
+        caption: Open the STEP file. It arrives as one Import feature, with no sketches.
+        still: true
+        do:
+          - open: file.open
+          - file_dialog: {path: start.step}          # provisional action
+          - wait: {for: idle, timeout_ms: 20000}
+          - view: iso
+          - callout: {target: "timeline:start", text: one Import feature, ms: 2500}
+      - id: params
+        caption: Parameters for what you add, not for the blank.
+        do:
+          - open: parameters.change
+          - click: dialog:table:parameters:add
+          - {type: bore_d}
+          - {key: Tab}
+          - {type: 16 mm}
+          - {key: Enter}
+          - {type: hole_d}
+          - {key: Tab}
+          - {type: 5.5 mm}
+          - {key: Enter}
+          - {type: inset}
+          - {key: Tab}
+          - {type: 8 mm}
+          - {key: Enter}
+          - ok
+      - id: bore
+        caption: "Hole on the top of the boss, diameter bore_d, through all."
+        do:
+          - open: solid.hole
+          - pick: {face: {body: Housing, normal: +Z, at: [0, 0, 20]}}
+          - fill: {Diameter: bore_d}
+          - choose: {Extent: Through all}
+          - ok
+          - expect: {face_types: {cylinder: 2}}
+      - id: corner
+        caption: "One corner hole: its position is 40 mm − inset and 25 mm − inset."
+        still: true
+        do:
+          - open: solid.hole
+          - pick: {face: {body: Housing, normal: +Z, at: [32, 17, 12]}}
+          - fill: {X: 40 mm - inset, Y: 25 mm - inset, Diameter: hole_d}
+          - choose: {Extent: Through all}
+          - ok
+      - id: pattern
+        caption: Rectangular Pattern, 2 × 2, spacing 80 mm − 2·inset and 50 mm − 2·inset.
+        do:
+          - open: solid.pattern.rectangular
+          - pick: {input: Features, target: "timeline:CornerHole"}
+          - fill: {Count 1: "2", Spacing 1: 80 mm - 2*inset, Count 2: "2", Spacing 2: 50 mm - 2*inset}
+          - ok
+          - expect: {check: {pass: [bodies, import-kept, volume, holes]}}
+      - id: try-it
+        caption: The test. inset = 10 mm, and all four holes move in.
+        still: true
+        do:
+          - open: parameters.change
+          - fill: {param:inset: 10 mm}
+          - ok
+          - view: top
+          - pause: 1500
+          - open: parameters.change
+          - fill: {param:inset: 8 mm}
+          - ok
+          - view: iso
+    end:
+      expect: {check: pass}
+
+  hint-open:
+    start: blank
+    steps:
+      - id: open
+        caption: Open (File), then the .step file. Its bodies come in as one Import feature.
+        do:
+          - open: file.open
+          - file_dialog: {path: start.step}
+          - wait: {for: idle, timeout_ms: 20000}
+          - view: iso
+
+  hint-corner:
+    start: {reference_until: 4}   # the blank opened, the parameters and the bore, offscreen
+    steps:
+      - id: hole
+        caption: The position fields take expressions. Type them against the blank's half-sizes.
+        do:
+          - open: solid.hole
+          - pick: {face: {body: Housing, normal: +Z, at: [32, 17, 12]}}
+          - fill: {X: 40 mm - inset, Y: 25 mm - inset}
+          - callout: {target: "dialog:X", text: "40 mm − inset, not 32", ms: 2500}

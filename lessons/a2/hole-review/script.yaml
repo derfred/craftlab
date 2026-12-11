@@ -1,0 +1,56 @@
+# Written from the docs and the app's handle names (agent_chat:hole_review:x … :depth,
+# agent_chat:hole_review:apply, agent_chat:model_changes for Show in model), not yet recorded.
+# agent_chat:model_changes (Show in model) and agent_chat:undo are in the SolidCraft source.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+  - assistant_prefs: {permissions: edits, attach_selection: true}   # provisional, as in a2.five-picks
+
+scenes:
+  demo:
+    start: start
+    deterministic: false
+    intro: "Goal: two mounting holes between the fins, proposed by the agent, checked and applied by you."
+    steps:
+      - id: select
+        caption: "Click the base in the first gap, near the back. That face goes with the message."
+        do:
+          - view: top
+          - click: {face: {body: Heat sink, normal: +Z, at: [-24, 20, 5]}}
+          - open: ui.agent_chat                    # the Assistant button on the title bar
+          - assistant: {connect: true}
+      - id: ask
+        caption: "Ask for a proposal, not a cut."
+        do:
+          - click: agent_chat:input
+          - type: "Propose a Ø3.4 through hole on the selected face, centred in that gap between the fins, 20 mm behind the centre line. Show it for review before cutting."
+          - click: agent_chat:send
+          - wait: {for: {handle: agent_chat:hole_review:apply}, timeout_ms: 180000}
+      - id: card
+        caption: "The review card and the preview. Nothing is cut yet. Check X, Y, diameter; Depth empty means through."
+        still: true
+        do:
+          - callout: {target: agent_chat:hole_review:x, text: "should be −24", ms: 2500}
+      - id: correct
+        caption: "Correct the numbers to the spec."
+        do:
+          - fill: {agent_chat:hole_review:x: "-24", agent_chat:hole_review:y: "20", agent_chat:hole_review:diameter: "3.4"}
+      - id: apply
+        caption: "Apply. Now it is a Hole in the History."
+        do:
+          - click: agent_chat:hole_review:apply
+          - assistant: {wait: done, timeout_s: 120}
+          - expect: {faces: 35}
+      - id: show
+        caption: "Show in model lights up what the message changed."
+        still: true
+        do:
+          - click: agent_chat:model_changes
+          - pause: 2500
+          - click: agent_chat:model_changes        # Hide highlight
+      - id: second
+        caption: "The second hole, at (24, −20), works the same way."
+        do:
+          - view: iso
+    end:
+      expect: {check: {pass: [bodies, size]}}     # the demo makes one hole of two

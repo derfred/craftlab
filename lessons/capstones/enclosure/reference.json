@@ -1,0 +1,12 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"wall","expression":"2 mm"}},
+ {"command":"parameters.add","params":{"name":"gap","expression":"1 mm","comment":"board edge to inner wall"}},
+ {"command":"parameters.add","params":{"name":"standoff_h","expression":"5 mm"}},
+ {"command":"parameters.add","params":{"name":"headroom","expression":"3 mm","comment":"above the tallest part"}},
+ {"command":"solid.box","params":{"length":"board_l + 2*gap + 2*wall","width":"board_w + 2*gap + 2*wall","height":"wall + standoff_h + board_t + parts_h + headroom","corner":["-board_l/2 - gap - wall","-board_w/2 - gap - wall","-standoff_h - wall"],"operation":"new","body_name":"Case","name":"Tray"}},
+ {"command":"solid.shell","params":{"faces":[[0,0,16.6]],"thickness":"wall","body":"Case","name":"TrayShell"}},
+ {"command":"solid.cylinder","params":{"diameter":6,"height":"standoff_h","base":["board_l/2 - hole_inset","board_w/2 - hole_inset","-standoff_h"],"operation":"join","targets":["Case"],"name":"Standoff"}},
+ {"command":"solid.cylinder","params":{"diameter":2.5,"height":"standoff_h","base":["board_l/2 - hole_inset","board_w/2 - hole_inset","-standoff_h"],"operation":"cut","targets":["Case"],"name":"Pilot"}},
+ {"command":"solid.pattern.rectangular","params":{"features":["Standoff","Pilot"],"dir1":[-1,0,0],"count1":2,"spacing1":"board_l - 2*hole_inset","dir2":[0,-1,0],"count2":2,"spacing2":"board_w - 2*hole_inset","name":"Standoffs"}},
+ {"command":"solid.box","params":{"length":"2*wall + 2*gap","width":14,"height":7,"center":["board_l/2 + gap + wall/2",0,"board_t + 2.25 mm"],"operation":"cut","targets":["Case"],"name":"USBCutout"}}
+]}

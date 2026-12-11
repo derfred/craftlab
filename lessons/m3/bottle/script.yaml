@@ -1,5 +1,4 @@
-# Written from the docs, not yet recorded. Text and Emboss dialog field names (Text, Height,
-# Depth, Face) follow the sketch.text and solid.emboss parameters; confirm with ui.handles.
+# Played against SolidCraft 0.59.0 with tools/play-script.mjs.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -47,21 +46,24 @@ scenes:
       - id: text
         caption: "A sketch on the YZ plane: the text CRAFT, 10 mm, centred at half the body height."
         do:
+          - view: iso                        # YZ is edge-on from the front
           - open: sketch.create
           - click: {plane: YZ}
           - open: sketch.text
           - click: {sketch: [0, 40]}
           - fill: {Text: CRAFT, Height: 10}
-          - choose: {Align: Center}
+          - choose: {Alignment: Center}
           - ok
           - open: sketch.finish
       - id: emboss
-        caption: "Emboss onto the body's cylinder, depth 1. It wraps round the surface."
+        caption: "Emboss: the text's sketch (from the Browser) onto the body's cylinder, depth 1. It wraps round the surface."
         still: true
         do:
+          - view: iso
+          - view: fit
           - open: solid.emboss
-          - pick: {sketch: [0, 45]}
-          - pick: {input: Face, target: {face: {body: Bottle, type: cylinder, at: [30, 0, 45]}}}
+          - pick: {input: Profiles, target: row:Sketch1}    # the text sits inside the bottle: pick its sketch in the Browser
+          - pick: {input: Target Face, target: {face: {body: Bottle, type: cylinder, at: [21.2, -21.2, 30]}}}
           - fill: {Depth: 1}
           - ok
           - view: right
@@ -70,10 +72,11 @@ scenes:
         caption: Glass.
         do:
           - open: material.assign
+          - pick: {input: Bodies, target: row:Bottle}
           - choose: {Material: Glass}
           - ok
       - id: change
-        caption: "The test: body_h = 110. Taller, and the label stays at half the body."
+        caption: "The test: body_h = 110. Taller; the rounds, the even wall and the label come along."
         do:
           - open: parameters.change
           - fill: {param:body_h: 110 mm}
@@ -110,20 +113,22 @@ scenes:
       - id: text
         caption: "Text goes in a flat sketch through the axis, not on the curved wall."
         do:
-          - view: front
+          - view: iso
           - open: sketch.create
           - click: {plane: YZ}
           - open: sketch.text
           - click: {sketch: [0, 40]}
           - fill: {Text: CRAFT, Height: 10}
-          - choose: {Align: Center}
+          - choose: {Alignment: Center}
           - ok
           - open: sketch.finish
       - id: emboss
         caption: "Emboss: the text, the cylinder, depth 1. Deboss would cut it in instead."
         do:
+          - view: iso
+          - view: fit
           - open: solid.emboss
-          - pick: {sketch: [0, 45]}
-          - pick: {input: Face, target: {face: {body: Bottle, type: cylinder, at: [30, 0, 45]}}}
+          - pick: {input: Profiles, target: row:Sketch1}    # the text sits inside the bottle: pick its sketch in the Browser
+          - pick: {input: Target Face, target: {face: {body: Bottle, type: cylinder, at: [21.2, -21.2, 30]}}}
           - fill: {Depth: 1}
           - ok

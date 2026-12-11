@@ -22,7 +22,7 @@ scenes:
       - id: steps
         caption: The History has nine steps. A sketch is a step of its own.
         do:
-          - callout: {target: history:marker, text: rollback marker, ms: 2000}
+          - callout: {target: {timeline: {step: 9}}, text: the ninth step, ms: 2000}
       - id: back-bore
         caption: Step back twice. The bore goes, then its sketch.
         do:
@@ -63,4 +63,4 @@ scenes:
           - click: history:back
           - click: history:back
           - click: history:back
-          - callout: {target: history:marker, text: after Holes, ms: 2500}
+          - callout: {target: {timeline: {step: 5}}, text: the marker sits after Holes, ms: 2500}

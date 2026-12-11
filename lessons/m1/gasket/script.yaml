@@ -18,22 +18,22 @@ scenes:
         do:
           - open: sketch.rectangle.center
           - click: {sketch: [0, 0]}
-          - click: {sketch: [45, 25]}
+          - hover: {sketch: [25, 15]}         # the full corner (45, 25) is under the view cube at this zoom
           - type: length = 90
           - key: Tab
           - type: width = 50
           - key: Enter
+          - key: Escape                       # leaves the rectangle tool
       - id: corners
-        caption: Fillet the four corners, R8.
+        caption: "Select the four sides (Shift adds), then Fillet rounds all four corners: Radius corner_r = 8."
         do:
+          - click: {sketch: [20, 25]}
+          - click: {target: {sketch: [45, -12]}, with: [shift]}
+          - click: {target: {sketch: [-20, -25]}, with: [shift]}
+          - click: {target: {sketch: [-45, 12]}, with: [shift]}
           - open: sketch.fillet
-          - click: {sketch: [45, 25]}
-          - type: corner_r = 8
-          - key: Enter
-          - click: {sketch: [-45, 25]}
-          - click: {sketch: [-45, -25]}
-          - click: {sketch: [45, -25]}
-          - key: Escape
+          - fill: {Radius: corner_r = 8}
+          - ok
       - id: circles
         caption: Three circles. The centre one snaps to the origin.
         do:
@@ -51,6 +51,7 @@ scenes:
         do:
           - open: sketch.inspect
           - pause: 2500
+          - click: dialog:Close
       - id: symmetric
         caption: Symmetry, the two bolt holes about the vertical axis. Horizontal, the origin and one bolt centre.
         do:
@@ -75,8 +76,8 @@ scenes:
           - click: {sketch: [-28, -8]}
           - type: bolt_d = 9
           - key: Enter
-          - click: {sketch: [13, 0]}
-          - click: {sketch: [18, 10]}
+          - click: {sketch: [9.19, -9.19]}      # on the circle, away from the X axis
+          - click: {sketch: [20, -16]}
           - type: bore_d = 26
           - key: Enter
           - key: Escape
@@ -85,11 +86,13 @@ scenes:
         do:
           - open: sketch.inspect
           - pause: 2000
+          - click: dialog:Close
       - id: extrude
-        caption: Finish Sketch, then Extrude 2 mm.
+        caption: Finish Sketch, then Extrude the gasket's face 2 mm.
         do:
           - open: sketch.finish
           - open: solid.extrude
+          - pick: {world: [25, 15, 0]}
           - fill: {Distance: thickness = 2}
           - ok
           - view: iso
@@ -106,7 +109,7 @@ scenes:
           - click: {plane: XY}
           - open: sketch.rectangle.center
           - click: {sketch: [0, 0]}
-          - click: {sketch: [45, 25]}
+          - hover: {sketch: [25, 15]}         # the full corner (45, 25) is under the view cube at this zoom
           - type: length = 90
           - key: Tab
           - type: width = 50

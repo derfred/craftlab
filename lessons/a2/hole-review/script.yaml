@@ -1,6 +1,6 @@
 # Written from the docs and the app's handle names (agent_chat:hole_review:x … :depth,
 # agent_chat:hole_review:apply, agent_chat:model_changes for Show in model), not yet recorded.
-# agent_chat:model_changes as the Show in model button is a guess from its name.
+# agent_chat:model_changes (Show in model) and agent_chat:undo are in the SolidCraft source.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -17,7 +17,8 @@ scenes:
         do:
           - view: top
           - click: {face: {body: Heat sink, normal: +Z, at: [-24, 20, 5]}}
-          - open: ui.agent_chat                    # provisional: the panel's toolbar button
+          - open: ui.agent_chat                    # the Assistant button on the title bar
+          - assistant: {connect: true}
       - id: ask
         caption: "Ask for a proposal, not a cut."
         do:

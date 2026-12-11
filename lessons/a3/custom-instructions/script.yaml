@@ -1,5 +1,3 @@
-# Handles marked (guess) were not found in the SolidCraft source; prefs:page:Assistant is a
-# documented alias (control-protocol.md, ui.prefs open).
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -14,20 +12,20 @@ scenes:
       - id: prefs
         caption: Preferences › Assistant.
         do:
-          - click: appbar:menu                       # (guess)
-          - menu: {pick: Preferences…}
+          - click: titlebar:preferences
           - click: prefs:page:Assistant
       - id: write
         caption: Custom instructions hold rules for every chat, not this part.
         still: true
         do:
-          - fill: {prefs:ai:custom_instructions: "Every size and position comes from named user parameters. Use the names the request gives. Write positions as expressions of those parameters, never as numbers you worked out. Name each feature after what it makes."}   # (guess)
+          - fill: {prefs:agent_instructions: "Every size and position comes from named user parameters. Use the names the request gives. Write positions as expressions of those parameters, never as numbers you worked out. Name each feature after what it makes."}
           - key: Escape
       - id: new-chat
         caption: They apply from the next chat. Open the Assistant, New chat.
         do:
           - open: ui.assistant
-          - click: assistant:new_chat                # (guess)
+          - assistant: {connect: true}        # New chat shows once an agent is connected
+          - click: assistant:new-chat
       - id: send
         caption: The prompt gives shape and names only.
         do:

@@ -37,15 +37,16 @@ scenes:
         do:
           - open: solid.cylinder
           - choose: {Operation: Join}
-          - fill: {ui.diameter: boss_d, ui.height: boss_h = 20 mm, ui.base_x: base_w/2, ui.base_y: base_d/2, ui.base_z: base_t}
+          - fill: {ui.diameter: boss_d, ui.height: boss_h = 20 mm, X: base_w/2, Y: base_d/2, Z: base_t}
           - ok
       - id: bore
-        caption: "Hole on the boss's top face, centred the same way: bore_d = 12 mm, through all."
+        caption: "Hole on the boss's top face, measured from the boss's edge with offset 0, so it moves with the boss: bore_d = 12 mm, through all."
         do:
           - open: solid.hole
           - pick: {face: {body: Support, normal: +Z, at: [25, 15, 28]}}
-          - fill: {Diameter: bore_d = 12 mm}
-          - choose: {Extent: Through all}
+          - pick: {input: Reference 1, target: {edge: {body: Support, at: [25, 3, 28]}}}
+          - fill: {Offset X: "0", Offset Y: "0", Diameter: bore_d = 12 mm}
+          - choose: {Extents: All}
           - ok
           - key: Escape
           - expect: {check: {pass: [bodies, volume, params]}}
@@ -54,15 +55,18 @@ scenes:
         still: true
         do:
           - menu: {at: {timeline: Box1}, pick: Rename}
+          - shortcut: Ctrl+A
           - type: Base
           - key: Enter
       - id: rename-rest
         caption: Cylinder1 becomes Boss, Hole1 becomes Bore.
         do:
           - menu: {at: {timeline: Cylinder1}, pick: Rename}
+          - shortcut: Ctrl+A
           - type: Boss
           - key: Enter
           - menu: {at: {timeline: Hole1}, pick: Rename}
+          - shortcut: Ctrl+A
           - type: Bore
           - key: Enter
           - expect: {check: {pass: [feature-names, body-name]}}
@@ -111,7 +115,6 @@ scenes:
       - id: body
         caption: The body is renamed in the Browser the same way.
         do:
-          - click: fold:Bodies
           - menu: {at: row:Body1, pick: Rename}
           - pause: 1000
           - key: Escape

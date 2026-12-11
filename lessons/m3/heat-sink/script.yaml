@@ -1,5 +1,4 @@
-# Written from the docs, not yet recorded. Pattern dialog field names (Quantity, Distance, Direction)
-# follow the user guide's wording; confirm with ui.handles.
+# Played against SolidCraft 0.59.0 with tools/play-script.mjs.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -10,28 +9,33 @@ scenes:
     intro: "Goal: a heat sink whose fin count is a parameter, the fins always filling the base."
     steps:
       - id: base
-        caption: "Box for the base: width × depth × base_t, centred on the origin."
+        caption: "Box for the base: width × depth × base_t, Placement Center, its centre base_t/2 up so it stands on z = 0."
         do:
           - open: solid.box
-          - fill: {ui.length: width, ui.width: depth, ui.height: base_t, ui.body_name: Heat sink}
+          - fill: {ui.length: width, ui.width: depth, ui.height: base_t}
+          - choose: {Placement: Center}
+          - fill: {Z: base_t / 2, ui.body_name: Heat sink}    # centred in X and Y, standing on z = 0
           - ok
           - view: iso
       - id: fin-sketch
-        caption: "One fin: a rectangle on the top face, fin_t wide, at the left end."
+        caption: "One fin: a rectangle on the top face from its corner to the far edge, typed fin_t wide."
         still: true
         do:
           - open: sketch.create
           - click: {face: {body: Heat sink, normal: +Z}}
           - open: sketch.rectangle.two_point
-          - click: {sketch: [-30, -25]}
-          - click: {sketch: [-28, 25]}
+          - click: {sketch: [-30, -25]}      # the face's corner
+          - hover: {sketch: [-28, 25]}       # the far edge
+          - type: fin_t
+          - key: Enter
+          - key: Escape
           - open: sketch.finish
       - id: fin
         caption: "Extrude it fin_h, Join."
         do:
           - open: solid.extrude
-          - pick: {sketch: [-29, 0]}
-          - fill: {Distance: fin_h}
+          - pick: {world: [-29, 0, 5]}       # the fin, not the rest of the face
+          - fill: {Distance: fin_h, Name: Fin}
           - choose: {Operation: Join}
           - ok
       - id: pattern
@@ -39,21 +43,22 @@ scenes:
         do:
           - open: solid.pattern.rectangular
           - choose: {Object Type: Features}
-          - click: timeline:Fin
-          - pick: {input: Direction 1, target: {edge: {body: Heat sink, at: [0, -25, 0]}}}
+          - pick: {input: Features, target: {timeline: Fin}}
+          - pick: {input: Direction, target: {edge: {body: Heat sink, at: [0, -25, 0]}}}
           - fill: {Quantity: fins}
       - id: pitch
         caption: "Spacing: the width left after one fin, divided by the gaps."
         still: true
         do:
-          - fill: {Distance: (width - fin_t) / (fins - 1)}
-          - callout: {target: dialog:Distance, text: "follows width and fins", ms: 3000}
+          - fill: {ui.pattern_pitch: (width - fin_t) / (fins - 1)}
+          - callout: {target: dialog:ui.pattern_pitch, text: "follows width and fins", ms: 3000}
           - ok
           - expect: {faces: 34}
       - id: material
         caption: Aluminium.
         do:
           - open: material.assign
+          - pick: {input: Bodies, target: row:Heat sink}
           - choose: {Material: Aluminum}
           - ok
       - id: change
@@ -84,13 +89,13 @@ scenes:
           - view: iso
           - open: solid.pattern.rectangular
           - choose: {Object Type: Features}
-          - click: timeline:Fin
-          - pick: {input: Direction 1, target: {edge: {body: Heat sink, at: [0, -25, 0]}}}
+          - pick: {input: Features, target: {timeline: Fin}}
+          - pick: {input: Direction, target: {edge: {body: Heat sink, at: [0, -25, 0]}}}
           - fill: {Quantity: fins}
       - id: pitch
         caption: "Spacing (width - fin_t) / (fins - 1) puts the last fin flush with the end."
         do:
-          - fill: {Distance: (width - fin_t) / (fins - 1)}
+          - fill: {ui.pattern_pitch: (width - fin_t) / (fins - 1)}
           - ok
           - view: front
           - callout: {target: {world: [29, -25, 20]}, text: flush, ms: 2500}

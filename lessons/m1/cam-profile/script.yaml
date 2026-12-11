@@ -50,11 +50,12 @@ scenes:
           - key: Enter
           - key: Escape
       - id: extrude
-        caption: Finish Sketch, Extrude 6 mm.
+        caption: Finish Sketch. Extrude the ring between the outline and the bore, 6 mm.
         still: true
         do:
           - open: sketch.finish
           - open: solid.extrude
+          - pick: {world: [14, 0, 0]}
           - fill: {Distance: thickness = 6}
           - ok
           - view: iso

@@ -1,7 +1,7 @@
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
-  - asset: bracket.dxf            # provisional: copy a lesson asset where the file dialog opens
+  - asset: bracket.dxf            # copies the lesson asset where the file dialog opens
 
 scenes:
   demo:
@@ -15,14 +15,14 @@ scenes:
           - open: sketch.create
           - click: {plane: XY}
           - open: sketch.insert_dxf
-          - file: bracket.dxf          # provisional: answer the file dialog with a lesson asset
-          - ok
+          - file_dialog: {asset: bracket.dxf}
           - view: fit
       - id: inspect
         caption: Inspect Sketch. Every point is free.
         do:
           - open: sketch.inspect
           - pause: 2000
+          - click: dialog:Close
       - id: auto
         caption: Auto Constrain with Add dimensions off. Lines become horizontal and vertical, the arc tangent.
         do:

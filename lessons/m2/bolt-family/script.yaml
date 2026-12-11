@@ -1,7 +1,7 @@
 # Configuration-table handles are taken from crates/ui-egui/src/configurations_ui.rs:
-# dialog:table:configuration_table:add, config:new:name, config:new:cell:<column>,
+# dialog:table:configuration_table:add, config:new:name (Tab commits the row),
 # config:name:<row> (double-click renames), config:rename:<row>, config:cell:<row>:<column>,
-# config:activate:<row>. "Add column" has no published handle; the scene uses dialog:Add column.
+# config:activate:<row>. Add Column is dialog:menu:Add Column, its rows "menu:<name> (parameter)".
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -26,43 +26,40 @@ scenes:
         caption: "Add column: the four parameters. The first row, Default, takes today's values."
         still: true
         do:
-          - click: dialog:Add column
-          - menu: {at: dialog:Add column, pick: d}
-          - click: dialog:Add column
-          - menu: {at: dialog:Add column, pick: L}
-          - click: dialog:Add column
-          - menu: {at: dialog:Add column, pick: s}
-          - click: dialog:Add column
-          - menu: {at: dialog:Add column, pick: k}
+          - click: dialog:menu:Add Column
+          - click: "menu:d (parameter)"
+          - click: dialog:menu:Add Column
+          - click: "menu:L (parameter)"
+          - click: dialog:menu:Add Column
+          - click: "menu:s (parameter)"
+          - click: dialog:menu:Add Column
+          - click: "menu:k (parameter)"
       - id: rename
         caption: Double-click Default and call it M6x20.
         do:
           - click: {target: config:name:Default, double: true}
-          - key: {key: A, ctrl: true}
+          - shortcut: Ctrl+A
           - type: M6x20
           - key: Enter
       - id: add-m6x30
-        caption: "+ adds a row. M6x30 differs from M6x20 only in L."
+        caption: "+ adds a row, a copy of the current values. M6x30 differs from M6x20 only in L."
         still: true
         do:
           - click: dialog:table:configuration_table:add
           - type: M6x30
           - key: Tab
-          - fill: {config:new:cell:param:d: 6 mm, config:new:cell:param:L: 30 mm, config:new:cell:param:s: 10 mm, config:new:cell:param:k: 4 mm}
-          - key: Enter
+          - fill: {config:cell:M6x30:param:L: 30 mm}
       - id: add-others
         caption: The same for M5x16 and M8x25.
         do:
           - click: dialog:table:configuration_table:add
           - type: M5x16
           - key: Tab
-          - fill: {config:new:cell:param:d: 5 mm, config:new:cell:param:L: 16 mm, config:new:cell:param:s: 8 mm, config:new:cell:param:k: 3.5 mm}
-          - key: Enter
+          - fill: {config:cell:M5x16:param:d: 5 mm, config:cell:M5x16:param:L: 16 mm, config:cell:M5x16:param:s: 8 mm, config:cell:M5x16:param:k: 3.5 mm}
           - click: dialog:table:configuration_table:add
           - type: M8x25
           - key: Tab
-          - fill: {config:new:cell:param:d: 8 mm, config:new:cell:param:L: 25 mm, config:new:cell:param:s: 13 mm, config:new:cell:param:k: 5.3 mm}
-          - key: Enter
+          - fill: {config:cell:M8x25:param:d: 8 mm, config:cell:M8x25:param:L: 25 mm, config:cell:M8x25:param:s: 13 mm, config:cell:M8x25:param:k: 5.3 mm}
       - id: order
         caption: The arrows move a row. M5x16 goes first.
         do:
@@ -91,7 +88,7 @@ scenes:
         caption: Configurations is in the MANAGE tab. Add column offers every user parameter.
         do:
           - open: config.table
-          - click: dialog:Add column
+          - click: dialog:menu:Add Column
           - pause: 1500
           - key: Escape
           - cancel
@@ -106,8 +103,7 @@ scenes:
           - click: dialog:table:configuration_table:add
           - type: M6x30
           - key: Tab
-          - fill: {config:new:cell:param:L: 30 mm}
-          - key: Enter
+          - fill: {config:cell:M6x30:param:L: 30 mm}
       - id: activate
         caption: Activate switches the design to the row.
         do:

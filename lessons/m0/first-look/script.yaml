@@ -11,12 +11,13 @@ scenes:
         caption: The start page. New, Open and Import on the left, samples below.
         still: true
         do:
-          - hover: start:first
-          - callout: {target: start:sample:0, text: Samples, ms: 2000}
+          - click: appbar:home              # the house on the title bar opens the start page
+          - hover: home:new
+          - callout: {target: home:sample:0, text: Samples, ms: 2000}
       - id: open-sample
         caption: Click the Sample Plate tile. It opens as an ordinary design.
         do:
-          - click: start:sample:0
+          - click: home:sample:0
           - wait: {for: idle, timeout_ms: 20000}
           - expect: {body_count: 1}
       - id: toolbar
@@ -27,14 +28,13 @@ scenes:
       - id: browser
         caption: The Browser lists what the design holds. One body, Plate.
         do:
-          - click: fold:Bodies
           - callout: {target: row:Plate, text: the body, ms: 2000}
       - id: history
         caption: The History along the bottom. Each sketch and each feature is a step.
         still: true
         do:
           - callout: {target: timeline:Base, text: first step, ms: 2000}
-          - callout: {target: history:marker, text: rollback marker, ms: 2000}
+          - callout: {target: history:back, text: step back and forward, ms: 2000}
       - id: search
         caption: Command search finds any command by name.
         do:
@@ -58,7 +58,7 @@ scenes:
         caption: The house above the axis view goes back to Home.
         still: true
         do:
-          - click: navigator:control:home
+          - click: axis_view:home
     end:
       expect: {check: {pass: [sample-open, one-body, plate-name, unchanged]}}
 
@@ -66,9 +66,10 @@ scenes:
     start: blank
     steps:
       - id: open
-        caption: Click the Sample Plate tile.
+        caption: On the start page (the house on the title bar), click the Sample Plate tile.
         do:
-          - click: start:sample:0
+          - click: appbar:home
+          - click: home:sample:0
           - wait: {for: idle, timeout_ms: 20000}
       - id: turn
         caption: Right-drag to orbit, middle-drag to pan, wheel to zoom, the house for Home.
@@ -76,4 +77,4 @@ scenes:
           - drag: {from: {world: [40, 25, 8]}, to: {world: [70, 10, 8]}, button: right}
           - drag: {from: {world: [40, 25, 8]}, to: {world: [20, 35, 8]}, button: middle}
           - scroll: {at: {world: [40, 25, 22]}, delta: -300}
-          - click: navigator:control:home
+          - click: axis_view:home

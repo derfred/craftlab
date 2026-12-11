@@ -1,5 +1,4 @@
-# Written from the docs, not yet recorded: handle names for the Sketch, Rib and Mirror dialogs are
-# plausible, not confirmed with ui.handles.
+# Played against SolidCraft 0.59.0 with tools/play-script.mjs.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -45,26 +44,27 @@ scenes:
         caption: "Extrude, Symmetric, distance width: the plate sits centred on the origin."
         do:
           - open: solid.extrude
-          - pick: {sketch: [20, 2.5]}
           - choose: {Direction: Symmetric}
-          - fill: {Distance: width, Name: Bracket}
+          - fill: {Distance: width, Name: Bracket, ui.body_name: Bracket}
           - ok
           - view: iso
       - id: bends
-        caption: "Round the inside of the bend with bend_r, then the outside with bend_r + thickness."
+        caption: "Turn round to the inside of the bend and round it with bend_r; then the outside with bend_r + thickness."
         still: true
         do:
+          - orbit: {yaw: 180}                # the inside of the bend faces away from the iso view
           - open: solid.fillet
           - pick: {edge: {body: Bracket, at: [0, 5, 5]}}
           - fill: {Radius: bend_r}
           - ok
+          - view: iso
           - open: solid.fillet
           - pick: {edge: {body: Bracket, at: [0, 0, 0]}}
           - fill: {Radius: bend_r + thickness}
           - ok
           - expect: {faces: 10}
       - id: gusset
-        caption: "The gusset: one sloping line in the side plane, made into a Rib as thick as the plate."
+        caption: "The gusset: one sloping line in the side plane, its ends dimensioned with thickness and rib, made into a Rib as thick as the plate."
         do:
           - open: sketch.create
           - click: {plane: YZ}
@@ -72,24 +72,46 @@ scenes:
           - click: {sketch: [5, 30]}
           - click: {sketch: [30, 5]}
           - key: Escape
+          - open: sketch.dimension           # each end from the two axes, so the legs follow thickness
+          - click: {sketch: [5, 30]}
+          - click: {axis: Y}
+          - type: thickness + rib
+          - key: Enter
+          - click: {sketch: [5, 30]}
+          - click: {axis: Z}
+          - type: thickness
+          - key: Enter
+          - click: {sketch: [30, 5]}
+          - click: {axis: Z}
+          - type: thickness + rib
+          - key: Enter
+          - click: {sketch: [30, 5]}
+          - click: {axis: Y}
+          - type: thickness
+          - key: Enter
+          - key: Escape
           - open: sketch.finish
           - open: solid.rib
-          - pick: {sketch: [17.5, 17.5]}
+          - pick: {world: [0, 17.5, 17.5]}    # the finished gusset line, in the YZ plane
           - fill: {Thickness: thickness}
           - ok
+          - click: eye:Sketch2               # the line has done its job
       - id: holes
         caption: "One hole in the base, one in the upright, placed by expressions: width/2 - inset …"
         still: true
         do:
+          - view: iso
+          - view: fit
           - open: solid.hole
           - pick: {face: {body: Bracket, normal: +Z, at: [18, 38, 5]}}
           - pick: {input: Reference 1, target: {edge: {body: Bracket, at: [30, 30, 5]}}}
           - pick: {input: Reference 2, target: {edge: {body: Bracket, at: [20, 50, 5]}}}
           - fill: {Distance 1: inset, Distance 2: inset, Diameter: hole_d}
           - ok
+          - view: fit
           - open: solid.hole
           - pick: {face: {body: Bracket, normal: -Y, at: [18, 0, 28]}}
-          - pick: {input: Reference 1, target: {edge: {body: Bracket, at: [30, 0, 30]}}}
+          - pick: {input: Reference 1, target: {edge: {body: Bracket, at: [30, 0, 18]}}}
           - pick: {input: Reference 2, target: {edge: {body: Bracket, at: [20, 0, 40]}}}
           - fill: {Distance 1: inset, Distance 2: inset, Diameter: hole_d}
           - ok
@@ -98,20 +120,25 @@ scenes:
         do:
           - open: solid.mirror
           - choose: {Object Type: Features}
-          - click: timeline:Base hole
-          - click: {with: [ctrl], target: timeline:Wall hole}
+          - click: timeline:Hole1
+          - click: {with: [ctrl], target: timeline:Hole2}
           - pick: {input: Mirror Plane, target: {plane: YZ}}
           - ok
           - expect: {check: {pass: [holes]}}
       - id: chamfer
         caption: "Chamfer the base's two free corners 8 mm, and set the material to aluminium."
         do:
+          - view: iso
+          - view: fit
+          - orbit: {yaw: 180}                # round to the base's free end
+          - click: {edge: {body: Bracket, at: [30, 50, 2.5]}}     # select both corners first,
+          - click: {with: [shift], target: {edge: {body: Bracket, at: [-30, 50, 2.5]}}}   # then Chamfer
           - open: solid.chamfer
-          - pick: {edge: {body: Bracket, at: [30, 50, 2.5]}}
-          - pick: {edge: {body: Bracket, at: [-30, 50, 2.5]}}
           - fill: {Distance: 8}
           - ok
+          - view: iso
           - open: material.assign
+          - pick: {input: Bodies, target: row:Bracket}
           - choose: {Material: Aluminum}
           - ok
       - id: change
@@ -152,18 +179,19 @@ scenes:
           - click: {sketch: [0, 0]}
           - open: sketch.finish
           - open: solid.extrude
-          - pick: {sketch: [20, 2.5]}
           - choose: {Direction: Symmetric}
-          - fill: {Distance: width}
+          - fill: {Distance: width, ui.body_name: Bracket}
           - ok
       - id: bend
         caption: "Inside bend: bend_r. Outside bend: bend_r + thickness. Same centre, even wall."
         do:
-          - view: right
+          - view: iso
+          - orbit: {yaw: 180}                # the inside of the bend faces away from the iso view
           - open: solid.fillet
           - pick: {edge: {body: Bracket, at: [0, 5, 5]}}
           - fill: {Radius: bend_r}
           - ok
+          - view: iso
           - open: solid.fillet
           - pick: {edge: {body: Bracket, at: [0, 0, 0]}}
           - fill: {Radius: bend_r + thickness}
@@ -174,7 +202,7 @@ scenes:
     start: {reference_until: 14}       # through the two bend fillets
     steps:
       - id: line
-        caption: "A Rib needs only an open line: from 25 mm up the upright to 25 mm along the base."
+        caption: "A Rib needs only an open line: from rib up the upright to rib along the base, measured from the inside corner."
         do:
           - view: right
           - open: sketch.create
@@ -183,12 +211,30 @@ scenes:
           - click: {sketch: [5, 30]}
           - click: {sketch: [30, 5]}
           - key: Escape
+          - open: sketch.dimension           # each end from the two axes, so the legs follow thickness
+          - click: {sketch: [5, 30]}
+          - click: {axis: Y}
+          - type: thickness + rib
+          - key: Enter
+          - click: {sketch: [5, 30]}
+          - click: {axis: Z}
+          - type: thickness
+          - key: Enter
+          - click: {sketch: [30, 5]}
+          - click: {axis: Z}
+          - type: thickness + rib
+          - key: Enter
+          - click: {sketch: [30, 5]}
+          - click: {axis: Y}
+          - type: thickness
+          - key: Enter
+          - key: Escape
           - open: sketch.finish
       - id: rib
         caption: "Rib grows it to the faces on both sides. Thickness: thickness."
         do:
           - open: solid.rib
-          - pick: {sketch: [17.5, 17.5]}
+          - pick: {world: [0, 17.5, 17.5]}    # the finished gusset line, in the YZ plane
           - fill: {Thickness: thickness}
           - ok
           - view: iso
@@ -212,6 +258,6 @@ scenes:
         do:
           - open: solid.mirror
           - choose: {Object Type: Features}
-          - click: timeline:Base hole
+          - click: timeline:Hole1
           - pick: {input: Mirror Plane, target: {plane: YZ}}
           - ok

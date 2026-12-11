@@ -10,12 +10,11 @@ scenes:
     intro: "The agent explains the Sample Plate, changes it, and the change is undone in one step."
     steps:
       - id: open
-        caption: Open the Assistant and start a new chat. Tick Attach view.
+        caption: Open the Assistant, tick Attach view, and connect.
         do:
           - shortcut: Ctrl+Shift+A
-          - click: agent_chat:connect
-          - wait: {for: {handle: agent_chat:input}, timeout_ms: 30000}
           - check: {agent_chat:attach: true}
+          - assistant: {connect: true}
       - id: explain
         caption: Ask for an explanation. Read it against the History.
         still: true

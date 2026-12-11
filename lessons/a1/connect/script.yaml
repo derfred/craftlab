@@ -10,11 +10,11 @@ scenes:
     intro: "Connect an agent, check its permissions, and ask it about the design."
     steps:
       - id: prefs
-        caption: Preferences › AI lists the agents found on this computer and the ones you added.
+        caption: Preferences › Assistant lists the agents found on this computer and the ones you added.
         still: true
         do:
-          - click: home:settings
-          - click: prefs:page:AI           # handle name not verified
+          - click: titlebar:preferences
+          - click: prefs:page:Assistant
           - pause: 1500
       - id: permissions
         caption: Auto-allow model edits is the default. Files, saving and exporting still ask.
@@ -26,8 +26,7 @@ scenes:
         caption: Ctrl+Shift+A opens the Assistant. Connect.
         do:
           - shortcut: Ctrl+Shift+A
-          - click: agent_chat:connect
-          - wait: {for: {handle: agent_chat:input}, timeout_ms: 30000}
+          - assistant: {connect: true}
       - id: ask
         caption: A question changes nothing. The agent measures and answers.
         still: true

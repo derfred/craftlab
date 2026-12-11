@@ -15,8 +15,8 @@ scenes:
       - id: open-panel
         caption: "The Assistant panel. Attach selection stays on."
         do:
-          - open: ui.agent_chat                    # provisional: the panel's toolbar button
-          - wait: {for: {handle: agent_chat:input}, timeout_ms: 20000}
+          - open: ui.agent_chat                    # the Assistant button on the title bar
+          - assistant: {connect: true}
       - id: type
         caption: "Type the sentence, and @ where a target goes."
         do:

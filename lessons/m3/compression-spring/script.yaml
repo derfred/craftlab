@@ -1,5 +1,4 @@
-# Written from the docs, not yet recorded. Coil dialog field names follow the solid.coil
-# parameters (Diameter, Revolutions, Pitch, Section, Section Size); confirm with ui.handles.
+# Played against SolidCraft 0.59.0 with tools/play-script.mjs.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -16,38 +15,45 @@ scenes:
           - open: solid.coil
           - fill: {ui.diameter: mean_d, ui.revolutions: coils, ui.pitch: pitch}
           - choose: {Section: Circular}
-          - fill: {Section Size: wire_d, ui.body_name: Spring}
+          - fill: {ui.section_size: wire_d, ui.body_name: Spring}
           - ok
           - view: front
           - expect: {volume: 1579.14, tol: 0.05%}
       - id: grind-bottom
         caption: "Bottom end: a rectangle bigger than the spring on XY, cut downwards by wire_d."
         do:
+          - view: iso                        # XY is edge-on from the front
           - open: sketch.create
           - click: {plane: XY}
           - open: sketch.rectangle.center
           - click: {sketch: [0, 0]}
           - click: {sketch: [15, 15]}
+          - key: Escape
           - open: sketch.finish
-          - open: solid.extrude
-          - pick: {sketch: [13, 13]}
+          - open: solid.extrude              # the sketch's only profile is already picked
           - choose: {Operation: Cut}
-          - click: dialog:flip
+          - check: {Reverse Direction: true}
           - fill: {Distance: wire_d}
           - ok
       - id: grind-top
-        caption: "Top end: the same on a plane offset coils * pitch, cut upwards."
+        caption: "Top end: a construction plane offset coils * pitch from XY, the same rectangle on it, cut upwards."
         still: true
         do:
+          - view: iso
+          - view: fit
+          - open: construct.plane
+          - choose: {Type: Offset Plane}
+          - pick: {input: Plane, target: {plane: XY}}
+          - fill: {Distance: coils * pitch}
+          - ok
           - open: sketch.create
-          - click: {plane: XY}
-          - fill: {Offset: coils * pitch}
+          - click: row:Plane1
           - open: sketch.rectangle.center
           - click: {sketch: [0, 0]}
           - click: {sketch: [15, 15]}
+          - key: Escape
           - open: sketch.finish
-          - open: solid.extrude
-          - pick: {sketch: [13, 13]}
+          - open: solid.extrude              # the sketch's only profile is already picked
           - choose: {Operation: Cut}
           - fill: {Distance: wire_d}
           - ok
@@ -56,6 +62,7 @@ scenes:
         caption: Steel.
         do:
           - open: material.assign
+          - pick: {input: Bodies, target: row:Spring}
           - choose: {Material: Steel}
           - ok
       - id: change
@@ -82,8 +89,8 @@ scenes:
           - open: solid.coil
           - fill: {ui.diameter: mean_d, ui.revolutions: coils, ui.pitch: pitch}
           - choose: {Section: Circular}
-          - fill: {Section Size: wire_d}
-          - callout: {target: dialog:Revolutions, text: "a count parameter", ms: 2500}
+          - fill: {ui.section_size: wire_d}
+          - callout: {target: dialog:ui.revolutions, text: "a count parameter", ms: 2500}
           - ok
           - view: front
 
@@ -91,10 +98,13 @@ scenes:
     start: {reference_until: 5}        # the coil
     steps:
       - id: plane
-        caption: "The top cut's sketch plane is offset by an expression, so it moves with the spring."
+        caption: "The top cut's sketch plane is an Offset Plane at an expression, so it moves with the spring."
         do:
-          - view: front
-          - open: sketch.create
-          - click: {plane: XY}
-          - fill: {Offset: coils * pitch}
-          - callout: {target: dialog:Offset, text: "not 48", ms: 2500}
+          - view: iso
+          - view: fit
+          - open: construct.plane
+          - choose: {Type: Offset Plane}
+          - pick: {input: Plane, target: {plane: XY}}
+          - fill: {Distance: coils * pitch}
+          - callout: {target: dialog:Distance, text: "not 48", ms: 2500}
+          - ok

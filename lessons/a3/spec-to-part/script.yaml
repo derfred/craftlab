@@ -1,7 +1,5 @@
 # Assistant scenes: not deterministic. The recorder keeps the last good recording unless asked
 # to re-record; the end check decides whether a new one is kept.
-# Handles marked (guess) were not found in the SolidCraft source: prefs:page:Assistant is a
-# documented legacy alias (control-protocol.md, ui.prefs open); the rest are plausible names.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -18,7 +16,7 @@ scenes:
         caption: Open the Assistant.
         do:
           - open: ui.assistant
-          - wait: {for: {handle: assistant:composer}, timeout_ms: 10000}   # (guess)
+          - assistant: {connect: true}
       - id: first
         caption: The spec as a prompt, no instructions about parameters.
         still: true
@@ -37,16 +35,15 @@ scenes:
         caption: "Preferences › Assistant › Custom instructions: say how designs must behave."
         still: true
         do:
-          - click: appbar:menu                       # (guess)
-          - menu: {pick: Preferences…}
+          - click: titlebar:preferences
           - click: prefs:page:Assistant
-          - fill: {prefs:ai:custom_instructions: "Every size and position comes from named user parameters. Write expressions such as width/2 - inset, never computed numbers. Use the parameter names the request gives."}   # (guess)
+          - fill: {prefs:agent_instructions: "Every size and position comes from named user parameters. Write expressions such as width/2 - inset, never computed numbers. Use the parameter names the request gives."}
           - key: Escape
       - id: new-chat
         caption: Custom instructions apply from the next chat. New chat, then Plan.
         do:
-          - click: assistant:new_chat                # (guess)
-          - choose: {assistant:option:mode: Plan}    # (guess)
+          - click: assistant:new-chat
+          - choose: {agent_chat:mode: Plan}          # the mode picker shows once an agent is connected
       - id: plan
         caption: The same prompt. While it plans, nothing in the design changes.
         do:
@@ -74,5 +71,6 @@ scenes:
         caption: Plan is a choice in the Assistant panel's header.
         do:
           - open: ui.assistant
-          - choose: {assistant:option:mode: Plan}
-          - callout: {target: assistant:option:mode, text: "plan first, build after approval", ms: 2500}
+          - assistant: {connect: true}
+          - choose: {agent_chat:mode: Plan}
+          - callout: {target: agent_chat:mode, text: "plan first, build after approval", ms: 2500}

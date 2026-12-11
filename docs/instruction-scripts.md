@@ -118,6 +118,8 @@ recorder at the moment of the action, so they survive layout changes.
 |---|---|
 | `click: <target>` | Options: `double: true`, `button: right`, `with: [shift, ctrl]`. |
 | `pick: <target>` / `pick: {input: <field>, target}` | Selects geometry into the open dialog; `with: [ctrl]` adds to it. |
+
+A click or pick on the model (`world`, `sketch`, `plane`, `axis`, `face`, `edge`) first moves the pointer there, as a learner's hand does, and fails if a dialog card, the view cube or the status toast covers the point: turn the view, or select the geometry before opening the command. A dialog field that is scrolled out of the card, or a Preferences field below the window's edge, is scrolled into view with the wheel.
 | `hover: <target>` | Moves there without clicking. |
 | `drag: {from, to, via?, button?}` | Press, move, release. `button: right` orbits, `middle` pans, as the learner's mouse does. |
 | `scroll: {at, delta}` | Wheel; negative zooms in. |
@@ -158,7 +160,7 @@ recorder at the moment of the action, so they survive layout changes.
 
 | Action | Does |
 |---|---|
-| `wait: dialog` / `wait: idle` / `wait: {handle: <name>}` / `wait: {ms: 500}` | Until the app is there; `timeout_ms` on any. `idle`: nothing in `ui.operations`. |
+| `wait: dialog` / `wait: idle` / `wait: {handle: <name>}` / `wait: {ms: 500}` | Until the app is there; `timeout_ms` on any. `idle`: nothing in `ui.operations`. `wait: {for: idle}` and `wait: {for: {handle: <name>}}` are the same waits, written as in the Assistant lessons. |
 | `expect: {dialog: <title>}` | The open dialog. |
 | `expect: {params: {width: 80 mm}}` | Parameter values. |
 | `expect: {<kind>: …}` | Any check kind from check.yaml, inline. |
@@ -169,6 +171,7 @@ recorder at the moment of the action, so they survive layout changes.
 
 | Action | Does |
 |---|---|
+| `assistant: {connect: true}` | Connects the scene's agent in the Assistant panel (its Connect button). Needs a live agent or `agent: replay`. |
 | `assistant: {send: prompt:<id>}` / `{send: <text>}` | Types the prompt into the panel and sends it. `prompt:<id>` is a ` ```prompt {#id} ` block of lesson.md, so the video always shows the prompt the page gives. |
 | `assistant: {wait: done \| plan \| approval, timeout_s}` | Until the turn ends, a plan is shown, or a tool call waits for approval. |
 | `assistant: {approve: all \| plan \| <n>}` | Clicks Approve. |
@@ -217,9 +220,17 @@ Translations: `script.<lang>.yaml` holds `{<scene>.<step id>: caption}` only.
   ribbon" although they may be. With 0.59.0: 597 `open:` lines (76 flagged), 695 dialog fields
   (310 unknown after fixing the 49 that were only label-versus-key mismatches), 287 raw targets
   (97 unknown).
-- **Next: a dry run.** The recorder without video: replay each script in the app, resolve every
-  target, and fail at the first one that doesn't exist. That settles the unknown fields and is
-  the recorder's core anyway.
+- **The dry run: `tools/play-script.mjs`.** Replays each scene in the desktop app without video,
+  resolves every target, checks every pick lands on what it names (`ui.inspect`'s hover), holds
+  every `expect`, and runs the lesson's check at `end`. It stops a scene at its first failure and
+  names the step and action. `--mvp` plays the lessons marked `mvp:` in curriculum.yaml,
+  `--scene` one scene, `--json` writes the results, `--shots <dir>` a screenshot of each failure
+  and, with `--step-shots`, one after every step. `--record <dir>` is the recorder. Scenes with
+  `assistant` actions that need an agent end as *unsupported* until `agent: replay` exists.
+  An `ok` that leaves its dialog open fails the scene there (a missing pick or a refused value)
+  instead of at the next step.
+  Each lesson gets a freshly started app, since session state (a drop-down's scroll, the sketch
+  camera) otherwise carries over and makes results depend on run order.
 - **The web app** draws the same interface, so the same scripts should replay in the embedded
   web app through `window.solidcraft.request`. Not tried; the recorder targets the desktop app
   first.

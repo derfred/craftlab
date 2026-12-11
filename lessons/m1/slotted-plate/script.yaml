@@ -14,23 +14,25 @@ scenes:
           - click: {plane: XY}
           - open: sketch.rectangle.center
           - click: {sketch: [0, 0]}
-          - click: {sketch: [50, 30]}
+          - hover: {sketch: [25, 15]}         # the full corner (50, 30) is under the view cube at this zoom
           - type: length = 100
           - key: Tab
           - type: width = 60
           - key: Enter
+          - key: Escape                       # leaves the rectangle tool
       - id: slot
-        caption: Overall Slot, end to end along Y. Name its length and width.
+        caption: Overall Slot, end to end along Y. Name its length and width in the value boxes as you go.
         still: true
         do:
           - open: sketch.slot.overall
           - click: {sketch: [30, -15]}
-          - click: {sketch: [30, 15]}
-          - click: {sketch: [34.25, 15]}
+          - hover: {sketch: [30, 15]}
           - type: slot_len = 30
-          - key: Tab
+          - key: Enter
+          - hover: {sketch: [34.25, 15]}
           - type: slot_w = 8.5
           - key: Enter
+          - key: Escape                       # leaves the slot tool
       - id: centre
         caption: Symmetry, the slot's two arc centres about the horizontal axis.
         do:
@@ -38,15 +40,16 @@ scenes:
           - click: {sketch: [30, -10.75]}
           - click: {sketch: [30, 10.75]}
           - click: {axis: X}
+          - key: Escape                       # leaves the Symmetry tool
       - id: mirror
-        caption: Mirror the slot about the vertical axis. The copy is tied to it.
+        caption: Select the slot's four curves (Shift adds), then Mirror about the vertical axis. The copy is tied to it.
         still: true
         do:
+          - click: {sketch: [25.75, 5]}
+          - click: {target: {sketch: [34.25, 5]}, with: [shift]}
+          - click: {target: {sketch: [27, 13.76]}, with: [shift]}
+          - click: {target: {sketch: [27, -13.76]}, with: [shift]}
           - open: sketch.mirror
-          - click: {sketch: [25.75, 0]}
-          - click: {sketch: [34.25, 0]}
-          - click: {sketch: [30, 15]}
-          - click: {sketch: [30, -15]}
           - pick: {input: Mirror line, target: {axis: Y}}
           - ok
       - id: pitch
@@ -60,10 +63,11 @@ scenes:
           - key: Enter
           - key: Escape
       - id: extrude
-        caption: Finish Sketch, Extrude 6 mm.
+        caption: Finish Sketch, Extrude the plate around the slots 6 mm.
         do:
           - open: sketch.finish
           - open: solid.extrude
+          - pick: {world: [0, 20, 0]}
           - fill: {Distance: thickness = 6}
           - ok
           - view: iso
@@ -91,13 +95,14 @@ scenes:
           - click: {sketch: [30, -10.75]}
           - click: {sketch: [30, 10.75]}
           - click: {axis: X}
+          - key: Escape                       # leaves the Symmetry tool
       - id: mirror
-        caption: Mirror copies it across the vertical axis, already constrained.
+        caption: Select the slot's curves, then Mirror copies them across the vertical axis, already constrained.
         do:
+          - click: {sketch: [25.75, 5]}
+          - click: {target: {sketch: [34.25, 5]}, with: [shift]}
+          - click: {target: {sketch: [27, 13.76]}, with: [shift]}
+          - click: {target: {sketch: [27, -13.76]}, with: [shift]}
           - open: sketch.mirror
-          - click: {sketch: [25.75, 0]}
-          - click: {sketch: [34.25, 0]}
-          - click: {sketch: [30, 15]}
-          - click: {sketch: [30, -15]}
           - pick: {input: Mirror line, target: {axis: Y}}
           - ok

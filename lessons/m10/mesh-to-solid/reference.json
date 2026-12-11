@@ -1,0 +1,8 @@
+{"commands":[
+ {"command":"file.insert_mesh","params":{"path":"angle.stl"}},
+ {"command":"component.activate","params":{"component":"angle"}},
+ {"command":"mesh.convert","params":{"body":"angle","name":"Converted"}},
+ {"command":"parameters.add","params":{"name":"hole_d","expression":"5 mm"}},
+ {"command":"parameters.add","params":{"name":"hole_x","expression":"31 mm"}},
+ {"command":"solid.hole","params":{"position":["hole_x",8,10],"diameter":"hole_d","name":"FlangeHole"}}
+]}

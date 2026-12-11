@@ -1,0 +1,31 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+terminal: {width: 100, height: 28, cwd: shelf-family}   # provisional
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: reference
+    intro: "Goal: six brackets in one design, and checks that fail when one of them is wrong."
+    steps:
+      - id: table
+        caption: One design, six rows. Activating a row rebuilds that family member.
+        still: true
+        do:
+          - open: config.table
+          - click: "dialog:table:config:row:B200"
+          - pause: 1500
+          - click: "dialog:table:config:row:B060"
+          - pause: 1500
+          - ok
+      - id: accept
+        caption: The acceptance script builds every row headless and checks it against the table.
+        still: true
+        do:
+          - terminal: {type: "python3 ci/accept.py family.sc", wait_for: "B200"}
+      - id: break
+        caption: Break B150 on purpose. The checks must fail, and say which member.
+        do:
+          - terminal: {type: "solidcraft-cli run mutants/arm-off.json --in family.sc --save broken.sc --quiet && python3 ci/accept.py broken.sc", wait_for: "B150:"}
+    end:
+      expect: {check: {pass: [six-rows, rows-match]}}

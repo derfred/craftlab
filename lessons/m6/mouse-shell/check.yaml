@@ -1,0 +1,60 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body, no surface bodies left
+    body_count: {solid: 1, surface: 0}
+  - id: closed
+    label: Mouse is closed (a solid)
+    closed: Mouse
+  - id: volume
+    label: Volume about 26,390 mm³ (a 2 mm shell)
+    volume: 26391.74
+    body: Mouse
+    tol: 0.5%
+    derive: measured from reference.json on 0.59.0
+    sanity: >-
+      between 25000 and 28000: the unshelled solid has 19,153 mm² of surface, 5,356 mm² of it the
+      elliptical bottom (π·55·31) that the shell removes; (19,153 − 5,356) · 2 mm = 27,594 mm³,
+      a little less because the wall's inner side is smaller than its outer side on a convex part
+  - id: size
+    label: Overall size 110 × 62 × 38.63 mm
+    bbox: [110, 62, 38.629]
+    body: Mouse
+    tol: 0.05
+    derive: >-
+      L × W from the ellipse; the height is the crown spline's highest point inside the
+      footprint, measured from reference.json on 0.59.0 (38.629, near the (10, 38) fit point)
+  - id: shape
+    label: Matches the reference shell within 0.3 mm
+    compare: {with: reference, body: Mouse, max_deviation: 0.3}
+  - id: params
+    label: L, W, edge_r and wall exist and drive the model
+    parameters: {required: [L, W, edge_r, wall], must_drive: true}
+  - id: longer
+    label: "Change test: L 110 → 120 mm"
+    change: {L: 120 mm}
+    expect:
+      rebuild: clean
+      closed: Mouse
+      volume: 27893.65
+      tol: 0.5%
+      compare: {with: reference, body: Mouse, max_deviation: 0.3}
+    derive: measured from reference.json with L = 120 mm on 0.59.0
+    sanity: >-
+      between 26,392 (L 110) and 26,392 · 120/110 = 28,791: a 2 mm wall grows with the surface,
+      which grows less than in proportion to one of its three sizes
+advice:
+  - id: surfaces-used
+    when: {feature_absent: [TrimFeature, PatchFeature]}
+    say: >-
+      The shape passes, but this lesson is about closing surfaces into a solid: try Trim with
+      Stitch, and a Patch for the bottom.
+  - id: open-before-shell
+    when: {fails: closed}
+    say: >-
+      The body is still open. Look for a missing bottom patch or a Stitch that left an edge
+      open: Measure shows no volume for an open body.
+fixtures:
+  reference.json: {passes: all}
+  wrong/not-shelled.json: {passes: [bodies, closed, size], fails: [volume, shape, params, longer]}
+  wrong/open-bottom.json: {passes: [size], fails: [bodies, closed, volume, shape, params, longer]}

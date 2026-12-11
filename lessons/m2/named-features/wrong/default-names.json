@@ -1,0 +1,6 @@
+{"commands":[
+ {"command": "solid.box", "params": {"length": "base_w = 50 mm", "width": "base_d = 30 mm", "height": "base_t = 8 mm"}},
+ {"command": "parameters.add", "params": {"name": "boss_d", "expression": "24 mm"}},
+ {"command": "solid.cylinder", "params": {"diameter": "boss_d", "height": "boss_h = 20 mm", "base": ["base_w/2", "base_d/2", "base_t"], "operation": "join"}},
+ {"command": "solid.hole", "params": {"position": ["base_w/2", "base_d/2", "base_t + boss_h"], "diameter": "bore_d = 12 mm"}}
+]}

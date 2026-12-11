@@ -1,0 +1,157 @@
+# Played against SolidCraft 0.59.0 with tools/play-script.mjs.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 8}        # the eight parameters, made offscreen
+    intro: "Goal: a brass flanged bushing with a bolt circle and a cosmetic M24 × 1.5 thread."
+    steps:
+      - id: section
+        caption: "Half the section on XZ: flange, shank and bore wall as one closed outline."
+        still: true
+        do:
+          - open: sketch.create
+          - click: {plane: XZ}
+          - open: sketch.line
+          - click: {sketch: [8, 0]}
+          - click: {sketch: [25, 0]}
+          - click: {sketch: [25, 6]}
+          - click: {sketch: [12, 6]}
+          - click: {sketch: [12, 36]}
+          - click: {sketch: [8, 36]}
+          - click: {sketch: [8, 0]}
+          - key: Escape
+      - id: section-dims
+        caption: "Dimension it with the parameters: the bore's corner bore_d/2 from the axis, flange_t, shank_l and the widths as differences of radii."
+        do:
+          - open: sketch.dimension
+          - click: {sketch: [8, 0]}
+          - click: {axis: Z}
+          - type: bore_d/2
+          - key: Enter
+          - click: {sketch: [16, 0]}
+          - type: flange_d/2 - bore_d/2
+          - key: Enter
+          - click: {sketch: [25, 3]}
+          - type: flange_t
+          - key: Enter
+          - click: {sketch: [12, 20]}
+          - type: shank_l
+          - key: Enter
+          - click: {sketch: [18, 6]}            # last: its extension line would sit on the flange's edge
+          - type: flange_d/2 - shank_d/2
+          - key: Enter
+          - key: Escape
+          - open: sketch.finish
+      - id: revolve
+        caption: "Revolve about Z: one feature, all three diameters."
+        do:
+          - open: solid.revolve
+          - pick: {world: [10, 0, 20]}       # the section's only profile
+          - pick: {input: Axis, target: {axis: Z}}
+          - fill: {ui.body_name: Bushing}
+          - ok
+          - view: iso
+      - id: bolt-hole
+        caption: "One bolt hole through the flange, pcd/2 from the axis on +X: the flange's rim is the reference."
+        do:
+          - open: solid.hole
+          - pick: {face: {body: Bushing, normal: +Z, at: [19, 0, 6]}}
+          - pick: {input: Reference 1, target: {edge: {body: Bushing, at: [17.68, -17.68, 6]}}}   # the rim, clear of the seam at y = 0
+          - fill: {Offset X: pcd/2, Offset Y: "0", Diameter: 5.5}
+          - choose: {Extents: All}
+          - ok
+      - id: bolt-circle
+        caption: "Circular Pattern of the hole about Z. Quantity: bolts."
+        still: true
+        do:
+          - open: solid.pattern.circular
+          - choose: {Object Type: Features}
+          - pick: {input: Features, target: {timeline: Hole1}}
+          - pick: {input: Axis, target: {axis: Z}}
+          - fill: {Quantity: bolts}
+          - ok
+      - id: thread
+        caption: "Thread on the shank face: ISO metric fine, M24x1.5, Extent Length thread_l, Modeled off."
+        still: true
+        do:
+          - open: solid.thread
+          - pick: {face: {body: Bushing, type: cylinder, at: [12, 0, 30]}}
+          - choose: {thread.series: thread.series.iso_metric_fine}
+          - choose: {Size: M24x1.5}
+          - choose: {Extent: Length}
+          - fill: {Length: thread_l}
+          - check: {Modeled: false}
+          - ok
+          - callout: {target: {world: [12, 0, 30]}, text: "cosmetic: drawn, not cut", ms: 3000}
+      - id: material
+        caption: Brass.
+        do:
+          - open: material.assign
+          - pick: {input: Bodies, target: row:Bushing}
+          - choose: {Material: Brass}
+          - ok
+      - id: change
+        caption: "The test: shank_l = 40. The thread stays at the top, 20 mm long."
+        still: true
+        do:
+          - open: parameters.change
+          - fill: {param:shank_l: 40 mm}
+          - ok
+          - expect: {check: {pass: [longer]}}
+      - id: back
+        caption: Back to 30 mm.
+        do:
+          - open: parameters.change
+          - fill: {param:shank_l: 30 mm}
+          - ok
+    end:
+      expect: {check: pass}
+
+  hint-revolve:
+    start: {reference_until: 8}
+    steps:
+      - id: half
+        caption: "Draw half the section only, on a plane through the axis."
+        do:
+          - open: sketch.create
+          - click: {plane: XZ}
+          - open: sketch.line
+          - click: {sketch: [8, 0]}
+          - click: {sketch: [25, 0]}
+          - click: {sketch: [25, 6]}
+          - click: {sketch: [12, 6]}
+          - click: {sketch: [12, 36]}
+          - click: {sketch: [8, 36]}
+          - click: {sketch: [8, 0]}
+          - key: Escape
+          - open: sketch.finish
+      - id: turn
+        caption: "Revolve it a full turn about Z."
+        do:
+          - open: solid.revolve
+          - pick: {world: [10, 0, 20]}
+          - pick: {input: Axis, target: {axis: Z}}
+          - ok
+          - orbit: {yaw: 90, pitch: 0, over_ms: 2000}
+
+  hint-thread:
+    start: {reference_until: 14}       # section, revolve, bolt hole and pattern
+    steps:
+      - id: pick
+        caption: "Thread: click the shank. It starts at the free end, the top."
+        do:
+          - view: iso
+          - open: solid.thread
+          - pick: {face: {body: Bushing, type: cylinder, at: [12, 0, 30]}}
+      - id: size
+        caption: "Series ISO metric fine, size M24x1.5; Extent Length thread_l. Leave Modeled off: the solid stays a plain cylinder."
+        do:
+          - choose: {thread.series: thread.series.iso_metric_fine}
+          - choose: {Size: M24x1.5}
+          - choose: {Extent: Length}
+          - fill: {Length: thread_l}
+          - ok
+          - expect: {volume: 17544.22, tol: 0.05%}

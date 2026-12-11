@@ -1,0 +1,74 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {file: start.step, then: reference.json}   # provisional: the import, plus the finished rebuild beside it
+    intro: "Goal: rebuild an imported part so it is identical today and parametric tomorrow."
+    steps:
+      - id: two-bodies
+        caption: The Import, and a rebuild from seven parameters beside it.
+        still: true
+        do:
+          - view: iso
+          - callout: {target: "timeline:start", text: Import, ms: 2000}
+          - callout: {target: "row:Cap", text: rebuilt, ms: 2000}
+      - id: measure
+        caption: The rebuild started from Measure on the import's round faces.
+        do:
+          - open: inspect.measure
+          - click: {face: {body: BearingCap, type: cylinder, at: [35, 0, 4]}}
+          - pause: 1500
+          - key: Escape
+      - id: compare
+        caption: Compare Bodies. Identical within 0.01 mm.
+        still: true
+        do:
+          - open: inspect.compare
+          - pick: {input: A, target: {face: {body: Cap, type: plane, normal: +Z}}}
+          - pick: {input: B, target: {face: {body: BearingCap, type: plane, normal: +Z}}}
+          - ok
+          - pause: 2500
+      - id: delete
+        caption: Only now delete the Import.
+        do:
+          - menu: {at: "timeline:start", pick: Delete}
+          - expect: {check: {pass: [cap-body, no-import, params]}}
+      - id: change
+        caption: "The proof: six bolt holes instead of four."
+        still: true
+        do:
+          - open: parameters.change
+          - fill: {param:bolts: "6"}
+          - ok
+          - view: top
+          - pause: 2000
+          - open: parameters.change
+          - fill: {param:bolts: "4"}
+          - ok
+    end:
+      expect: {check: {pass: [cap-body, no-import, params, wider-bore, six-bolts, taller-hub]}}
+
+  hint-measure:
+    start: {file: start.step}
+    steps:
+      - id: axes
+        caption: A round face's Measure gives its diameter and axis. Two opposite bolt holes give the circle.
+        do:
+          - view: top
+          - open: inspect.measure
+          - click: {face: {body: BearingCap, type: cylinder, at: [30.8, 0, 4]}}
+          - click: {face: {body: BearingCap, type: cylinder, at: [-24.2, 0, 4]}, with: [ctrl]}
+          - pause: 2000
+
+  hint-compare:
+    start: {file: start.step, then: reference.json}   # provisional: the import plus the rebuild
+    steps:
+      - id: compare
+        caption: Compare Bodies colours where they differ. Red only in the import, green only in yours.
+        do:
+          - open: inspect.compare
+          - pick: {input: A, target: {face: {body: Cap, type: plane, normal: +Z}}}
+          - pick: {input: B, target: {face: {body: BearingCap, type: plane, normal: +Z}}}
+          - ok

@@ -1,0 +1,77 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: find where the parts of this shaft assembly overlap, and fix it through its parameters."
+    steps:
+      - id: run
+        caption: "Interference (Inspect), all bodies: two pairs."
+        still: true
+        do:
+          - view: iso
+          - open: inspect.interference
+          - ok
+          - wait: {for: idle}
+          - pause: 2500
+      - id: read
+        caption: "Block B and Shaft, 62.2 mm³ along the bore: a fit, wrong by a fraction. Base and Pulley, 817.5 mm³ in one place."
+        do:
+          - focus: {target: {world: [100, 30, 30]}, zoom: 2, ms: 2000}
+          - focus: {target: {world: [60, 30, 8]}, zoom: 2, ms: 2000}
+          - key: Escape
+      - id: bore
+        caption: "Edit Block B's bore: its diameter is a typed 9.8. Make it bore_d."
+        still: true
+        do:
+          - edit: Bore B
+          - fill: {Diameter: bore_d}
+          - ok
+      - id: pulley
+        caption: "The pulley's rim may come down to 12 mm: 30 − 12 = 18, so pulley_d = 36 mm."
+        do:
+          - open: parameters.change
+          - fill: {param:pulley_d: 36 mm}
+          - ok
+          - wait: {for: idle}
+      - id: rerun
+        caption: Interference again, none. Clearance between Pulley and Base, 2.0 mm.
+        still: true
+        do:
+          - open: inspect.interference
+          - ok
+          - expect: {interference: {count: 0}}
+          - key: Escape
+          - open: {command: inspect.clearance, via: search}
+          - pick: {input: Bodies, target: {row: Pulley}}
+          - pick: {input: Against, target: {row: Base}}
+          - fill: {Clearance: 5 mm}
+          - ok
+          - pause: 2500
+    end:
+      expect: {check: pass}
+
+  hint-interference:
+    start: start
+    steps:
+      - id: run
+        caption: Interference lists each pair that shares volume, and how much.
+        do:
+          - open: inspect.interference
+          - ok
+          - pause: 3000
+
+  hint-clearance:
+    start: reference   # the start with both fixes, built offscreen
+    steps:
+      - id: run
+        caption: Clearance gives the gap between the bodies you pick.
+        do:
+          - open: {command: inspect.clearance, via: search}
+          - pick: {input: Bodies, target: {row: Pulley}}
+          - pick: {input: Against, target: {row: Base}}
+          - fill: {Clearance: 5 mm}
+          - ok
+          - pause: 3000

@@ -1,0 +1,59 @@
+units: mm
+milestones:
+  fits: [case-body, no-overlap, surrounds, standoffs, min-wall]
+  follows: [bigger-board]
+  output: [drawing, print-file]
+  review: [review-gap, review-volume, review-selection]
+checks:
+  - id: case-body
+    label: One body named Case outside the Board component
+    body_names: {include: [Case], component_not: Board}
+  - id: no-overlap
+    label: Case overlaps no Board body (touching is fine)
+    overlap: {a: [Case], b: [PCB, USB, Parts, USB access], max_volume: 0.01}
+    derive: inspect.clearance min_volume default 0.01 mm³; the reference has none (standoffs and the keep-out touch at 0.0 mm)
+  - id: surrounds
+    label: Case contains the board, connector and parts with 0.5 mm to spare
+    contains: {outer: Case, inner: [PCB, USB, Parts], margin: 0.5, open: [+z], reach_top_of: Parts}
+    derive: reference box −43…43 × −28…28 × −7…16.6 against PCB −40…40 × −25…25 and Parts top 13.6; the USB reaches x = 41, 2 mm inside the outer wall
+  - id: standoffs
+    label: A standoff with a pilot hole under each board hole, coaxial within 0.05 mm
+    coaxial: {body: Case, with: PCB, with_diameter: 3.2, count: 4, tol: 0.05, also_diameter_smaller_than: 3.2}
+  - id: min-wall
+    label: Walls at least 1.6 mm thick
+    thickness: {body: Case, min: 1.6}
+  - id: bigger-board
+    label: "Change test: board_l 80 → 100 mm, board_w 50 → 60 mm"
+    change: {board_l: 100 mm, board_w: 60 mm}
+    expect:
+      rebuild: clean
+      overlap: {a: [Case], b: [PCB, USB, Parts, USB access], max_volume: 0.01}
+      contains: {outer: Case, inner: [PCB, USB, Parts], margin: 0.5, open: [+z], reach_top_of: Parts}
+      coaxial: {body: Case, with: PCB, with_diameter: 3.2, count: 4, tol: 0.05}
+    derive: reference at 100 × 60 measures box −53…53 × −33…33, standoffs at (±46.5, ±26.5), no overlaps
+  - id: drawing
+    label: A drawing of Case with at least three views
+    drawing_views: {min: 1, views_of: Case, min_views: 3}
+  - id: print-file
+    label: case.3mf holds Case, laid on its print face
+    artifact:
+      file: case.3mf
+      insert_mesh: {bodies: [Case], volume_of: Case, volume_tol: 0.5%, min_z: 0}
+    derive: reference export 21825.15 mm³ against 21826.51 in the design (0.006%)
+  - id: review-gap
+    label: The review's review_usb_gap matches the checker's measurement
+    answer: {param: review_usb_gap, measure: {clearance: [Case, USB]}, tol: 0.05}
+    derive: reference 1.0 mm (USB ends at x = 41, inner wall at 42)
+  - id: review-volume
+    label: The review's review_case_volume matches
+    answer: {param: review_case_volume, measure: {volume: Case}, tol: 0.5%}
+    derive: >-
+      reference: tray 86·56·23.6 − 82·52·21.6 = 21555.2; standoffs 4·π·(3² − 1.25²)·5 = 467.31;
+      opening 2·14·7 = 196; 21555.2 + 467.31 − 196 = 21826.51
+  - id: review-selection
+    label: The review selected exactly the features with plain-number sizes or positions
+    answer: {selection: {features: {equals: {numeric_features_of: Case}}}}
+fixtures:
+  reference.json: {passes: [case-body, no-overlap, surrounds, standoffs, bigger-board, print-file]}   # min-wall, drawing and review need more than a command script; see Format notes
+  wrong/fixed-numbers.json: {passes: [case-body, no-overlap, surrounds, standoffs], fails: [bigger-board]}
+  wrong/no-usb-cutout.json: {passes: [case-body, surrounds, standoffs], fails: [no-overlap, bigger-board]}

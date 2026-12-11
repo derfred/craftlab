@@ -1,0 +1,187 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "body_d",
+    "expression": "60 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "body_h",
+    "expression": "90 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "shoulder_h",
+    "expression": "20 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "neck_d",
+    "expression": "26 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "neck_h",
+    "expression": "15 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "wall",
+    "expression": "2 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "Section"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      "body_d/2",
+      0
+     ],
+     [
+      "body_d/2",
+      "body_h"
+     ],
+     [
+      "neck_d/2",
+      "body_h + shoulder_h"
+     ],
+     [
+      "neck_d/2",
+      "body_h + shoulder_h + neck_h"
+     ],
+     [
+      0,
+      "body_h + shoulder_h + neck_h"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "Section",
+    "axis": "Z",
+    "name": "Bottle",
+    "body_name": "Bottle"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      30,
+      0,
+      0
+     ]
+    ],
+    "radius": 6,
+    "name": "Base round"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      30,
+      0,
+      90
+     ]
+    ],
+    "radius": 15,
+    "name": "Shoulder round"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "name": "Label"
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "text": "CRAFT",
+    "at": [
+     0,
+     "body_h/2 - 5 mm"
+    ],
+    "height": 10,
+    "align": "center"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.emboss",
+   "params": {
+    "sketch": "Label",
+    "depth": 1,
+    "face": [
+     30,
+     0,
+     45
+    ],
+    "name": "Emboss"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Bottle"
+    ],
+    "material": "Glass"
+   }
+  }
+ ]
+}

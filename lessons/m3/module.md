@@ -2,7 +2,14 @@
 id: m3
 title: Solid features
 level: L2
-lessons: [l-bracket]
+lessons:
+  - l-bracket
+  - heat-sink
+  - flanged-bushing
+  - bottle
+  - compression-spring
+  - knurled-knob
+  - wall-hook
 ---
 
 ## What this module teaches

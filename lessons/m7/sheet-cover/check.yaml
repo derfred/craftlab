@@ -1,0 +1,61 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: {solid: 1, surface: 0}
+  - id: rule
+    label: The active rule is 1 mm, K 0.5, R 1
+    sheet_rule: {body: Cover, thickness: 1, k_factor: 0.5, bend_radius: 1}
+  - id: flat
+    label: Flat pattern 100 × 98.29 mm
+    flat_pattern: {body: Cover, size: [100, 98.2939], tol: 0.01}
+    derive: >-
+      panel 60 − 2 (the back bend's set-back R + T) = 58; hem: allowance π·(0.005 + 0.5) = 1.5865,
+      leg 6 − (0.005 + 1) = 4.995; back wall 20 − 2 − 2 = 16; return 15 − 2 = 13; two 90° bends
+      π/2·(1 + 0.5) = 2.3562 each; 58 + 1.5865 + 4.995 + 16 + 13 + 4.7124 = 98.2939
+  - id: bends
+    label: "Three bends: the hem under, two 90° bends up"
+    flat_pattern:
+      body: Cover
+      bends:
+        - {angle: 180, direction: down, allowance: 1.5865, length: 100}
+        - {angle: 90, direction: up, allowance: 2.3562, length: 100}
+        - {angle: 90, direction: up, allowance: 2.3562, length: 100}
+      order: any
+    derive: hem gap 0.01 mm (the rule's) gives an inner radius of 0.005; allowances as in `flat`
+  - id: bead
+    label: One bead, 2 mm deep, 8 mm wide
+    flat_pattern: {body: Cover, beads: {count: 1, depth: 2, width: 8}}
+  - id: volume
+    label: Volume about 9,922 mm³
+    volume: 9922.21
+    body: Cover
+    tol: 0.1%
+    derive: measured from reference.json on 0.59.0
+    sanity: >-
+      the flat 100 × 98.2939 × 1 = 9829.39 mm³ without the bead (wrong/no-bead.json measures exactly
+      that); the bead's flanks are 2/sin 45° = 2.83 mm long for 2 mm of width each, about 1.66 mm²
+      more section over some 60 mm of full depth, so roughly +100 mm³
+  - id: params
+    label: length and hem_l exist and drive the model
+    parameters: {required: [length, hem_l], must_drive: true}
+  - id: longer
+    label: "Change test: length 100 → 140 mm"
+    change: {length: 140 mm}
+    expect: {volume: 13853.97, tol: 0.1%, rebuild: clean, flat_pattern: {body: Cover, size: [140, 98.2939], tol: 0.01}}
+    derive: flat 140 × 98.2939; volume measured from reference.json at 140 mm on 0.59.0 (13,761.15 flat plus the same bead's 92.82)
+  - id: longer-hem
+    label: "Change test: hem_l 6 → 8 mm"
+    change: {hem_l: 8 mm}
+    expect: {volume: 10122.21, tol: 0.05%, rebuild: clean, flat_pattern: {body: Cover, size: [100, 100.2939], tol: 0.01}}
+    derive: the hem's leg grows by 2 mm; flat + 2; volume + 2 · 100 · 1 = 9922.21 + 200
+advice:
+  - id: hem-up
+    when: {fails: bends}
+    say: >-
+      Read the bend table: if the hem's direction is up, it is folded over the top face. Edit
+      the Hem and flip it.
+fixtures:
+  reference.json: {passes: all}
+  wrong/no-bead.json: {passes: [bodies, rule, flat, bends, params], fails: [bead, volume, longer, longer-hem]}
+  wrong/hem-flipped.json: {passes: [bodies, rule, flat, bead, volume, params, longer, longer-hem], fails: [bends]}

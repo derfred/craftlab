@@ -1,0 +1,109 @@
+# Written from the docs, not recorded: the desktop app was not available. Joint dialog input
+# labels ("Component 1", "Component 2", "Flip") are from SolidCraft's dialog tests.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 3}        # the box, its shell and the lid plate, built offscreen
+    intro: "Goal: two bodies become a box and a lid on a hinge that opens 0 to 110 degrees."
+    steps:
+      - id: base-component
+        caption: New Component (Assemble tab), named Base.
+        do:
+          - open: component.create
+          - fill: {Name: Base}
+          - ok
+      - id: move-box
+        caption: Move Bodies puts the box into it.
+        still: true
+        do:
+          - menu: {at: row:Box, pick: Move to Component…}
+          - choose: {Component: Base}
+          - ok
+      - id: lid-component
+        caption: The same for the lid.
+        do:
+          - open: component.create
+          - fill: {Name: Lid}
+          - ok
+          - menu: {at: row:Lid plate, pick: Move to Component…}
+          - choose: {Component: Lid}
+          - ok
+      - id: ground
+        caption: Ground the box, so everything else moves relative to it.
+        do:
+          - menu: {at: row:Base:1, pick: Ground}
+      - id: joint
+        caption: "Joint, type Revolute. Origin on the box: the back top edge, axis along X."
+        still: true
+        do:
+          - open: joint.create
+          - choose: {Type: Revolute}
+          - pick: {input: Component 1, target: {edge: {body: Box, at: [40, 60, 30]}}}
+          - pick: {input: Component 2, target: {edge: {body: Lid plate, at: [40, 60, 30]}}}
+      - id: flip
+        caption: Both origins are the same line, so turn on Flip; otherwise the lid turns over.
+        do:
+          - check: {Flip: true}
+          - callout: {target: dialog:Flip, text: "same point, same axis: Flip", ms: 2500}
+      - id: limits
+        caption: Name it Hinge, limits 0 to 110 degrees.
+        do:
+          - fill: {Name: Hinge, Min: 0, Max: 110}
+          - ok
+          - expect: {check: {pass: [components, grounded, hinge, lid-pose]}}
+      - id: drive
+        caption: Drag the lid open. It stops at 110 degrees.
+        still: true
+        do:
+          - view: iso
+          - drag: {from: {face: {body: Lid plate, normal: +Z}}, to: {world: [40, 120, 120]}}
+          - pause: 1000
+      - id: close
+        caption: Drive Joints puts it back to 0.
+        do:
+          - open: joint.drive
+          - fill: {Value: 0}
+          - ok
+      - id: explode
+        caption: Exploded View, the lid lifted 40 mm.
+        do:
+          - open: explode.create
+          - drag: {from: {face: {body: Lid plate, normal: +Z}}, to: {world: [40, 30, 80]}}
+          - fill: {Name: Lid off}
+          - ok
+    end:
+      expect: {check: pass}
+
+  hint-components:
+    start: {reference_until: 3}
+    steps:
+      - id: new
+        caption: A component is made empty; Move Bodies fills it.
+        do:
+          - open: component.create
+          - fill: {Name: Base}
+          - ok
+          - menu: {at: row:Box, pick: Move to Component…}
+          - choose: {Component: Base}
+          - ok
+
+  hint-hinge:
+    start: {reference_until: 8}        # components made and Base grounded
+    steps:
+      - id: pick
+        caption: One origin on each part, the same point on the hinge line.
+        do:
+          - view: iso
+          - open: joint.create
+          - choose: {Type: Revolute}
+          - pick: {input: Component 1, target: {edge: {body: Box, at: [40, 60, 30]}}}
+          - pick: {input: Component 2, target: {edge: {body: Lid plate, at: [40, 60, 30]}}}
+      - id: flip
+        caption: Flip keeps the lid where it is.
+        do:
+          - check: {Flip: true}
+          - fill: {Min: 0, Max: 110}
+          - ok

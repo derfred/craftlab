@@ -1,0 +1,125 @@
+# Written from the docs, not recorded. reference.json steps: 0-23 the four links (sketch, slot,
+# two holes, finish, extrude, six steps each), 24-31 components, 32 ground, 33-36 joints,
+# 37 study, 38 kept trace.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 33}       # links modelled, in components, frame grounded
+    intro: "Goal: a crank-rocker four-bar whose coupler point traces the curve in the spec."
+    steps:
+      - id: crank-pin
+        caption: "Joint, Revolute: the crank on the frame at A. Same point, axis Z, Flip on."
+        still: true
+        do:
+          - view: top
+          - open: joint.create
+          - choose: {Type: Revolute}
+          - pick: {input: Component 1, target: {edge: {body: Frame bar, at: [2.5, 0, 5]}}}
+          - pick: {input: Component 2, target: {edge: {body: Crank bar, at: [2.5, 0, 5]}}}
+          - check: {Flip: true}
+          - fill: {Name: Crank pin}
+          - ok
+      - id: rocker-pin
+        caption: The rocker on the frame at D.
+        do:
+          - open: joint.create
+          - choose: {Type: Revolute}
+          - pick: {input: Component 1, target: {edge: {body: Frame bar, at: [82.5, 0, 5]}}}
+          - pick: {input: Component 2, target: {edge: {body: Rocker bar, at: [82.5, 0, 10]}}}
+          - check: {Flip: true}
+          - fill: {Name: Rocker pin}
+          - ok
+      - id: b-pin
+        caption: The coupler on the crank at B. The chain is still open.
+        do:
+          - open: joint.create
+          - choose: {Type: Revolute}
+          - pick: {input: Component 1, target: {edge: {body: Crank bar, at: [26.5, 18, 10]}}}
+          - pick: {input: Component 2, target: {edge: {body: Coupler bar, at: [26.5, 18, 15]}}}
+          - check: {Flip: true}
+          - fill: {Name: Crank-coupler pin}
+          - ok
+      - id: close
+        caption: The last pin, at C, closes the loop. Make it on its own and read the joint list.
+        still: true
+        do:
+          - open: joint.create
+          - choose: {Type: Revolute}
+          - pick: {input: Component 1, target: {edge: {body: Rocker bar, at: [82.5, 60, 15]}}}
+          - pick: {input: Component 2, target: {edge: {body: Coupler bar, at: [82.5, 60, 15]}}}
+          - check: {Flip: true}
+          - fill: {Name: Rocker-coupler pin}
+          - ok
+          - expect: {check: {pass: [loop-closes, dof]}}
+      - id: drag
+        caption: Drag the crank. The rocker rocks; the coupler follows the loop.
+        do:
+          - view: iso
+          - drag: {from: {face: {body: Crank bar, normal: +Z}}, to: {world: [-20, 20, 10]}, via: {world: [0, 35, 10]}}
+      - id: study
+        caption: Motion Study, 36 steps, Crank pin from 0 to 360 degrees. Key only the crank.
+        still: true
+        do:
+          - open: motion.study
+          - fill: {Name: Crank turn, Steps: 36}
+          - click: dialog:keys:add
+          - choose: {Joint: Crank pin}
+          - fill: {Step 1: 0, Value 1: 0, Step 2: 36, Value 2: 360}
+          - ok
+      - id: trace
+        caption: Motion Trace of the coupler point P, kept as the sketch Coupler path.
+        still: true
+        do:
+          - view: top
+          - open: motion.trace.keep
+          - pick: {input: Point, target: {world: [40, 55, 20]}}
+          - choose: {Study: Crank turn}
+          - fill: {Name: Coupler path}
+          - ok
+          - callout: {target: {world: [-11.7, 20.4, 20]}, text: coupler curve, ms: 2500}
+    end:
+      expect: {check: pass}
+
+  hint-close-loop:
+    start: {reference_until: 36}       # three pins made, loop still open
+    steps:
+      - id: pin
+        caption: The closing pin gets its own step. Same point on both links, Flip on.
+        do:
+          - view: top
+          - open: joint.create
+          - choose: {Type: Revolute}
+          - pick: {input: Component 1, target: {edge: {body: Rocker bar, at: [82.5, 60, 15]}}}
+          - pick: {input: Component 2, target: {edge: {body: Coupler bar, at: [82.5, 60, 15]}}}
+          - check: {Flip: true}
+          - ok
+      - id: list
+        caption: The joint list shows no conflicts and 1 degree of freedom per moving link.
+        do:
+          - click: tab:ASSEMBLE
+          - click: toolbar:joint.list
+          - pause: 2000
+
+  hint-trace:
+    start: {reference_until: 37}       # all joints made
+    steps:
+      - id: study
+        caption: The study keys the crank only.
+        do:
+          - open: motion.study
+          - fill: {Name: Crank turn, Steps: 36}
+          - click: dialog:keys:add
+          - choose: {Joint: Crank pin}
+          - fill: {Step 1: 0, Value 1: 0, Step 2: 36, Value 2: 360}
+          - ok
+      - id: trace
+        caption: Trace a point of the coupler, and keep it.
+        do:
+          - view: top
+          - open: motion.trace.keep
+          - pick: {input: Point, target: {world: [40, 55, 20]}}
+          - choose: {Study: Crank turn}
+          - ok

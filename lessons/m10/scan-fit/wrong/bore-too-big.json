@@ -1,0 +1,89 @@
+{
+ "commands": [
+  {
+   "command": "pointcloud.insert",
+   "params": {
+    "path": "scan.xyz",
+    "name": "Scan"
+   }
+  },
+  {
+   "command": "scan.align",
+   "params": {
+    "cloud": "Scan",
+    "plane": "XY",
+    "direction": {
+     "from": [
+      100,
+      50,
+      0
+     ],
+     "to": [
+      158.689,
+      62.475,
+      0
+     ]
+    },
+    "origin": [
+     100,
+     50,
+     0
+    ]
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "length",
+    "expression": "60 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "width",
+    "expression": "40 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "height",
+    "expression": "15 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bore_d",
+    "expression": "21 mm"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "length",
+    "width": "width",
+    "height": "height",
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "body_name": "Block"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     "length/2",
+     "width/2",
+     "height"
+    ],
+    "diameter": "bore_d",
+    "name": "Bore"
+   }
+  }
+ ]
+}

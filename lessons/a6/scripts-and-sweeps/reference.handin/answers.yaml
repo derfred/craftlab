@@ -1,0 +1,3 @@
+# Parameter sweep of bore_d from 30 to 80 mm in 5 mm steps.
+first_bore_d_that_splits: 70 mm
+sweep_reported_failures: 0

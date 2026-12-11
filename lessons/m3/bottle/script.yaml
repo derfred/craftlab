@@ -1,0 +1,134 @@
+# Played against SolidCraft 0.59.0 with tools/play-script.mjs.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 10}       # parameters, section sketch and revolve, offscreen
+    intro: "Goal: a 2 mm glass bottle, rounded, hollowed through the neck, with CRAFT raised on its side."
+    steps:
+      - id: solid
+        caption: "The revolved section: body, conical shoulder, neck. Solid for now."
+        do:
+          - view: iso
+          - pause: 1000
+      - id: rounds
+        caption: "Round first: R6 at the base, R15 where the body meets the shoulder."
+        still: true
+        do:
+          - open: solid.fillet
+          - pick: {edge: {body: Bottle, at: [30, 0, 0]}}
+          - fill: {Radius: 6}
+          - ok
+          - open: solid.fillet
+          - pick: {edge: {body: Bottle, at: [30, 0, 90]}}
+          - fill: {Radius: 15}
+          - ok
+      - id: shell
+        caption: "Then Shell: remove the neck's top face, wall = wall."
+        still: true
+        do:
+          - open: solid.shell
+          - pick: {face: {body: Bottle, normal: +Z, at: [0, 0, 125]}}
+          - fill: {Thickness: wall}
+          - ok
+          - expect: {volume: 45674.38, tol: 0.05%}
+      - id: look-inside
+        caption: "A section shows the inside following the rounds."
+        do:
+          - open: inspect.section
+          - pick: {plane: XZ}
+          - ok
+          - view: front
+          - pause: 2000
+          - open: inspect.section            # toggles the section off again
+      - id: text
+        caption: "A sketch on the YZ plane: the text CRAFT, 10 mm, centred at half the body height."
+        do:
+          - view: iso                        # YZ is edge-on from the front
+          - open: sketch.create
+          - click: {plane: YZ}
+          - open: sketch.text
+          - click: {sketch: [0, 40]}
+          - fill: {Text: CRAFT, Height: 10}
+          - choose: {Alignment: Center}
+          - ok
+          - open: sketch.finish
+      - id: emboss
+        caption: "Emboss: the text's sketch (from the Browser) onto the body's cylinder, depth 1. It wraps round the surface."
+        still: true
+        do:
+          - view: iso
+          - view: fit
+          - open: solid.emboss
+          - pick: {input: Profiles, target: row:Sketch1}    # the text sits inside the bottle: pick its sketch in the Browser
+          - pick: {input: Target Face, target: {face: {body: Bottle, type: cylinder, at: [21.2, -21.2, 30]}}}
+          - fill: {Depth: 1}
+          - ok
+          - view: right
+          - focus: {target: {world: [31, 0, 45]}, zoom: 2.5, ms: 2500}
+      - id: material
+        caption: Glass.
+        do:
+          - open: material.assign
+          - pick: {input: Bodies, target: row:Bottle}
+          - choose: {Material: Glass}
+          - ok
+      - id: change
+        caption: "The test: body_h = 110. Taller; the rounds, the even wall and the label come along."
+        do:
+          - open: parameters.change
+          - fill: {param:body_h: 110 mm}
+          - ok
+          - expect: {check: {pass: [taller]}}
+          - open: parameters.change
+          - fill: {param:body_h: 90 mm}
+          - ok
+    end:
+      expect: {check: pass}
+
+  hint-shell:
+    start: {reference_until: 12}       # revolve and both rounds
+    steps:
+      - id: shell
+        caption: "With the rounds in place, Shell keeps the wall even round them."
+        do:
+          - view: iso
+          - open: solid.shell
+          - pick: {face: {body: Bottle, normal: +Z, at: [0, 0, 125]}}
+          - fill: {Thickness: wall}
+          - ok
+      - id: section
+        caption: "Cut through it to see."
+        do:
+          - open: inspect.section
+          - pick: {plane: XZ}
+          - ok
+          - view: front
+
+  hint-emboss:
+    start: {reference_until: 13}       # through the shell
+    steps:
+      - id: text
+        caption: "Text goes in a flat sketch through the axis, not on the curved wall."
+        do:
+          - view: iso
+          - open: sketch.create
+          - click: {plane: YZ}
+          - open: sketch.text
+          - click: {sketch: [0, 40]}
+          - fill: {Text: CRAFT, Height: 10}
+          - choose: {Alignment: Center}
+          - ok
+          - open: sketch.finish
+      - id: emboss
+        caption: "Emboss: the text, the cylinder, depth 1. Deboss would cut it in instead."
+        do:
+          - view: iso
+          - view: fit
+          - open: solid.emboss
+          - pick: {input: Profiles, target: row:Sketch1}    # the text sits inside the bottle: pick its sketch in the Browser
+          - pick: {input: Target Face, target: {face: {body: Bottle, type: cylinder, at: [21.2, -21.2, 30]}}}
+          - fill: {Depth: 1}
+          - ok

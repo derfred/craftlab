@@ -1,0 +1,66 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: reference
+    intro: "Goal: a 3:1 gearbox that turns a full revolution without a single collision."
+    steps:
+      - id: look
+        caption: Two library gears on revolute joints, coupled 3:1, in a grounded housing.
+        still: true
+        do:
+          - view: top
+          - callout: {target: "row:Pinion", text: 16 teeth, ms: 1500}
+          - callout: {target: "row:Wheel", text: 48 teeth, ms: 1500}
+      - id: play
+        caption: The study turns the input once; the output turns a third, the other way.
+        do:
+          - open: motion.study
+          - click: {target: "row:Turn", double: true}
+          - click: motion:chart_end
+          - pause: 3000
+      - id: check
+        caption: Check collisions samples the whole motion. None.
+        still: true
+        do:
+          - click: motion:check
+          - wait: {for: idle, timeout_ms: 60000}
+          - pause: 2000
+          - cancel
+      - id: explode
+        caption: The exploded view for the manual.
+        do:
+          - open: explode.show
+          - pause: 2500
+    end:
+      expect: {check: {pass: [ratio, motion-clear, exploded]}}
+
+  hint-phase:
+    start: {reference_until: 16}    # housing, gears and both joints; no phase, no coupling
+    steps:
+      - id: clash
+        caption: Even tooth counts at the same angle meet tooth on tooth.
+        do:
+          - view: top
+          - focus: {target: {world: [12, 0, 5]}, zoom: 4, ms: 2500}
+      - id: drive
+        caption: Drive the output joint half a tooth, 360 / 48 / 2 = 3.75°, then couple.
+        do:
+          - open: joint.drive
+          - pick: {input: Joint, target: "row:OutputShaft"}
+          - fill: {Angle: 3.75 deg}
+          - ok
+          - focus: {target: {world: [12, 0, 5]}, zoom: 4, ms: 2500}
+
+  hint-motion:
+    start: reference
+    steps:
+      - id: check
+        caption: In the study, Check collisions tests every sample, not only the pose you see.
+        do:
+          - open: motion.study
+          - click: {target: "row:Turn", double: true}
+          - click: motion:check
+          - wait: {for: idle, timeout_ms: 60000}

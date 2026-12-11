@@ -1,0 +1,146 @@
+# Written from docs/control-protocol.md and the command registry; not recorded yet (no desktop
+# app in the authoring environment). Dialog field labels are plausible, check them on first record.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: blank
+    intro: "Goal: a 60 × 40 × 30 mm rounded block made only of surfaces, stitched into a solid."
+    steps:
+      - id: params
+        caption: "Parameters first: w, d, h and r."
+        do:
+          - open: parameters.change
+          - click: dialog:table:parameters:add
+          - {type: w}
+          - {key: Tab}
+          - {type: 60 mm}
+          - {key: Enter}
+          - {type: d}
+          - {key: Tab}
+          - {type: 40 mm}
+          - {key: Enter}
+          - {type: h}
+          - {key: Tab}
+          - {type: 30 mm}
+          - {key: Enter}
+          - {type: r}
+          - {key: Tab}
+          - {type: 8 mm}
+          - {key: Enter}
+          - ok
+      - id: outline
+        caption: "A sketch on XY, and a Rounded Rectangle from (−w/2, −d/2) to (w/2, d/2) with radius r."
+        still: true
+        do:
+          - open: sketch.create
+          - pick: {plane: XY}
+          - open: sketch.rectangle.rounded
+          - click: {sketch: [-30, -20]}
+          - click: {sketch: [30, 20]}
+          - fill: {"Corner 1 X": -w/2, "Corner 1 Y": -d/2, "Corner 2 X": w/2, "Corner 2 Y": d/2, Radius: r}
+          - key: Enter
+          - open: sketch.finish
+      - id: walls
+        caption: "Surface tab, Surface Extrude, distance h. The walls are an open tube."
+        still: true
+        do:
+          - open: surface.extrude
+          - pick: {input: Profile, target: {sketch: [0, -20]}}
+          - fill: {Distance: h, Body name: Block}
+          - ok
+          - view: iso
+          - callout: {target: {face: {body: Block, normal: -Y}}, text: "open: no volume yet", ms: 2500}
+      - id: bottom
+        caption: "Patch the region of the same sketch for the bottom."
+        do:
+          - open: surface.patch
+          - pick: {input: Sketch region, target: {sketch: [0, 0]}}
+          - fill: {Body name: Bottom}
+          - ok
+      - id: lid-sketch
+        caption: "The top needs its own outline, on XY offset by h, so it moves when h changes."
+        do:
+          - open: sketch.create
+          - pick: {plane: XY}
+          - fill: {Offset: h}
+          - open: sketch.rectangle.rounded
+          - click: {sketch: [-30, -20]}
+          - click: {sketch: [30, 20]}
+          - fill: {"Corner 1 X": -w/2, "Corner 1 Y": -d/2, "Corner 2 X": w/2, "Corner 2 Y": d/2, Radius: r}
+          - key: Enter
+          - open: sketch.finish
+      - id: top
+        caption: "Patch that region for the top."
+        do:
+          - open: surface.patch
+          - pick: {input: Sketch region, target: {world: [0, 0, 30]}}
+          - fill: {Body name: Top}
+          - ok
+          - expect: {body_count: {solid: 0, surface: 3}}
+      - id: stitch
+        caption: "Stitch, walls first. No open edge is left, so the result is a solid called Block."
+        still: true
+        do:
+          - open: surface.stitch
+          - click: row:Block
+          - {click: "row:Bottom", with: [ctrl]}
+          - {click: "row:Top", with: [ctrl]}
+          - ok
+          - expect: {closed: Block}
+      - id: measure
+        caption: "Measure now shows a volume."
+        do:
+          - open: inspect.measure
+          - click: row:Block
+          - callout: {target: dialog:Volume, text: 70 351.86 mm³, ms: 2500}
+          - key: Escape
+    end:
+      expect: {check: pass}
+
+  hint-walls:
+    start: {reference_until: 4}   # the parameters only
+    steps:
+      - id: outline
+        caption: "The outline is a Rounded Rectangle driven by w, d and r."
+        do:
+          - open: sketch.create
+          - pick: {plane: XY}
+          - open: sketch.rectangle.rounded
+          - click: {sketch: [-30, -20]}
+          - click: {sketch: [30, 20]}
+          - fill: {"Corner 1 X": -w/2, "Corner 1 Y": -d/2, "Corner 2 X": w/2, "Corner 2 Y": d/2, Radius: r}
+          - key: Enter
+          - open: sketch.finish
+      - id: walls
+        caption: "Surface Extrude makes walls only, no caps."
+        do:
+          - open: surface.extrude
+          - pick: {input: Profile, target: {sketch: [0, -20]}}
+          - fill: {Distance: h}
+          - ok
+      - id: bottom
+        caption: "Patch fills the sketch region: a flat bottom."
+        do:
+          - open: surface.patch
+          - pick: {input: Sketch region, target: {sketch: [0, 0]}}
+          - ok
+
+  hint-stitch:
+    start: {reference_until: 13}  # everything but the stitch
+    steps:
+      - id: open
+        caption: "Three open bodies. Stitch sews them where their edges meet."
+        do:
+          - view: iso
+          - open: surface.stitch
+          - click: row:Block
+          - {click: "row:Bottom", with: [ctrl]}
+          - {click: "row:Top", with: [ctrl]}
+      - id: done
+        caption: "No open edge left, so Block is a solid now."
+        do:
+          - ok
+          - expect: {closed: Block}

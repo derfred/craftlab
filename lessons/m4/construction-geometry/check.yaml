@@ -1,0 +1,52 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: volume
+    label: Volume 59,987.26 mm³
+    volume: 59987.26
+    tol: 0.1%
+    derive: >-
+      block − slot − cross hole = 60·40·30 − 12·40·20 − π·4²·(60 − 12)
+      = 72000 − 9600 − 2412.74 = 59987.26
+  - id: size
+    label: Overall size 60 × 40 × 30 mm
+    bbox: [60, 40, 30]
+    orientation: any
+    tol: 0.01
+  - id: holes
+    label: Two cylindrical faces (the cross hole in each arm)
+    face_types: {cylinder: 2}
+  - id: params
+    label: The six parameters exist and drive the model
+    parameters: {required: [length, width, height, slot_w, slot_depth, pin_d], must_drive: true}
+  - id: longer
+    label: "Change test: length 60 → 80 mm, slot and hole stay centred"
+    change: {length: 80 mm}
+    expect:
+      rebuild: clean
+      volume: 82981.95
+      center_of_mass: {at: [40, 20, null]}
+      tol: {volume: 0.1%, center_of_mass: 0.05}
+    derive: >-
+      80·40·30 − 9600 − π·4²·(80 − 12) = 96000 − 9600 − 3418.05 = 82981.95; the part is
+      symmetric about x = 40 and y = 20
+  - id: wider
+    label: "Change test: width 40 → 50 mm and slot_w 12 → 16 mm"
+    change: {width: 50 mm, slot_w: 16 mm}
+    expect:
+      rebuild: clean
+      volume: 71788.32
+      center_of_mass: {at: [30, 25, null]}
+      tol: {volume: 0.1%, center_of_mass: 0.05}
+    derive: 60·50·30 − 16·50·20 − π·4²·(60 − 16) = 90000 − 16000 − 2211.68 = 71788.32
+advice:
+  - id: plane-offset
+    when: {fails: longer}
+    say: >-
+      If the volume is close but the centre of mass is off, the slot was sketched on a plane at a
+      fixed offset. Make a Midplane from the two end faces and sketch on that.
+fixtures:
+  reference.json: {passes: all}
+  wrong/fixed-offset-plane.json: {passes: [bodies, volume, size, holes, params, wider], fails: [longer]}

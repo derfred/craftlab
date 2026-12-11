@@ -1,0 +1,53 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: still-freecad
+    label: The FreeCAD features are kept (no Import feature)
+    history: {count: {type: BaseFeature, equals: 0}}
+  - id: volume
+    label: Volume 7,342.25 mm³
+    volume: 7342.25
+    tol: 0.05%
+    derive: >-
+      imported part 40·20·10 − π·3²·10 − 4·(2² − π·1²)·10 = 7840 − 50π = 7682.92 (the fixture
+      script's own formula); each mounting hole π·1.7²·6.7 + π·3.25²·3.3 = 60.83 + 109.51 = 170.34;
+      7682.92 − 2·170.34 = 7342.25
+  - id: size
+    label: Overall size 40 × 20 × 10 mm
+    bbox: [40, 20, 10]
+    tol: 0.01
+  - id: holes
+    label: Bore at (20, 10), mounting holes at x = 6 and x = 34
+    cylinders:
+      - {diameter: 6, axis: Z, at: [[20, 10]]}
+      - {diameter: 3.4, axis: Z, at: [[6, 10], [34, 10]]}
+      - {diameter: 6.5, axis: Z, at: [[6, 10], [34, 10]]}
+    tol: 0.01
+  - id: params
+    label: length, width, height, bore_d and inset exist and drive the model
+    parameters: {required: [length, width, height, bore_d, inset], must_drive: true}
+  - id: longer
+    label: "Change test: length 40 → 60 mm; bore and holes follow"
+    change: {length: 60 mm}
+    expect:
+      rebuild: clean
+      volume: 11342.25
+      tol: 0.05%
+      cylinders:
+        - {diameter: 6, axis: Z, at: [[30, 10]]}
+        - {diameter: 3.4, axis: Z, at: [[6, 10], [54, 10]]}
+    derive: 7342.25 + 20·20·10 = 11342.25 (the fillets and holes don't change); bore at 60/2 = 30; mirror of 6 about 30 is 54
+  - id: taller
+    label: "Change test: height 10 → 14 mm"
+    change: {height: 14 mm}
+    expect: {rebuild: clean, volume: 10342.77, tol: 0.05%, bbox: [40, 20, 14]}
+    derive: >-
+      14·(784 − 5π) − 2·(π·1.7²·10.7 + π·3.25²·3.3) = 10756.09 − 2·(97.15 + 109.51) = 10342.77
+      (the section area is 7682.92 / 10; the through part of each hole is now 14 − 3.3 = 10.7 deep);
+      measured 10342.785 on 0.59.0, within 0.001%
+fixtures:
+  reference.json: {passes: all}
+  wrong/hole-stays-put.json: {passes: [bodies, still-freecad, volume, size, holes, params, taller], fails: [longer]}
+  wrong/names-left.json: {passes: [bodies, still-freecad, volume, size, holes], fails: [params, longer, taller]}

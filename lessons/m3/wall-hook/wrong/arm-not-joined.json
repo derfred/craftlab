@@ -1,0 +1,210 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "reach",
+    "expression": "30 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hook_r",
+    "expression": "10 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tip",
+    "expression": "10 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rod_d",
+    "expression": "8 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "Plate bottom"
+   }
+  },
+  {
+   "command": "sketch.draw.dimensioned",
+   "params": {
+    "command": "sketch.rectangle.center",
+    "params": {
+     "center": [
+      0,
+      0
+     ],
+     "corner": [
+      25,
+      15
+     ]
+    },
+    "dimensions": {
+     "width": 50,
+     "height": 30
+    }
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 6,
+    "name": "Plate top"
+   }
+  },
+  {
+   "command": "sketch.draw.dimensioned",
+   "params": {
+    "command": "sketch.rectangle.center",
+    "params": {
+     "center": [
+      0,
+      0
+     ],
+     "corner": [
+      22,
+      12
+     ]
+    },
+    "dimensions": {
+     "width": 44,
+     "height": 24
+    }
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "Plate bottom"
+     },
+     {
+      "sketch": "Plate top"
+     }
+    ],
+    "name": "Plate",
+    "body_name": "Hook"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "name": "Hook path"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      6
+     ],
+     [
+      0,
+      "6 mm + reach"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "hook_r",
+     "6 mm + reach"
+    ],
+    "start": "l1.end",
+    "end": [
+     "2*hook_r",
+     "6 mm + reach"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "2*hook_r",
+      "6 mm + reach - tip"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "Hook path",
+    "path": [
+     "l1",
+     "a1",
+     "l2"
+    ],
+    "diameter": "rod_d",
+    "operation": "new",
+    "name": "Arm",
+    "body_name": "Arm"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     17,
+     0,
+     6
+    ],
+    "diameter": 4.5,
+    "name": "Screw hole"
+   }
+  },
+  {
+   "command": "solid.mirror",
+   "params": {
+    "features": [
+     "Screw hole"
+    ],
+    "plane": "YZ",
+    "name": "Mirror hole"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Hook",
+     "Arm"
+    ],
+    "material": "PLA"
+   }
+  }
+ ]
+}

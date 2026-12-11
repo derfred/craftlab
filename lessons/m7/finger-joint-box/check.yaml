@@ -1,0 +1,90 @@
+units: mm
+checks:
+  - id: body-count
+    label: Five solid plates, no surface bodies
+    body_count: {solid: 5, surface: 0}
+  - id: body-names
+    label: The plates are Bottom, Front, Back, Left and Right
+    body_names: [Bottom, Front, Back, Left, Right]
+  - id: fit
+    label: The plates do not overlap anywhere
+    interference: {bodies: [Bottom, Front, Back, Left, Right], count: 0}
+  - id: volume
+    label: Total volume 73,068 mm³
+    volume: 73068
+    tol: 0.01%
+    derive: >-
+      with the joints made and no overlaps, the five plates fill exactly the outer block less the
+      inside: 100·80·50 − (100 − 6)·(80 − 6)·(50 − 3) = 400000 − 326932 = 73068
+  - id: flats
+    label: Five flat plates, 3 mm, no bends
+    flat_pattern:
+      - {body: Bottom, size: [100, 80], thickness: 3, bends: {count: 0}}
+      - {body: Front, size: [100, 50], thickness: 3, bends: {count: 0}}
+      - {body: Back, size: [100, 50], thickness: 3, bends: {count: 0}}
+      - {body: Left, size: [80, 50], thickness: 3, bends: {count: 0}}
+      - {body: Right, size: [80, 50], thickness: 3, bends: {count: 0}}
+    tol: 0.01
+    derive: each plate's outside size; the fingers stay inside it
+  - id: joints
+    label: Fingers along every joined edge
+    dxf:
+      - {body: Bottom, layers: {OUTLINE: {lines: 52, extent: [100, 80]}}}
+      - {body: Front, layers: {OUTLINE: {lines: 32, extent: [100, 50]}}}
+      - {body: Back, layers: {OUTLINE: {lines: 32, extent: [100, 50]}}}
+      - {body: Left, layers: {OUTLINE: {lines: 32, extent: [80, 50]}}}
+      - {body: Right, layers: {OUTLINE: {lines: 32, extent: [80, 50]}}}
+    tol: 0.01
+    derive: >-
+      an edge with n fingers has 2n + 1 segments and 2n jogs, so 4n + 1 lines: 13 for n = 3, 9 for
+      n = 2, 1 for a free edge. Bottom 4·13 = 52; each wall 13 (bottom) + 2·9 (corners) + 1 (top)
+      = 32. Collinear segments are not merged on 0.59.0 (measured: matches)
+  - id: dxf
+    label: One DXF per plate handed in
+    artifact:
+      as: dxf
+      files:
+        box-bottom.dxf: {same_as: {command: sheet.export_dxf, params: {body: Bottom}}}
+        box-front.dxf: {same_as: {command: sheet.export_dxf, params: {body: Front}}}
+        box-back.dxf: {same_as: {command: sheet.export_dxf, params: {body: Back}}}
+        box-left.dxf: {same_as: {command: sheet.export_dxf, params: {body: Left}}}
+        box-right.dxf: {same_as: {command: sheet.export_dxf, params: {body: Right}}}
+    derive: the hand-in must be the export of the design as checked
+  - id: params
+    label: L, W, H and t exist and drive the model
+    parameters: {required: [L, W, H, t], must_drive: true}
+  - id: taller
+    label: "Change test: H 50 → 60 mm"
+    change: {H: 60 mm}
+    expect:
+      rebuild: clean
+      volume: 83508
+      tol: 0.01%
+      interference: {bodies: [Bottom, Front, Back, Left, Right], count: 0}
+      flat_pattern: {body: Left, size: [80, 60], thickness: 3}
+    derive: 100·80·60 − 94·74·57 = 480000 − 396492 = 83508
+  - id: thicker
+    label: "Change test: t 3 → 4 mm"
+    change: {t: 4 mm}
+    expect:
+      rebuild: clean
+      volume: 95296
+      tol: 0.01%
+      interference: {bodies: [Bottom, Front, Back, Left, Right], count: 0}
+      flat_pattern: {body: Left, size: [80, 50], thickness: 4}
+    derive: 100·80·50 − 92·72·46 = 400000 − 304704 = 95296; the rule's thickness is t, so the flats follow
+advice:
+  - id: no-joints
+    when: {fails: fit}
+    say: >-
+      Some plates still overlap. Run Interference: each overlap that is left is a pair you did not
+      finger-joint. Remember that a Finger Joint joins its first plate to each later plate.
+  - id: convert
+    when: {fails: flats}
+    say: >-
+      The flat pattern needs sheet parts. Make the Ply3 rule with thickness t, then Convert to
+      Sheet Metal on each plate's big face.
+fixtures:
+  reference.json: {passes: [body-count, body-names, fit, volume, flats, joints, params, taller, thicker]}   # dxf: the hand-in is made by the recorder's demo
+  wrong/no-joints.json: {passes: [body-count, body-names, flats, params], fails: [fit, volume, joints, taller, thicker]}
+  wrong/not-converted.json: {passes: [body-count, body-names, fit, volume, params], fails: [flats, joints, taller, thicker]}

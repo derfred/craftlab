@@ -1,0 +1,9 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":100,"width":60,"height":30,"center":[0,0,15],"body_name":"Tray","name":"Block"}},
+ {"command":"solid.shell","params":{"faces":[[0,0,30]],"thickness":2,"name":"Shell"}},
+ {"command":"body.remove_history","params":{"body":"Tray"}},
+ {"command":"parameters.add","params":{"name":"wall","expression":"3 mm"}},
+ {"command":"surface.midsurface","params":{"body":"Tray","name":"Mid","body_name":"Mid"}},
+ {"command":"surface.thicken","params":{"bodies":["Mid"],"thickness":"wall","symmetric":true,"operation":"new","name":"Thicken"}},
+ {"command":"body.rename","params":{"body":"Body1","name":"Tray 3mm"}}
+]}

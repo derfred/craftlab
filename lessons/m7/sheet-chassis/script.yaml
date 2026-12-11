@@ -1,0 +1,120 @@
+# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 5}   # the five parameters
+    intro: "Goal: a folded chassis with lips, a vent and four nuts, and its flat-pattern DXF."
+    steps:
+      - id: rule
+        caption: "Sheet Metal Rules: the shop's numbers. 1.5 mm, K 0.4, radius 1.5 mm, active."
+        still: true
+        do:
+          - open: sheet.manage_rules
+          - fill: {Name: AL1.5, Thickness: 1.5 mm, "K Factor": "0.4", "Bend Radius": 1.5 mm}
+          - check: {Active: true}
+          - ok
+      - id: base
+        caption: "A width × depth rectangle, then Flange makes the base plate."
+        do:
+          - open: sketch.create
+          - pick: {plane: XY}
+          - open: sketch.rectangle.center
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [60, 40]}
+          - fill: {Width: width, Height: depth}
+          - open: sketch.finish
+          - open: sheet.flange
+          - pick: {input: Profile, target: {sketch: [0, 0]}}
+          - fill: {Body name: Chassis}
+          - ok
+      - id: walls
+        caption: "Flange, Edge: both long edges, 90°, wall_h. A Then row bends the lip, 90°, lip."
+        still: true
+        do:
+          - view: iso
+          - open: sheet.flange
+          - choose: {Type: Edge}
+          - pick: {input: Edges, target: {edge: {body: Chassis, at: [0, -40, 1.5]}}}
+          - pick: {input: Edges, target: {edge: {body: Chassis, at: [0, 40, 1.5]}}}
+          - fill: {Height: wall_h, Angle: 90 deg}
+          - click: dialog:Then:add
+          - fill: {Then angle: 90 deg, Then height: lip}
+          - ok
+      - id: vent
+        caption: "Perforate: Ø 4 at 7 mm pitch, staggered, inside a 60 × 40 sketch on the base, cut into the model."
+        do:
+          - open: sketch.create
+          - pick: {face: {body: Chassis, normal: +Z, at: [0, 0, 1.5]}}
+          - open: sketch.rectangle.center
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [30, 20]}
+          - fill: {Width: 60 mm, Height: 40 mm}
+          - open: sketch.finish
+          - open: sheet.perforate
+          - fill: {ui.diameter: 4 mm, ui.perforate_pitch: 7 mm}
+          - choose: {Pattern: Staggered, Cut: Model}
+          - ok
+      - id: nuts
+        caption: "Press-in Hardware: M3 nuts at four points dimensioned from the origin with width/2 − inset and depth/2 − inset."
+        do:
+          - cut_to: {reference_until: 29}   # the four dimensioned points; same moves as any sketch point
+          - open: sheet.hardware
+          - choose: {Kind: Nut, ui.hardware_thread: M3}
+          - pick: {input: Sketch points, target: {row: Nut points}}
+          - ok
+      - id: flat
+        caption: "Create Flat Pattern: 120 × 169.19 mm, four bend lines."
+        still: true
+        do:
+          - open: sheet.flat_pattern
+          - view: top
+          - callout: {target: {world: [0, 0, 0]}, text: "120 × 169.19", ms: 2500}
+      - id: dxf
+        caption: "Export Flat Pattern as DXF, layers by role, bend lines on. This is the file you hand in."
+        do:
+          - menu: {at: "row:Flat Pattern", pick: Export as DXF}
+          - type: chassis.dxf
+          - key: Enter
+    end:
+      expect: {check: pass}
+
+  hint-walls:
+    start: {reference_until: 10}   # parameters, rule, base
+    steps:
+      - id: edges
+        caption: "One Edge flange takes both long edges."
+        do:
+          - view: iso
+          - open: sheet.flange
+          - choose: {Type: Edge}
+          - pick: {input: Edges, target: {edge: {body: Chassis, at: [0, -40, 1.5]}}}
+          - pick: {input: Edges, target: {edge: {body: Chassis, at: [0, 40, 1.5]}}}
+          - fill: {Height: wall_h, Angle: 90 deg}
+      - id: then
+        caption: "Then bends the far edge again, in the same feature."
+        do:
+          - click: dialog:Then:add
+          - fill: {Then angle: 90 deg, Then height: lip}
+          - ok
+
+  hint-flat:
+    start: reference
+    steps:
+      - id: flat
+        caption: "The flat is worked out from the rule's K-factor; the folded part is not."
+        do:
+          - open: sheet.flat_pattern
+          - view: top
+      - id: table
+        caption: "The bend table lists each bend's angle, direction and allowance."
+        do:
+          - open: sheet.export_bend_table
+          - callout: {target: dialog:Allowance, text: "π/2 · (1.5 + 0.4 · 1.5) = 3.299", ms: 2500}
+          - cancel
+      - id: dxf
+        caption: "Export Flat Pattern as DXF writes the outline, cut-outs and bend lines on separate layers."
+        do:
+          - menu: {at: "row:Flat Pattern", pick: Export as DXF}

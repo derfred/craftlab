@@ -1,0 +1,26 @@
+units: mm
+checks:
+  - id: local-agent
+    label: The Assistant uses an endpoint on this computer
+    assistant: {state: [ready, busy], agent: {kind: api, host: local}}
+  - id: one-body
+    label: One body
+    body_count: 1
+  - id: cube
+    label: A 20 mm cube (8,000 mm³)
+    volume: 8000
+    tol: 0.1%
+    derive: 20³ = 8000
+  - id: cube-size
+    label: 20 × 20 × 20 mm
+    bbox: [20, 20, 20]
+    orientation: any
+    tol: 0.01
+  - id: privacy
+    label: I can say what leaves my computer with this setup (nothing but what goes to the endpoint I named)
+    self_check: true
+fixtures:
+  reference.json: {passes: [one-body, cube, cube-size]}
+  wrong/only-talked.json: {fails: [one-body, cube, cube-size]}
+  wrong/twenty-centimetres.json: {passes: [one-body], fails: [cube, cube-size]}
+  wrong/two-cubes.json: {fails: [one-body, cube]}

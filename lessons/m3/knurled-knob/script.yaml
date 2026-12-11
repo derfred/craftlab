@@ -1,0 +1,152 @@
+# Played against SolidCraft 0.59.0 with tools/play-script.mjs.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 6}        # the six parameters, made offscreen
+    intro: "Goal: a Ø30 knob with 24 knurl grooves, a chamfered top and a blind bore."
+    steps:
+      - id: body
+        caption: "Cylinder: Diameter knob_d, Height knob_h. Chamfer the top edge 1 mm."
+        do:
+          - open: solid.cylinder
+          - fill: {ui.diameter: knob_d, ui.height: knob_h, ui.body_name: Knob}
+          - ok
+          - open: solid.chamfer
+          - pick: {edge: {body: Knob, at: [15, 0, 15]}}
+          - fill: {Distance: 1}
+          - ok
+          - view: top
+      - id: bore
+        caption: "Bore from the bottom first, while the rim is still a whole circle: Ø bore_d, depth bore_depth, flat bottom."
+        do:
+          - view: bottom
+          - open: solid.hole
+          - pick: {face: {body: Knob, normal: -Z, at: [0, 0, 0]}}
+          - pick: {input: Reference 1, target: {edge: {body: Knob, at: [0, -15, 0]}}}   # the rim: its centre is the axis
+          - fill: {Offset X: "0", Offset Y: "0", Diameter: bore_d, Depth: bore_depth}
+          - choose: {Drill Point: Flat}
+          - ok
+      - id: groove-sketch
+        caption: "One groove: a triangle on XY across the rim on +X, its tip groove inside it, sized by groove."
+        still: true
+        do:
+          - view: top
+          - open: sketch.create
+          - click: {plane: XY}
+          - open: sketch.line
+          - click: {sketch: [14, 0]}
+          - click: {sketch: [16, 2]}
+          - click: {sketch: [16, -2]}
+          - click: {sketch: [14, 0]}
+          - key: Escape
+          - open: sketch.dimension           # the groove's size from the parameters
+          - click: {sketch: [14, 0]}
+          - click: {axis: Y}
+          - type: knob_d/2 - groove
+          - key: Enter
+          - click: {sketch: [16, 0]}
+          - click: {axis: Y}
+          - type: knob_d/2 + groove
+          - key: Enter
+          - click: {sketch: [16, 0]}
+          - type: 4*groove
+          - key: Enter
+          - click: {sketch: [16, 2]}
+          - click: {axis: X}
+          - type: 2*groove
+          - key: Enter
+          - key: Escape
+          - open: sketch.finish
+      - id: groove
+        caption: "Extrude, Cut, through the height: knob_h."
+        do:
+          - open: solid.extrude              # the sketch's only profile is already picked
+          - choose: {Operation: Cut}
+          - fill: {Distance: knob_h}
+          - ok
+          - focus: {target: {world: [15, 0, 15]}, zoom: 3, ms: 2000}
+      - id: pattern
+        caption: "Circular Pattern of the groove feature about Z. Quantity: ridges."
+        still: true
+        do:
+          - view: iso                        # Z is end-on from the top
+          - open: solid.pattern.circular
+          - choose: {Object Type: Features}
+          - pick: {input: Features, target: {timeline: Extrude1}}
+          - pick: {input: Axis, target: {axis: Z}}
+          - fill: {Quantity: ridges}
+          - ok
+          - expect: {face_types: {cone: 24}}
+      - id: material
+        caption: ABS.
+        do:
+          - open: material.assign
+          - pick: {input: Bodies, target: row:Knob}
+          - choose: {Material: ABS Plastic}
+          - ok
+      - id: change
+        caption: "The test: ridges = 30."
+        still: true
+        do:
+          - view: top
+          - open: parameters.change
+          - fill: {param:ridges: 30}
+          - ok
+          - expect: {check: {pass: [more-ridges]}}
+          - open: parameters.change
+          - fill: {param:ridges: 24}
+          - ok
+          - view: iso
+    end:
+      expect: {check: pass}
+
+  hint-knurl:
+    start: {reference_until: 8}        # cylinder and chamfer
+    steps:
+      - id: one
+        caption: "Cut one groove first, sized by groove, and look at it."
+        do:
+          - view: top
+          - open: sketch.create
+          - click: {plane: XY}
+          - open: sketch.line
+          - click: {sketch: [14, 0]}
+          - click: {sketch: [16, 2]}
+          - click: {sketch: [16, -2]}
+          - click: {sketch: [14, 0]}
+          - key: Escape
+          - open: sketch.dimension           # the groove's size from the parameters
+          - click: {sketch: [14, 0]}
+          - click: {axis: Y}
+          - type: knob_d/2 - groove
+          - key: Enter
+          - click: {sketch: [16, 0]}
+          - click: {axis: Y}
+          - type: knob_d/2 + groove
+          - key: Enter
+          - click: {sketch: [16, 0]}
+          - type: 4*groove
+          - key: Enter
+          - click: {sketch: [16, 2]}
+          - click: {axis: X}
+          - type: 2*groove
+          - key: Enter
+          - key: Escape
+          - open: sketch.finish
+          - open: solid.extrude              # the sketch's only profile is already picked
+          - choose: {Operation: Cut}
+          - fill: {Distance: knob_h}
+          - ok
+      - id: many
+        caption: "Then pattern the feature. The count is a parameter."
+        do:
+          - view: iso                        # Z is end-on from the top
+          - open: solid.pattern.circular
+          - choose: {Object Type: Features}
+          - pick: {input: Features, target: {timeline: Extrude1}}
+          - pick: {input: Axis, target: {axis: Z}}
+          - fill: {Quantity: ridges}
+          - ok

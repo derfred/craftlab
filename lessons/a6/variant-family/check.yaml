@@ -1,0 +1,86 @@
+units: mm
+data:
+  variants: &variants            # the 12 variants and their masses in Aluminum (2.7 g/cm³)
+    - {name: FL-80-4-8,   od: 80,  n: 4, t: 8,  mass: 90.349}
+    - {name: FL-80-4-12,  od: 80,  n: 4, t: 12, mass: 135.524}
+    - {name: FL-80-6-8,   od: 80,  n: 6, t: 8,  mass: 88.871}
+    - {name: FL-80-6-12,  od: 80,  n: 6, t: 12, mass: 133.307}
+    - {name: FL-100-4-8,  od: 100, n: 4, t: 8,  mass: 151.422}
+    - {name: FL-100-4-12, od: 100, n: 4, t: 12, mass: 227.133}
+    - {name: FL-100-6-8,  od: 100, n: 6, t: 8,  mass: 149.944}
+    - {name: FL-100-6-12, od: 100, n: 6, t: 12, mass: 224.916}
+    - {name: FL-120-4-8,  od: 120, n: 4, t: 8,  mass: 226.066}
+    - {name: FL-120-4-12, od: 120, n: 4, t: 12, mass: 339.099}
+    - {name: FL-120-6-8,  od: 120, n: 6, t: 8,  mass: 224.588}
+    - {name: FL-120-6-12, od: 120, n: 6, t: 12, mass: 336.882}
+checks:
+  - id: files
+    label: part.json, variants.csv and an executable check-variants are committed
+    artifact: {tracked: [part.json, variants.csv, check-variants], executable: [check-variants]}
+  - id: variants-table
+    label: variants.csv lists the 12 variants
+    artifact:
+      file: variants.csv
+      as: csv
+      columns: [name, od, n, t, mass_g]
+      rows_match: {table: *variants, keys: [name, od, n, t]}
+  - id: masses-right
+    label: Every variant built from part.json has the right mass and is one body
+    artifact:
+      file: part.json
+      as: command_script
+      for_each: {table: *variants, params: {od: "{od} mm", n: "{n}", t: "{t} mm"}}
+      expect: {body_count: 1, mass: "{mass}", tol: 0.5%, rebuild: clean}
+    derive: >-
+      (π/4·(od² − 30²)·t − n·π·3.3²·t)·0.0027 g/mm³ for each row; e.g. FL-120-6-12:
+      (π/4·(14400 − 900)·12 − 6·π·10.89·12)·0.0027 = (127234.5 − 2463.3)·0.0027 = 336.882.
+      Measured on 0.59.0 from reference.handin: all 12 within 0.001 g.
+  - id: table-honest
+    label: The masses in variants.csv are what part.json weighs
+    artifact:
+      file: variants.csv
+      as: csv
+      column_matches: {column: mass_g, measured_from: part.json, params: {od: "{od} mm", n: "{n}", t: "{t} mm"}, measure: mass, tol: 0.5%}
+  - id: ci-config
+    label: A CI configuration runs ./check-variants
+    artifact:
+      any_file: [.github/workflows/*.yml, .github/workflows/*.yaml, .gitlab-ci.yml, .forgejo/workflows/*.yml, .woodpecker.yml, .woodpecker/*.yml]
+      as: text
+      contains: check-variants
+  - id: ci-runs
+    label: ./check-variants passes on your repository
+    artifact: {run: ./check-variants, env: {SOLIDCRAFT: solidcraft-cli}, timeout_s: 300, expect: {exit: 0}}
+  - id: ci-catches-table
+    label: ./check-variants fails when one mass in variants.csv is 5 % off
+    artifact:
+      mutate: {file: variants.csv, row: FL-100-6-8, column: mass_g, scale: 1.05}
+      run: ./check-variants
+      env: {SOLIDCRAFT: solidcraft-cli}
+      timeout_s: 300
+      expect: {exit: nonzero}
+  - id: ci-catches-design
+    label: ./check-variants fails when the design changes (hole_d 6.6 → 8 mm)
+    artifact:
+      mutate: {file: part.json, append_command: {command: parameters.change, params: {name: hole_d, expression: 8 mm}}}
+      run: ./check-variants
+      env: {SOLIDCRAFT: solidcraft-cli}
+      timeout_s: 300
+      expect: {exit: nonzero}
+    derive: hole_d 8 mm takes n·π·(4² − 3.3²)·t more out; FL-80-4-8 drops to (34557.52 − 4·π·16·8)·0.0027 = 88.96 g, 1.5 % under
+  - id: agent-made
+    label: An agent wrote part.json and check-variants; I reviewed them
+    self_check: true
+advice:
+  - id: ci-green
+    when: {ci_status: failed}
+    say: Your forge reports the last CI run failed, though the checker's run passed. Look at the install step.
+  - id: only-builds
+    when: {fails: [ci-catches-table], passes: [ci-runs]}
+    say: >-
+      check-variants passes even with a wrong mass in the table, so it doesn't compare masses.
+      This is the most common result from an agent asked to "check the variants".
+fixtures:
+  reference.handin/: {passes: all}
+  wrong/no-teeth.handin/: {passes: [files, variants-table, masses-right, table-honest, ci-config, ci-runs], fails: [ci-catches-table, ci-catches-design]}
+  wrong/static-part.handin/: {passes: [files, variants-table, ci-config, ci-catches-table, ci-catches-design], fails: [masses-right, table-honest, ci-runs]}
+  wrong/eleven-variants.handin/: {passes: [files, masses-right, table-honest, ci-config, ci-runs, ci-catches-table, ci-catches-design], fails: [variants-table]}

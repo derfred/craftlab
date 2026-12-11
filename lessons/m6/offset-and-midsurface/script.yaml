@@ -1,0 +1,89 @@
+# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: the 2 mm tray turned into a 3 mm tray through its midsurface."
+    steps:
+      - id: look
+        caption: "Tray: 2 mm walls, no history. Sectioned, so the walls show."
+        do:
+          - view: iso
+          - open: inspect.section
+          - pick: {plane: XZ}
+          - ok
+      - id: param
+        caption: "Add wall = 3 mm."
+        do:
+          - open: parameters.change
+          - click: dialog:table:parameters:add
+          - {type: wall}
+          - {key: Tab}
+          - {type: 3 mm}
+          - {key: Enter}
+          - ok
+      - id: mid
+        caption: "Midsurface of Tray: one sheet halfway through each wall and the floor."
+        still: true
+        do:
+          - open: surface.midsurface
+          - click: row:Tray
+          - fill: {Body name: Mid}
+          - ok
+          - click: eye:Tray
+      - id: thicken
+        caption: "Thicken Mid by wall, Symmetric, as a new body."
+        still: true
+        do:
+          - open: surface.thicken
+          - click: row:Mid
+          - fill: {Thickness: wall}
+          - check: {Symmetric: true}
+          - choose: {Operation: New body}
+          - ok
+      - id: rename
+        caption: "Rename it Tray 3mm, and show the old tray again to compare."
+        do:
+          - menu: {at: "row:Body1", pick: Rename}
+          - {type: Tray 3mm}
+          - {key: Enter}
+          - click: eye:Tray
+          - callout: {target: {world: [50, 0, 15]}, text: "0.5 mm out, 0.5 mm in", ms: 2500}
+    end:
+      expect: {check: pass}
+
+  hint-midsurface:
+    start: start
+    steps:
+      - id: pick
+        caption: "Midsurface pairs faces that face each other across material."
+        do:
+          - view: iso
+          - open: surface.midsurface
+          - click: row:Tray
+      - id: done
+        caption: "Five walls, five pairs; the reply lists anything it could not pair."
+        do:
+          - ok
+          - click: eye:Tray
+
+  hint-symmetric:
+    start: {reference_until: 5}   # start file, wall and the midsurface
+    steps:
+      - id: one-side
+        caption: "Without Symmetric, all 3 mm go to one side and the tray shrinks."
+        do:
+          - view: front
+          - open: surface.thicken
+          - click: row:Mid
+          - fill: {Thickness: wall}
+          - callout: {target: {world: [-49, 0, 15]}, text: "3 mm inwards", ms: 2000}
+      - id: symmetric
+        caption: "With Symmetric, 1.5 mm each side of the midplane."
+        do:
+          - check: {Symmetric: true}
+          - callout: {target: {world: [-49, 0, 15]}, text: "1.5 + 1.5 mm", ms: 2000}
+          - ok

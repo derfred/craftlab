@@ -1,0 +1,23 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+terminal: {width: 100, height: 28, cwd: plugin-work}   # provisional
+scenes:
+  demo:
+    start: blank
+    intro: "Goal: a plugin package that SolidCraft's own check accepts, without running its code."
+    steps:
+      - id: first
+        caption: The check reads the package as Install would. First problem, and its fix.
+        still: true
+        do:
+          - terminal: {type: "solidcraft-cli plugin check plate-maker --json", wait_for: '"fix"'}
+      - id: second
+        caption: After adding the capability, the next problem. Network access is always refused.
+        do:
+          - terminal: {type: "solidcraft-cli plugin check plate-maker --json", wait_for: "net"}
+      - id: ok
+        caption: With net removed, ok. Then the plugin's own tests.
+        still: true
+        do:
+          - terminal: {type: "solidcraft-cli plugin check plate-maker --json && solidcraft-cli plugin test plate-maker", wait_for: '"ok": true'}
+    end:
+      expect: {check: pass}

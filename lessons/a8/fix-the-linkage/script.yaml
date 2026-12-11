@@ -1,0 +1,39 @@
+# An Assistant run: not deterministic.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+  - prefs: {assistant_permissions: ask}   # provisional: approvals are visible in this lesson
+
+scenes:
+  demo:
+    start: start
+    deterministic: false
+    intro: "Goal: the Assistant finds three planted defects in a linkage, records them as findings, and fixes them."
+    steps:
+      - id: broken
+        caption: Dragging the crank moves nothing.
+        do:
+          - view: top
+          - drag: {from: {face: {body: Crank bar, normal: +Z}}, to: {world: [0, 35, 10]}}
+          - pause: 1000
+      - id: send
+        caption: The prompt asks for evidence first, then findings in the review convention, then the fixes.
+        still: true
+        do:
+          - click: toolbar:assistant.toggle
+          - assistant: {send: prompt:1}
+          - assistant: {wait: done, timeout_s: 600}
+      - id: evidence
+        caption: "The agent's evidence: the grounded crank, the conflict, the limit."
+        still: true
+        do:
+          - focus: {target: assistant:last_message, zoom: 1.5, ms: 3000}
+          - assistant: {approve: all}
+          - assistant: {wait: done, timeout_s: 600}
+      - id: works
+        caption: Repaired, the crank turns a full turn.
+        do:
+          - drag: {from: {face: {body: Crank bar, normal: +Z}}, to: {world: [-20, 20, 10]}, via: {world: [0, 35, 10]}}
+          - shortcut: Ctrl+Z
+    end:
+      expect: {check: pass}

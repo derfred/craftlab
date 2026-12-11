@@ -1,0 +1,5 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"answer_bore_depth","expression":"32 mm","comment":"answer 1"}},
+ {"command":"parameters.add","params":{"name":"answer_min_wall","expression":"4 mm","comment":"answer 2"}},
+ {"command":"parameters.add","params":{"name":"answer_diff_volume","expression":"804.25","unit":"","comment":"answer 3, mm3"}}
+]}

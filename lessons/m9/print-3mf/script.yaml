@@ -1,0 +1,41 @@
+# Written from the docs, not recorded. The Send to Slicer dialog is assumed.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: mark the side face as the print face and export a 3MF lying on it."
+    steps:
+      - id: face
+        caption: Right-click the flat side that shows the L profile, then Set Print Face.
+        still: true
+        do:
+          - menu: {at: {face: {body: Bracket, at: [-30, 30, 2.5]}}, pick: Set Print Face}
+          - expect: {check: {pass: [print-face]}}
+      - id: export
+        caption: Export 3MF, laid on the print face. The file is in millimetres.
+        do:
+          - open: file.export_3mf
+          - check: {Lay on print faces: true}
+          - fill: {File name: bracket}
+          - ok
+      - id: slicer
+        caption: On the desktop, Send to Slicer opens the same file in your slicer.
+        still: true
+        do:
+          - open: file.send_to_slicer
+          - pause: 2500
+          - cancel
+    end:
+      expect: {check: {pass: [part-unchanged, print-face]}}
+
+  hint-print-face:
+    start: start
+    steps:
+      - id: face
+        caption: The print face belongs to the body; every export uses it.
+        do:
+          - menu: {at: {face: {body: Bracket, at: [-30, 30, 2.5]}}, pick: Set Print Face}
+          - pause: 1500

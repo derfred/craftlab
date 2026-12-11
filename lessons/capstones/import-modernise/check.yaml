@@ -1,0 +1,47 @@
+units: mm
+milestones:
+  identical: [cap-body, same-as-import]
+  modern: [no-import, params, wider-bore, six-bolts, taller-hub]
+  review: [review-volume, review-selection]
+checks:
+  - id: cap-body
+    label: One body named Cap
+    body_names: {equals: [Cap]}
+  - id: same-as-import
+    label: Cap is identical to the body in start.step within 0.01 mm
+    compare: {with: start.step, body: Cap, max_deviation: 0.01}
+    derive: >-
+      reference: inspect.compare verdict "identical within 0.01 mm (largest deviation 0.0000 mm)";
+      volume π·(35²·8 + 20²·12 − 11²·20 − 4·3.3²·8) = π·11831.52 = 37169.82
+  - id: no-import
+    label: No Import feature left
+    history: {count: {type: BaseFeature, equals: 0}}
+  - id: params
+    label: The seven parameters exist and drive Cap
+    parameters: {required: [flange_d, flange_t, hub_d, hub_h, bore_d, pcd, bolts], must_drive: true}
+  - id: wider-bore
+    label: "Change test: bore_d + 3 mm"
+    change: {bore_d: +3 mm}
+    expect: {rebuild: clean, volume: 34954.99, tol: 0.05%}
+    derive: π·(9800 + 4800 − 12.5²·20 − 348.48) = π·11126.52 = 34954.99
+  - id: six-bolts
+    label: "Change test: bolts 4 → 6"
+    change: {bolts: 6}
+    expect: {rebuild: clean, volume: 36622.43, tol: 0.05%, face_types: {cylinder: 9}}
+    derive: π·(9800 + 4800 − 2420 − 6·3.3²·8) = π·11657.28 = 36622.43
+  - id: taller-hub
+    label: "Change test: hub_h + 4 mm"
+    change: {hub_h: +4 mm}
+    expect: {rebuild: clean, volume: 40675.83, tol: 0.05%, bbox: [70, 70, 24]}
+    derive: π·(35²·8 + 20²·16 − 11²·24 − 348.48) = π·12947.52 = 40675.83 (the bore runs the full 24 mm)
+  - id: review-volume
+    label: review_volume_6 matches six bolt holes
+    answer: {param: review_volume_6, measure: {volume_with: {bolts: 6}, body: Cap}, tol: 0.1%}
+    derive: 36622.43, as six-bolts
+  - id: review-selection
+    label: The review selected exactly the parameters that drive nothing
+    answer: {selection: {parameters: {equals: unused_parameters}}}
+fixtures:
+  reference.json: {passes: [cap-body, same-as-import, no-import, params, wider-bore, six-bolts, taller-hub]}
+  wrong/static-rebuild.json: {passes: [cap-body, same-as-import, no-import], fails: [params, wider-bore, six-bolts, taller-hub]}
+  wrong/still-imported.json: {passes: [cap-body, same-as-import], fails: [no-import, params, wider-bore, six-bolts, taller-hub]}

@@ -1,0 +1,57 @@
+units: mm                      # angles in deg
+checks:
+  - id: components
+    label: Frame, Cam and Follower components
+    components: {required: [Frame, Cam, Follower]}
+  - id: volume
+    label: "Total volume 91,184.07 mm³"
+    volume: 91184.07
+    tol: 0.1%
+    derive: "plate 80·10·100 = 80000; disc π·20²·8 = 10053.10; rod π·3²·40 = 1130.97; sum 91184.07"
+  - id: grounded
+    label: The frame is grounded, and nothing else
+    grounded: {exactly: [Frame:1]}
+  - id: joints
+    label: Camshaft is revolute, Follower slide a slider with limits −20 to 20 mm
+    joints:
+      - {name: Camshaft, type: revolute}
+      - {name: Follower slide, type: slider, limits: [[-20, 20]]}
+  - id: coupling
+    label: A cam coupling drives Follower slide from Camshaft
+    couplings: [{a: Camshaft, b: Follower slide, coupling: cam}]
+  - id: params
+    label: ecc and cam_r exist and drive the model
+    parameters: {required: [ecc, cam_r], must_drive: true}
+  - id: lift
+    label: The follower's lift over one turn
+    plot: {study: Cam turn, joint: Follower slide, samples: 13}
+    expect: {values: [0, -0.827, -2.974, -5.635, -7.974, -9.487, -10.0, -9.487, -7.974, -5.635, -2.974, -0.827, 0]}
+    tol: 0.01
+    derive: >-
+      Knife edge on the line through the shaft axis: the edge rests at the top of the circle,
+      s(θ) = e·cos θ + √(r² − e²·sin² θ) − (r + e), with e = 5, r = 20, θ every 30°. s(90°) =
+      √375 − 25 = −5.635; s(180°) = −10. Matches the reference to 0.001 mm.
+  - id: lift-change
+    label: "Change test: ecc 5 → 8 mm, the lift grows to 16 mm"
+    change: {ecc: 8 mm}
+    expect:
+      rebuild: clean
+      plot: {study: Cam turn, joint: Follower slide, samples: 13, expect: {range: 16}}
+    tol: 0.01
+    derive: rise = 2e = 16. The follower keeps its place, so the values run 3 … −13 (measured on 0.59.0).
+  - id: radius-change
+    label: "Change test: cam_r 20 → 24 mm, the lift stays 10 mm"
+    change: {cam_r: 24 mm}
+    expect:
+      rebuild: clean
+      plot: {study: Cam turn, joint: Follower slide, samples: 13, expect: {range: 10}}
+    tol: 0.01
+    derive: rise = 2e, independent of r
+advice:
+  - id: ecc-not-used
+    when: {fails: lift-change, passes: lift}
+    say: The cam did not move when ecc changed. Use ecc in the disc's position, not the number 5.
+fixtures:
+  reference.json: {passes: all}
+  wrong/numbers-not-parameters.json: {passes: [components, volume, grounded, joints, coupling, lift, radius-change], fails: [params, lift-change]}
+  wrong/no-cam-coupling.json: {passes: [components, volume, grounded, joints, params], fails: [coupling, lift, lift-change, radius-change]}

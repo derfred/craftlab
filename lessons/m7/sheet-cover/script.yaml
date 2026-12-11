@@ -1,0 +1,103 @@
+# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 7}   # parameters, rule ST1 and the base flange, as in m7.sheet-chassis
+    intro: "Goal: a 1 mm cover with a hem, a stepped back edge and a stiffening bead; flat 100 × 98.29 mm."
+    steps:
+      - id: hem
+        caption: "Hem the front edge, hem_l long, folded under."
+        still: true
+        do:
+          - view: iso
+          - open: sheet.hem
+          - pick: {input: Edges, target: {edge: {body: Cover, at: [0, -30, 1]}}}
+          - fill: {Length: hem_l}
+          - ok
+      - id: path-sketch
+        caption: "On YZ, the back profile: up 20 mm from the top face, then 15 mm forward."
+        do:
+          - open: sketch.create
+          - pick: {plane: YZ}
+          - open: sketch.line
+          - click: {sketch: [30, 1]}
+          - click: {sketch: [30, 21]}
+          - click: {sketch: [15, 21]}
+          - key: Escape
+          - open: sketch.finish
+      - id: path
+        caption: "Path Flange: the back edge, then the two lines. Each line a wall, each corner a bend."
+        still: true
+        do:
+          - open: sheet.path_flange
+          - pick: {input: Edge, target: {edge: {body: Cover, at: [0, 30, 1]}}}
+          - pick: {input: Curves, target: {world: [0, 30, 11]}}
+          - pick: {input: Curves, target: {world: [0, 22.5, 21]}}
+          - ok
+      - id: bead
+        caption: "Bead: a 70 mm line on the top face, 2 mm deep, 8 mm wide."
+        do:
+          - open: sketch.create
+          - pick: {face: {body: Cover, normal: +Z, at: [0, 0, 1]}}
+          - open: sketch.line
+          - click: {sketch: [-35, 0]}
+          - click: {sketch: [35, 0]}
+          - key: Escape
+          - open: sketch.finish
+          - open: sheet.bead
+          - pick: {input: Curves, target: {world: [0, 0, 1]}}
+          - fill: {Depth: 2 mm, Width: 8 mm}
+          - ok
+      - id: flat
+        caption: "Flat pattern: 100 × 98.29 mm. The bead is drawn on it, the blank stays flat."
+        still: true
+        do:
+          - open: sheet.flat_pattern
+          - view: top
+      - id: table
+        caption: "Bend table: the hem 180° down, two 90° bends up."
+        do:
+          - open: sheet.export_bend_table
+          - pause: 2500
+          - cancel
+    end:
+      expect: {check: pass}
+
+  hint-path:
+    start: {reference_until: 11}   # up to the back profile sketch
+    steps:
+      - id: sketch
+        caption: "The profile is drawn across the edge, starting on the top face."
+        do:
+          - view: right
+          - callout: {target: {world: [0, 30, 11]}, text: "line 1: 20 mm up", ms: 2000}
+          - callout: {target: {world: [0, 22.5, 21]}, text: "line 2: 15 mm back", ms: 2000}
+      - id: flange
+        caption: "One Path Flange makes both walls and both bends."
+        do:
+          - open: sheet.path_flange
+          - pick: {input: Edge, target: {edge: {body: Cover, at: [0, 30, 1]}}}
+          - pick: {input: Curves, target: {world: [0, 30, 11]}}
+          - pick: {input: Curves, target: {world: [0, 22.5, 21]}}
+          - ok
+
+  hint-bead:
+    start: {reference_until: 15}   # everything but the bead
+    steps:
+      - id: bead
+        caption: "A bead follows a sketch line on a flat panel."
+        do:
+          - view: iso
+          - open: sheet.bead
+          - pick: {input: Curves, target: {world: [0, 0, 1]}}
+          - fill: {Depth: 2 mm, Width: 8 mm}
+          - ok
+      - id: table
+        caption: "The bend table has no row for it; the flat pattern lists it under beads."
+        do:
+          - open: sheet.export_bend_table
+          - pause: 2000
+          - cancel

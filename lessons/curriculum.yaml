@@ -18,6 +18,21 @@ mvp:
   - m0.change-and-rewind
   - m1.gasket
   - m1.slotted-plate
+  - m1.cam-profile
   - m1.dxf-trace
   - m2.parametric-plate
+  - m2.named-features
+  - m2.three-change-tests
+  - m2.bolt-family
   - m3.l-bracket
+  - m3.heat-sink
+  - m3.flanged-bushing
+  - m3.bottle
+  - m3.compression-spring
+  - m3.knurled-knob
+  - a1.connect
+  - a1.explain-and-undo
+  - a2.five-picks
+  - a2.hole-review
+  - a3.custom-instructions
+  - a3.spec-to-part

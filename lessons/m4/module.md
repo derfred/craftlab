@@ -2,7 +2,13 @@
 id: m4
 title: References and timeline skill
 level: L2–L3
-lessons: [dependents, linked-parts]
+lessons:
+  - construction-geometry
+  - reorder-and-folders
+  - dependents
+  - copy-paste
+  - linked-parts
+  - fix-fragile-design
 ---
 
 ## What this module teaches

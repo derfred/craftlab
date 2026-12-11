@@ -1,0 +1,151 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: a plate that looks right but breaks when its parameters change. Find out why, and repair it."
+    steps:
+      - id: looks-fine
+        caption: At the default values everything is where the spec says. That proves nothing yet.
+        do:
+          - view: iso
+          - orbit: {yaw: 30, pitch: 0, over_ms: 1500}
+      - id: try-width
+        caption: The change test, by hand. Change Parameters, width 50 → 30 mm.
+        still: true
+        do:
+          - open: parameters.change
+          - fill: {param:width: 30 mm}
+          - ok
+          - wait: {for: idle}
+      - id: red
+        caption: The rim round fails, its edge is gone. The pocket stayed where it was drawn and broke out of the side.
+        still: true
+        do:
+          - callout: {target: {timeline: PocketRim}, text: "lost its edge", ms: 2500}
+          - view: top
+          - callout: {target: {face: {body: Plate, normal: +Y, at: [40, 30, 4.5]}}, text: "pocket breaks out here", ms: 2500}
+      - id: undo-width
+        caption: Put width back to 50 mm before changing anything.
+        do:
+          - shortcut: Ctrl+Z
+          - wait: {for: idle}
+          - expect: {params: {width: 50 mm}}
+      - id: sweep
+        caption: "Parameter Sweep tries length over its range on a copy: at 120 mm nothing fails, yet the hole stays at x = 70."
+        do:
+          - open: {command: inspect.parameter_sweep, via: search}
+          - fill: {Parameter: length, From: 60, To: 140, Steps: 4}
+          - ok
+          - wait: {for: idle}
+          - pause: 2000
+          - cancel
+      - id: edit-sketch
+        caption: "Edit the pocket's sketch: its rectangle has free degrees of freedom. Dimension its size and its centre."
+        still: true
+        do:
+          - edit: PocketSketch
+          - open: sketch.dimension
+          - click: {sketch: [40, 15]}
+          - click: {sketch: [40, 9]}
+          - type: 30 mm
+          - key: Enter
+          - click: {sketch: [25, 25]}
+          - click: {sketch: [19, 25]}
+          - type: 20 mm
+          - key: Enter
+      - id: centre
+        caption: "From the sketch origin to the lower left corner: length / 2 - 15 mm across, width / 2 - 10 mm up."
+        do:
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [25, 15]}
+          - click: {sketch: [12, -6]}
+          - type: length / 2 - 15 mm
+          - key: Enter
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [25, 15]}
+          - click: {sketch: [-6, 8]}
+          - type: width / 2 - 10 mm
+          - key: Enter
+          - expect: {sketch: {dof: 0}}
+          - click: toolbar:sketch.finish
+      - id: depth
+        caption: "Edit the Pocket: its depth is thickness - 3 mm, so the floor stays 3 mm."
+        do:
+          - edit: Pocket
+          - fill: {Distance: thickness - 3 mm}
+          - ok
+      - id: holes
+        caption: "Edit each Hole: its position takes expressions. Left: 10 mm, width / 2. Right: length - 10 mm, width / 2."
+        still: true
+        do:
+          - edit: HoleLeft
+          - fill: {X: 10 mm, Y: width / 2, Z: thickness}
+          - ok
+          - edit: HoleRight
+          - fill: {X: length - 10 mm, Y: width / 2, Z: thickness}
+          - ok
+      - id: retest
+        caption: The change test again. Width 30 mm now rebuilds, and the round finds its edge.
+        do:
+          - open: parameters.change
+          - fill: {param:width: 30 mm}
+          - ok
+          - wait: {for: idle}
+          - expect: {rebuild: clean}
+          - pause: 1500
+          - shortcut: Ctrl+Z
+    end:
+      expect: {check: pass}
+
+  hint-diagnose:
+    start: start
+    steps:
+      - id: change
+        caption: Change width to 30 mm and read the timeline.
+        do:
+          - open: parameters.change
+          - fill: {param:width: 30 mm}
+          - ok
+          - wait: {for: idle}
+      - id: read
+        caption: The failing feature names the lost pick. Ask what it was attached to.
+        do:
+          - hover: {timeline: PocketRim}
+          - pause: 2500
+          - view: top
+
+  hint-pocket:
+    start: start
+    steps:
+      - id: free
+        caption: The sketch icon has the under-constrained colour. Edit it.
+        do:
+          - hover: {timeline: PocketSketch}
+          - edit: PocketSketch
+      - id: dims
+        caption: Size, then the corner from the origin as length / 2 - 15 mm and width / 2 - 10 mm.
+        do:
+          - open: sketch.dimension
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [25, 15]}
+          - click: {sketch: [12, -6]}
+          - type: length / 2 - 15 mm
+          - key: Enter
+          - callout: {target: {dimension: d1}, text: "an expression, not 25", ms: 2500}
+
+  hint-holes:
+    start: start
+    steps:
+      - id: edit
+        caption: Double-click the hole in the timeline. Its position is three numbers.
+        do:
+          - edit: HoleRight
+          - callout: {target: dialog:X, text: "70: stays at 70", ms: 2500}
+      - id: expr
+        caption: Type expressions instead.
+        do:
+          - fill: {X: length - 10 mm, Y: width / 2, Z: thickness}
+          - ok

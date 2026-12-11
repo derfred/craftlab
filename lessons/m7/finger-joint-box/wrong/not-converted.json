@@ -1,0 +1,14 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"L","expression":"100 mm"}},
+ {"command":"parameters.add","params":{"name":"W","expression":"80 mm"}},
+ {"command":"parameters.add","params":{"name":"H","expression":"50 mm"}},
+ {"command":"parameters.add","params":{"name":"t","expression":"3 mm"}},
+ {"command":"solid.box","params":{"length":"L","width":"W","height":"t","center":[0,0,"t/2"],"body_name":"Bottom","operation":"new"}},
+ {"command":"solid.box","params":{"length":"L","width":"t","height":"H","center":[0,"-(W/2 - t/2)","H/2"],"body_name":"Front","operation":"new"}},
+ {"command":"solid.box","params":{"length":"L","width":"t","height":"H","center":[0,"W/2 - t/2","H/2"],"body_name":"Back","operation":"new"}},
+ {"command":"solid.box","params":{"length":"t","width":"W","height":"H","center":["-(L/2 - t/2)",0,"H/2"],"body_name":"Left","operation":"new"}},
+ {"command":"solid.box","params":{"length":"t","width":"W","height":"H","center":["L/2 - t/2",0,"H/2"],"body_name":"Right","operation":"new"}},
+ {"command":"solid.finger_joint","params":{"bodies":["Bottom","Front","Back","Left","Right"],"count":3,"name":"Bottom joints"}},
+ {"command":"solid.finger_joint","params":{"bodies":["Left","Front","Back"],"count":2,"name":"Left corners"}},
+ {"command":"solid.finger_joint","params":{"bodies":["Right","Front","Back"],"count":2,"name":"Right corners"}}
+]}

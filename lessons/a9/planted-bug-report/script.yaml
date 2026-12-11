@@ -1,0 +1,46 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+terminal: {width: 100, height: 28, cwd: report-work}   # provisional
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    deterministic: false
+    intro: "Goal: a two-line script that fails the same way, the boundary, and the exact message."
+    steps:
+      - id: see-it
+        caption: The story first. wall = 6 mm, and Hollow fails.
+        still: true
+        do:
+          - open: parameters.change
+          - fill: {param:wall: 6 mm}
+          - ok
+          - callout: {target: "timeline:Hollow", text: failed, ms: 2500}
+          - open: parameters.change
+          - fill: {param:wall: 2 mm}
+          - ok
+      - id: agent
+        caption: The agent reproduces it headless and shrinks it, re-running after each cut.
+        do:
+          - terminal: {type: "claude", wait_for: ">"}
+          - terminal: {type: "prompt:report", wait_for: "report.md", timeout_s: 900}
+      - id: result
+        caption: Two commands, the boundary at 6 mm, the message copied as it is.
+        still: true
+        do:
+          - terminal: {type: "cat report/repro.json report/boundary.json && solidcraft-cli run report/repro.json", wait_for: "error:"}
+    end:
+      expect: {check: pass}
+
+  hint-shrink:
+    start: blank
+    steps:
+      - id: history
+        caption: The design's history as a script; it fails as the design does.
+        do:
+          - terminal: {type: "solidcraft-cli script battery-sled.sc --out repro.json && solidcraft-cli run repro.json --param wall=6mm", wait_for: "Hollow"}
+      - id: cut
+        caption: Replace it with a box and the shell alone. Same message, two steps.
+        do:
+          - terminal: {type: "solidcraft-cli run two-steps.json", wait_for: "step 2 (solid.shell)"}

@@ -1,0 +1,49 @@
+units: mm
+# Footprints: a rectangle L × W with corners of radius r has area L·W − (4 − π)·r².
+#   outside Ao = 80·50 − (4 − π)·6² = 3969.097
+#   inside, offset by the 2 mm wall: Ai = 76·46 − (4 − π)·(6 − 2)² = 3482.265
+#   tray = Ao·30 − Ai·(30 − 2) = 21569.49
+#   boss (Ø10, 8 mm above the 2 mm floor) = π·5²·8 = 628.32
+#   screw hole (Ø3 through floor and boss, 10 mm) = π·1.5²·10 = 70.69
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: rebuild
+    label: Every feature builds
+    rebuild: clean
+  - id: volume
+    label: Volume 22,127.12 mm³
+    volume: 22127.12
+    tol: 0.1%
+    derive: 21569.49 + 628.32 − 70.69 = 22127.12
+  - id: inside-round
+    label: Rounded inside and outside, and an open screw hole (10 cylindrical faces)
+    face_types: {cylinder: 10}
+    derive: 4 outside corners + 4 inside corners + boss + screw hole
+  - id: folders
+    label: Folders Tray and Mounting hold the right features
+    history:
+      folders:
+        Tray: [{name: Block, id: 1}, {name: Corners, id: 3}, {name: Shell, id: 2}]
+        Mounting: [{name: Boss, id: 5}, {name: ScrewHole, id: 4}]
+  - id: bigger-round
+    label: "Change test: corner_r 6 → 10 mm rebuilds"
+    change: {corner_r: 10 mm}
+    expect: {rebuild: clean, volume: 21632.68, tol: 0.1%}
+    derive: >-
+      Ao = 4000 − (4 − π)·100 = 3914.159; Ai = 3496 − (4 − π)·8² = 3441.062;
+      3914.159·30 − 3441.062·28 + 628.32 − 70.69 = 21632.68
+advice:
+  - id: rebuilt
+    when: {history: {feature: {id_above: 5}}}   # a feature with an id above 5: made again
+    say: >-
+      Some features were deleted and made again. That works, but dragging them along the timeline
+      keeps their names, ids and anything that refers to them.
+  - id: shell-first
+    when: {fails: bigger-round}
+    say: The round still comes after the shell. Drag Corners to just after Block.
+fixtures:
+  reference.json: {passes: all}
+  wrong/folders-only.json: {passes: [bodies, rebuild, folders], fails: [volume, inside-round, bigger-round]}
+  wrong/reordered-no-folders.json: {passes: [bodies, rebuild, volume, inside-round, bigger-round], fails: [folders]}

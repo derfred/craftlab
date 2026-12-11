@@ -1,0 +1,54 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "mean_d",
+    "expression": "20 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "wire_d",
+    "expression": "2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "pitch",
+    "expression": "6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "coils",
+    "expression": "8",
+    "unit": ""
+   }
+  },
+  {
+   "command": "solid.coil",
+   "params": {
+    "diameter": "mean_d",
+    "revolutions": "coils",
+    "pitch": "pitch",
+    "section": "circular",
+    "section_size": "wire_d",
+    "name": "Wire",
+    "body_name": "Spring"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Spring"
+    ],
+    "material": "Steel"
+   }
+  }
+ ]
+}

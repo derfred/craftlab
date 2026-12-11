@@ -1,0 +1,6 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"blend_r","expression":"8 mm","comment":"size of the front blend"}},
+ {"command":"solid.box","params":{"length":60,"width":40,"height":20,"body_name":"Rest","name":"Block"}},
+ {"command":"solid.fillet","params":{"edges":[[30,0,20]],"radius":"blend_r","name":"FrontBlend"}},
+ {"command":"timeline.redefine","params":{"feature":"FrontBlend","command":"solid.fillet","params":{"edges":[[30,0,20]],"radius":8,"type":"curvature"}}}
+]}

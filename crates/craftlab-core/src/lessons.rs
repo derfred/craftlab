@@ -1,9 +1,10 @@
-//! The lesson catalog: every `lessons/<id>/lesson.json`.
+//! The lesson catalog: every `<id>/lesson.json` of the built lessons.
 //!
-//! The shell knows only what it needs to list a lesson and load it. Everything a lesson shows
-//! (its instructions, hints, demo, check) is the lesson's own business: its `entry` module
-//! renders it. Folders whose names start with `_` or `.` hold shared files, not lessons.
-//! The format is a first cut, to be grown with the lessons themselves (docs/shell.md).
+//! `tools/build-lessons.mjs` turns the lesson sources (`lessons/<module>/<slug>/lesson.md`, the
+//! format in docs/lesson-format.md) into one folder per lesson id (`m3.l-bracket/`), with a
+//! `lesson.json` this module reads. The shell knows only what it needs to list a lesson and load
+//! it; what a lesson shows (its page, hints, demo, check) is rendered by its `entry` module.
+//! Folders whose names start with `_` or `.` hold shared files, not lessons.
 
 use serde::{Deserialize, Serialize};
 
@@ -16,10 +17,13 @@ pub struct Lesson {
     pub title: String,
     /// The curriculum module, such as `M0` or `A1`.
     pub module: String,
+    /// The module's title, such as `Solid features`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub module_title: Option<String>,
     /// `L1` to `L4`.
     #[serde(default)]
     pub level: Option<String>,
-    /// `core` or `ai`.
+    /// The curriculum track: `core`, `ai` or `capstones`.
     #[serde(default = "default_track")]
     pub track: String,
     /// Sort key within the catalog; lessons without one come after, by id.
@@ -27,11 +31,16 @@ pub struct Lesson {
     pub order: Option<u32>,
     #[serde(default)]
     pub summary: Option<String>,
+    /// About how long it takes, for someone who knows another CAD tool.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub minutes: Option<u32>,
     /// The module that renders the lesson, relative to its folder.
     #[serde(default = "default_entry")]
     pub entry: String,
-    /// A design to start from (as `document.export` writes it), relative to the lesson's
-    /// folder. The web shell loads it into the app the first time the lesson is opened.
+    /// The design the main variant starts from (as `document.export` writes it), relative to
+    /// the lesson's folder. `lesson.json`'s `starts` says the same per variant, and covers the
+    /// other kinds of start (a sample, a folder of files), which the page and the desktop shell
+    /// read from there.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start: Option<String>,
     /// What the lesson can't run without: `assistant` (the desktop app's Assistant) or

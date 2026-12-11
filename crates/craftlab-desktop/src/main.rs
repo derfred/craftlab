@@ -11,6 +11,7 @@
 mod api;
 mod backend;
 mod control;
+mod headless;
 mod progress;
 
 use std::borrow::Cow;
@@ -28,11 +29,15 @@ use wry::{WebContext, WebViewBuilder};
 use crate::api::{Api, WindowCommand};
 
 const USAGE: &str =
-    "usage: craftlab [--control-port N] [--site-dir DIR] [--lessons-dir DIR] [--devtools]
+    "usage: craftlab [--control-port N] [--solidcraft-cli PATH] [--site-dir DIR] [--lessons-dir DIR] [--devtools]
 
   --control-port N   the SolidCraft desktop app's control port (default: the one it advertises)
+  --solidcraft-cli PATH
+                     solidcraft-cli, for the checks that rebuild a copy of your design
+                     (default: $SOLIDCRAFT_CLI, else the one on PATH)
   --site-dir DIR     the site from this folder instead of the built-in one (for working on it)
-  --lessons-dir DIR  the lessons from this folder instead of the built-in ones
+  --lessons-dir DIR  the lessons from this folder (as tools/build-lessons.mjs builds them)
+                     instead of the built-in ones
   --devtools         allow the web inspector
 
 SolidCraft's control channel must be on: Preferences > Assistant > Agents through MCP >
@@ -58,6 +63,7 @@ fn ours(url: &str) -> bool {
 
 struct Args {
     control_port: Option<u16>,
+    cli: Option<PathBuf>,
     site_dir: Option<PathBuf>,
     lessons_dir: Option<PathBuf>,
     devtools: bool,
@@ -66,6 +72,7 @@ struct Args {
 fn parse_args() -> Result<Args, String> {
     let mut args = Args {
         control_port: None,
+        cli: None,
         site_dir: None,
         lessons_dir: None,
         devtools: false,
@@ -84,6 +91,7 @@ fn parse_args() -> Result<Args, String> {
                         .map_err(|_| "--control-port takes a number".to_string())?,
                 )
             }
+            "--solidcraft-cli" => args.cli = Some(PathBuf::from(value("--solidcraft-cli")?)),
             "--site-dir" => args.site_dir = Some(PathBuf::from(value("--site-dir")?)),
             "--lessons-dir" => args.lessons_dir = Some(PathBuf::from(value("--lessons-dir")?)),
             "--devtools" => args.devtools = true,
@@ -149,6 +157,11 @@ fn run() -> Result<(), String> {
         content: Content::with_dirs(args.site_dir, args.lessons_dir),
         backend: Mutex::new(Box::new(control::Desktop::new(args.control_port))),
         progress: Mutex::new(progress::Progress::new(&data)),
+        copies: Mutex::new(headless::Copies::new(
+            args.cli.or_else(headless::find_cli),
+            std::env::temp_dir().join(format!("craftlab-{}", std::process::id())),
+        )),
+        data: data.clone(),
         window: Box::new(move |cmd| {
             let p = proxy
                 .lock()

@@ -43,7 +43,7 @@ async function main() {
   if (!catalog.lessons.length) root.append(el("p", { class: "muted" }, "No lessons yet."));
   for (const [module, list] of byModule) {
     root.append(el("section", { class: "module" },
-      el("h2", {}, module),
+      el("h2", {}, list[0].module_title && list[0].module_title !== module ? `${module} · ${list[0].module_title}` : module),
       el("div", { class: "cards" }, list.map((l) => card(l, plat, progress.lessons[l.id]))),
     ));
   }
@@ -54,6 +54,7 @@ function card(lesson, plat, prog) {
   const meta = el("span", { class: "meta" },
     lesson.level && el("span", {}, lesson.level),
     lesson.track === "ai" && el("span", {}, "AI track"),
+    lesson.minutes && el("span", {}, `${lesson.minutes} min`),
     prog?.status && el("span", { class: `status-${prog.status}` }, STATUS[prog.status] ?? prog.status),
   );
   const body = [

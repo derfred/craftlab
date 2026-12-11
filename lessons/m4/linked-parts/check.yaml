@@ -1,0 +1,28 @@
+units: mm
+# Graded on the saved mount.sc, in the start folder (the links are relative to it).
+checks:
+  - id: links-found
+    label: Every link finds its file
+    links: {all_found: true}
+  - id: links-current
+    label: No link is out of date
+    links: {none_changed: true}
+  - id: bracket
+    label: The mount shows the 90 mm bracket
+    body_volumes: {Bracket: 9000}
+    tol: 0.01%
+    derive: 90·20·5 = 9000 (the 60 mm bracket the mount was saved with is 6000)
+  - id: others
+    label: The clip and the base are still there
+    body_volumes: {Clip: 1600, Base: 48000}
+    tol: 0.01%
+    derive: clip 10·20·8 = 1600; base 120·40·10 = 48000
+  - id: clip-placed
+    label: The clip kept its place
+    bbox: {body: Clip, min: [105, 10, 10], max: [115, 30, 18]}
+    tol: 0.01
+fixtures:
+  # Each fixture runs on the built start: solidcraft-cli run <fixture> --in mount.sc
+  reference.json: {passes: all}
+  wrong/updated-not-relinked.json: {passes: [links-current, bracket, others, clip-placed], fails: [links-found]}
+  wrong/relinked-not-updated.json: {passes: [links-found, others, clip-placed], fails: [links-current, bracket]}

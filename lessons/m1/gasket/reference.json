@@ -1,0 +1,15 @@
+{"commands":[
+ {"command": "sketch.create", "params": {"plane": "XY", "name": "Gasket"}},
+ {"command": "sketch.draw.dimensioned", "params": {"command": "sketch.rectangle.center", "params": {"center": [0, 0], "corner": [45, 25]}, "dimensions": {"width": "length = 90", "height": "width = 50"}}},
+ {"command": "sketch.fillet", "params": {"points": [{"a": "l1", "b": "l2"}, {"a": "l2", "b": "l3"}, {"a": "l3", "b": "l4"}, {"a": "l4", "b": "l1"}], "radius": "corner_r = 8"}},
+ {"command": "sketch.circle.center", "params": {"center": [-35, 0], "diameter": 9}},
+ {"command": "sketch.circle.center", "params": {"center": [35, 0], "diameter": 9}},
+ {"command": "sketch.circle.center", "params": {"center": [0, 0], "diameter": 26}},
+ {"command": "sketch.constraint.symmetry", "params": {"a": "c1", "b": "c2", "line": "y"}},
+ {"command": "sketch.constraint.horizontal", "params": {"points": ["origin", "c1.center"]}},
+ {"command": "sketch.dimension", "params": {"entities": ["c1.center", "c2.center"], "type": "horizontal", "value": "bolt_pitch = 70"}},
+ {"command": "sketch.dimension", "params": {"entities": ["c1"], "type": "diameter", "value": "bolt_d = 9"}},
+ {"command": "sketch.dimension", "params": {"entities": ["c3"], "type": "diameter", "value": "bore_d = 26"}},
+ {"command": "sketch.finish", "params": {}},
+ {"command": "solid.extrude", "params": {"distance": "thickness = 2", "body_name": "Gasket", "name": "Extrude"}}
+]}

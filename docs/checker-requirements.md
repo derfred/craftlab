@@ -190,6 +190,17 @@ For every lesson, against the latest SolidCraft build, headless:
 
 A failure opens an issue naming the lesson, the fixture, the check and the measured value.
 
+**Status.** `checker/checker.mjs` is the v1 checker: one function, `runCheck(checks, env)`, over
+an `exec` for read-only commands and an env that can make scratch copies and open other designs.
+Kinds it can't check yet (artifacts, links, study, ranges, …) return *skip* with a reason, never
+a pass. `tools/run-fixtures.mjs [ids…] [--mvp] [--json out]` is steps 1–2: it builds every
+fixture with `solidcraft-cli run` from a scratch copy of the lesson folder (scripts save and
+export with relative paths and must not write into `lessons/`), resolves asset paths, builds
+`.sc` assets from their scripts, and grades each fixture against its `passes`/`fails`. A fixture
+whose mistake makes the design fail to rebuild says `builds_with_errors: true`. With 0.59.0:
+83 lessons, 265 fixtures, 236 ok, 0 mismatched, 29 skipped (hand-ins and artifacts, not built
+yet), 496 expectations not verifiable yet (skipped kinds). Steps 3–7 are not wired up.
+
 ## What to ask SolidCraft for
 
 Ordered by how much they simplify the checker. Each comes from a lesson that hit it.
@@ -219,6 +230,15 @@ Ordered by how much they simplify the checker. Each comes from a lesson that hit
    revolve's inside as a hole; `parameter_sweep` reports no failure where `bore_d = od` silently
    gives a disc; `inspect.continuity` changes the view; trig in equation curves is in degrees
    (documented?).
+
+Found while building the v1 checker, on 0.59.0:
+
+- **Weld beads aren't built when a saved design is opened** until something rebuilds it: the
+  welded-frame reference has four beads in the session that made it and none when reopened. The
+  checker works around it on a scratch copy (it sets a parameter to its own value).
+- **`timeline.export_script` refuses designs with nested components or bodies moved between
+  components (#886)**, and `parameters.list`'s `used_by` misses uses in positions (a hole's or a
+  cylinder's), so "drives the model" falls back to `parameters.users` there.
 
 ## Recommended scope
 

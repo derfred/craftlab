@@ -231,6 +231,15 @@ Translations: `script.<lang>.yaml` holds `{<scene>.<step id>: caption}` only.
   instead of at the next step.
   Each lesson gets a freshly started app, since session state (a drop-down's scroll, the sketch
   camera) otherwise carries over and makes results depend on run order.
+- **The recorder: `--record <dir>`.** Plays each scene with the app's agent cursor and the
+  script's theme, grabs the X display (ImageMagick `import`) at 10 frames a second into ffmpeg,
+  and writes `<dir>/<lesson>/<scene>.mp4` (H.264, with a full ffmpeg) or `.webm` (VP9, with the
+  ffmpeg Playwright ships, which can't write MP4), the `.vtt` captions timed from the steps, a
+  poster, stills of `still: true` steps and a metadata `.json`. A scene whose end check fails
+  leaves no media. Update checks are off (`SOLIDCRAFT_UPDATE_CHECK=0`) so no update chip shows.
+  With 0.59.0, 39 of the 49 MVP scenes record; m1.dxf-trace needs a redesign (AutoConstrain has
+  no dialog and always adds dimensions), m3.heat-sink's demo fails intermittently (36 faces
+  instead of 34 after the pattern), and the 7 Assistant scenes wait for `agent: replay`.
 - **The web app** draws the same interface, so the same scripts should replay in the embedded
   web app through `window.solidcraft.request`. Not tried; the recorder targets the desktop app
   first.

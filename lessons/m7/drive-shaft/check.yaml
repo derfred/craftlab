@@ -47,12 +47,16 @@ checks:
     label: "Change test: body_l 60 → 70 mm"
     change: {body_l: 70 mm}
     expect: {rebuild: clean, volume: {body: Shaft, value: 41367.06, tol: 0.05%}}
-    derive: + π/4 · 25² · 10 = 4908.74; the spline moves up with its end and keeps its length
+    derive: >-
+      Shaft only (the pulley's 649.01 mm³ is another body): 36458.32 + π/4 · 25² · 10 = 36458.32 +
+      4908.74 = 41367.06; the spline moves up with its end and keeps its length
   - id: longer-spline
     label: "Change test: spline_l 25 → 30 mm"
     change: {spline_l: 30 mm}
     expect: {rebuild: clean, volume: {body: Shaft, value: 37708.70, tol: 0.05%}}
-    derive: + 5 mm of splined section, 5 · 250.08 = 1250.38 (measured section; the spline must follow spline_l)
+    derive: >-
+      Shaft only: 36458.32 + 5 mm of splined section, 5 · 250.08 = 1250.38, so 37708.70 (the
+      section 6251.91 / 25 = 250.08 mm² measured; the spline must follow spline_l)
   - id: longer-journal
     label: "Change test: journal_l 15 → 20 mm; the pulley follows"
     change: {journal_l: 20 mm}
@@ -62,7 +66,7 @@ checks:
       bbox: {min: [null, null, -20], body: {created_by: pulley.insert}}
       interference: {bodies: [Shaft, {created_by: pulley.insert}], count: 0}
       tol: 0.01
-    derive: + π/4 · 8² · 5 = 251.33; the pulley moves to −20 … −11
+    derive: Shaft only, 36458.32 + π/4 · 8² · 5 = 36458.32 + 251.33 = 36709.65; the pulley moves to −20 … −11
 advice:
   - id: typed-move
     when: {fails: longer-journal, passes: pulley-placed}

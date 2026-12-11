@@ -34,7 +34,7 @@ selectors:
   - "<name>: a body by name"
   - "{name: <name>}"
   - "{closed: true} | {surface: true}"
-  - "{created_by: <command>}: every body a feature of that command made"
+  - "{created_by: <command>}: every body a feature of that command made; weld.create: the weld beads; a library insert (pulley.insert): the bodies of the component it made, found by its name"
   - "{occurrence: <occurrence>}: a placed component, e.g. Lid:1"
   - "each: true (next to a selector): the target holds for each selected body"
 
@@ -66,7 +66,7 @@ kinds:
   coaxial:      {mechanism: live, cost: instant, forms: [keys], keys: [body, with, with_diameter, diameter, count, tol, also_diameter_smaller_than]}
   history:      {mechanism: live, cost: instant, forms: [keys],
                  keys: [names, names_include, present, absent, count, feature, folders, marker, rolled_back, redo],
-                 note: "the timeline. A check only where the history is the outcome; otherwise advice"}
+                 note: "the timeline. A check only where the history is the outcome; otherwise advice. A type is the timeline's (BossFeature) or the command's (plastic.boss)"}
   unchanged:    {mechanism: live, cost: seconds, forms: [keys], keys: [from, compare, ignore],
                  note: "from: start (default); compare: any of script, parameters, shape (default all); ignore: e.g. parameter:answer_*, parameter_comments"}
   answer:       {mechanism: live, cost: instant, forms: [keys],

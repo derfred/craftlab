@@ -59,10 +59,12 @@ scenes:
           - ok
           - expect: {closed: Mouse}
       - id: fillet
-        caption: "A solid now. Fillet the top edge with edge_r."
+        caption: "A solid now. Fillet: pick the top face, so its whole rim is rounded with edge_r."
         do:
           - open: solid.fillet
-          - pick: {edge: {body: Mouse, at: [-55, 0, 23.28]}}
+          # The face, not an edge: the edge is found again by its face when the length changes;
+          # a picked edge is re-found by geometry and the change test warns.
+          - pick: {face: {body: Mouse}, at: [10, 0, 38]}
           - fill: {Radius: edge_r}
           - ok
       - id: shell

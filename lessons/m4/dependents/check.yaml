@@ -46,5 +46,5 @@ advice:
       instead: it keeps the dimensions that follow length and width.
 fixtures:
   reference.json: {passes: all}
-  wrong/deleted-boss.json: {passes: [bodies, boss-gone, size], fails: [rebuild, volume, hole-place, longer, thicker]}
+  wrong/deleted-boss.json: {builds_with_errors: true, passes: [bodies, boss-gone, size], fails: [rebuild, volume, hole-place, longer, thicker]}   # BoreSketch was on the boss: it fails, the design is saved with the error
   wrong/new-hole-numbers.json: {passes: [bodies, rebuild, boss-gone, volume, size, hole-place], fails: [longer, thicker]}

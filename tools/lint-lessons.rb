@@ -16,7 +16,7 @@ FRONT_KEYS = %w[id title module level minutes skills requires runs_in start vari
                 actions hand_in]
 ADVICE_KEYS = %w[id when say]
 ADVICE_WHEN = %w[fails passes feature_absent feature_present sketch_dof_above volume_near ci_status]
-FIXTURE_KEYS = %w[passes fails as with_artifact with_open_design note]
+FIXTURE_KEYS = %w[passes fails as with_artifact with_open_design note builds_with_errors]
 NUMERIC_KINDS = %w[volume area mass body_volumes center_of_mass]
 
 $errors = []

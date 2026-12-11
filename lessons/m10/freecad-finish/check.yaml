@@ -49,5 +49,5 @@ checks:
       measured 10342.785 on 0.59.0, within 0.001%
 fixtures:
   reference.json: {passes: all}
-  wrong/hole-stays-put.json: {passes: [bodies, still-freecad, volume, size, holes, taller], fails: [params, longer]}
+  wrong/hole-stays-put.json: {passes: [bodies, still-freecad, volume, size, holes, params, taller], fails: [longer]}
   wrong/names-left.json: {passes: [bodies, still-freecad, volume, size, holes], fails: [params, longer, taller]}

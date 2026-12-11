@@ -55,7 +55,7 @@ variants:
 fixtures:
   reference.json: {passes: all}
   wrong/numbers-in-place.json: {passes: [bodies, import-kept, volume, size, holes], fails: [params, bigger-bore, wider-inset]}
-  wrong/blind-bore.json: {passes: [bodies, import-kept, size, holes, params, wider-inset], fails: [volume, bigger-bore]}
+  wrong/blind-bore.json: {passes: [bodies, import-kept, size, holes, params], fails: [volume, wider-inset, bigger-bore]}
 stretch:
   checks:
     - id: chamfer-follows

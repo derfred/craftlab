@@ -35,8 +35,11 @@ checks:
   - id: thicker
     label: "Change test: skin 2 → 3 mm"
     change: {skin: 3 mm}
-    expect: {closed: Skin, volume: 19414.21, tol: 0.5%, rebuild: clean}
-    derive: measured from reference.json with skin = 3 mm on 0.59.0
+    expect: {closed: Skin, volume: 19414.21, tol: 0.5%, rebuild: no_failures}
+    derive: >-
+      measured from reference.json with skin = 3 mm on 0.59.0. no_failures, not clean: Join lip
+      stitches two open sheets, so its result is open by design and it warns "remains open" at
+      any skin, the reference too
     sanity: about 6,446.8 · 3 = 19,340 plus the curvature's share, as for the 2 mm wall
 advice:
   - id: g1-blend

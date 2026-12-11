@@ -8,7 +8,7 @@ checks:
     body_count: 1
   - id: material
     label: The body is Aluminum
-    material: {body: Mount, is: Aluminum}
+    material: {Mount: Aluminum}
   - id: mass
     label: Mass 100 g ± 0.5 g
     mass: 100

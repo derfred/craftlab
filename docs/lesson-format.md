@@ -282,6 +282,10 @@ truth for the nightly run. Two conventions:
   (drawing view ids change on every run); the runner substitutes it.
 - `"extends": "start.json"` at the top level: run the start script first, then these commands.
   A reference for a lesson with a start file should say what it adds, not repeat the start.
+- A `wrong/` fixture whose mistake is a feature that fails to build (a sketch left on a deleted
+  face) says `builds_with_errors: true` in `fixtures`: it is saved with the error
+  (`run --allow-errors`), as the learner's design would be, and graded as it is. Without it, a
+  fixture that doesn't build is reported as such.
 
 Change tests run on a *saved* design (`run --save x.sc`, then `eval x.sc --param …`): `eval
 script.json --param` is refused when the script defines the parameter itself.

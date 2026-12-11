@@ -1,4 +1,3 @@
 {"commands":[
- {"command":"file.insert_step","params":{"path":"start-model.step"}},
  {"command":"body.repair","params":{"body":"Cover","patch_holes":true,"name":"Repair"}}
 ]}

@@ -12,7 +12,6 @@ checks:
   - id: volume
     label: Total volume 73,068 mm³
     volume: 73068
-    body: all
     tol: 0.01%
     derive: >-
       with the joints made and no overlaps, the five plates fill exactly the outer block less the

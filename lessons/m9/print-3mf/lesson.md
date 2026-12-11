@@ -10,6 +10,10 @@ spec_from: m3.l-bracket
 runs_in: [web, desktop]
 start: start.json
 variants: [by-hand, assistant]
+hand_in:
+  kind: file
+  accept: ["*.3mf"]
+  runs_learner_code: false
 ---
 
 ## Goal
@@ -72,7 +76,7 @@ slicer that reads it, and compare the slicer's own tessellation with the 3MF's.
 
 ## Format notes
 
-- The 3MF is an `artifact` with `kind: 3mf`; the check reads the model file inside it (unit,
+- The 3MF is an `artifact` with `as: 3mf`; the check reads the model file inside it (unit,
   objects, mesh bounding box and volume). The mesh is exported at standard quality: its volume
   is 25064.52 mm³ against 25065.73 exact; the tolerance is 0.5 % so a finer or coarser export passes too.
 - The fixtures are graded on a 3MF the runner exports from the saved fixture with

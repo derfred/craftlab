@@ -79,7 +79,7 @@ scenes:
         do:
           - open: sketch.finish
           - open: solid.extrude
-          - fill: {ui.distance: thickness = 4}
+          - fill: {Distance: thickness = 4}
           - ok
           - view: iso
     end:

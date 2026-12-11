@@ -9,6 +9,10 @@ requires: [a5.connect-agent]
 runs_in: [desktop]
 start: start.json
 variants: [assistant]
+hand_in:
+  kind: folder                # report/
+  accept: [repro.json, boundary.json, report.md]
+  runs_learner_code: true     # the checker runs repro.json
 ---
 
 ## Goal
@@ -83,7 +87,8 @@ stop. Then vary one number to find the boundary: it often names the cause better
 
 ## Format notes
 
-- An artifact lesson: the hand-in is a folder, not a design. `check.yaml` uses `artifact` items
+- An artifact lesson: the hand-in is a folder, not a design (`hand_in` in the front matter).
+  `check.yaml` uses `artifact` items
   with provisional sub-keys (`runs`, `fails_with`, `builds_without_step`, `boundary`,
   `markdown_has`, `quotes_error_of`, `no_match`). `artifact-check.py` is a sketch of the checker
   for this lesson (stdlib Python plus `solidcraft-cli`); it is what verified the fixtures.

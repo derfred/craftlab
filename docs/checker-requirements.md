@@ -1,6 +1,6 @@
 # Checker requirements
 
-What the checker must do so that every lesson in `lessons/` can be graded, derived from the 88
+What the checker must do so that every lesson in `lessons/` can be graded, derived from the 83
 drafted lessons rather than designed up front. It covers the check kinds, how each reaches the
 design, the guarantees a check must give the learner, the nightly runner that keeps lessons
 honest, and what we should ask SolidCraft for. The recommended scope for the first version is at
@@ -24,7 +24,7 @@ as a failure.
 
 Every check kind falls into one of these. Counting the highest one each lesson needs:
 
-| Mechanism | What it means | Lessons whose hardest check needs it | MVP lessons (26) |
+| Mechanism | What it means | Lessons whose hardest check needs it | Lessons in the MVP modules (26) |
 |---|---|---|---|
 | **live** | Read-only commands on the open design | 12 | 6 |
 | **copy** | A scratch copy of the design that the checker may change: change tests that check *where* things are, comparison with the reference, configuration probes | 30 | 18 |
@@ -85,35 +85,46 @@ which need the copy anyway.
 
 ## The check kinds
 
-Canonical names. The drafts invented some kinds several times under different names; the last
-column maps them, and migrating the lessons to the canonical names is the next iteration's first
-step, done together with the format linter.
+The kinds, with their arguments, are defined as data in
+[`lessons/check-kinds.yaml`](../lessons/check-kinds.yaml); the checker reads that file, and
+[`tools/lint-lessons.rb`](../tools/lint-lessons.rb) holds every `check.yaml` to it. The tables
+below say what each kind is for and which SolidCraft commands answer it. The drafts invented some
+kinds several times under different names; they were migrated to these names in the second
+iteration, and the linter now rejects anything else.
+
+Each item has one kind. `body:` (the body selector), `tol`, `derive`, `sanity`, `orientation`,
+`expect`, `timeout_s` and `budget_s` are modifiers, not kinds. A kind's `expect` holds either
+further checks (on `change`, `config`, `config_probe`: the changed design is checked with any
+kinds) or the kind's own result fields (`trace`'s `end` and `stopped`, `plot`'s `values`, …).
+Kinds also serve as advice conditions: `when: {history: {redo: 0}}`.
 
 ### live: read-only on the open design
 
-| Kind | Checks | SolidCraft | Draft names |
-|---|---|---|---|
-| `body_count`, `volume`, `area`, `mass` (+`material`), `bbox` (size, any orientation, or placed `{min, max}`), `center_of_mass`, `face_types`, `faces`, `closed`, `body_names`, `body_volumes` | The shape. Body selectors: `{name}`, `{closed: true}`, `{surface: true}`, `{created_by: <command>}`, `each: true` | `inspect.measure` | `bbox_min`, `bbox_at`, `count_of`, `body` |
-| `parameters` | `required`, `must_drive`, `values`, `unit`, `ranges` | `parameters.list`, `parameters.users` | `parameter_unit`, `stated_ranges` |
-| `change` | Rebuilds at other values; `expect` takes any kind. Live when `expect` uses only volume, mass, body count and rebuild; otherwise on the copy | `inspect.parameter_variants` (≤ 12 variants, ≤ 16 parameters each) | |
-| `sketch` | Every sketch a feature consumes is fully constrained (`dof: 0`), or a named one is | `sketch.inspect`, `sketch.solve`, `timeline.inspect` (`definition.sketch`) | |
-| `sketch_profile` | A closed region with this area and hole count | `sketch.inspect` (`profiles[]`) | |
-| `holes` | Count, diameter, through, centres (`~` = anywhere along the axis) | `inspect.holes` | |
-| `threads` | Designation and span | `model.threads` (cannot tell cosmetic from modelled) | |
-| `cylinders`, `coaxial` | Cylindrical faces by radius and axis; two that share an axis | `model.faces` | |
-| `history` | Feature names, order, folders, marker position, rolled-back state, feature counts. Mostly advice; a check only where the history is the outcome (M0, M4, M10) | `document.inspect`, `timeline.inspect` | `timeline`, `feature_names`, `feature_count`, `features_absent`, `feature_present`, `feature_params`, `rebuild` |
-| `unchanged` | The design is as it started, apart from what is ignored: a clean undo (A1), or a review that must not edit (A4) | `timeline.export_script` (no path) compared with the start's; `parameters.list`; `inspect.measure` | `unchanged_from`, `same_as_start` |
-| `answer` | Answer parameters, the review convention's findings, review parameters (see the format) | `parameters.list`, `named_selection.list`, `note.list` | `finding`, `findings`, `review_answer`, `selection`, `metadata_answer`, `named_selection` |
-| `config` | Every row of a configuration table rebuilds and measures right; named rows hit their targets | `config.table`, `config.preview` (values after rules), then `inspect.parameter_variants` with those values | `config_table`, `config_row`, `config_rows` |
-| `self_check` | The learner ticks it; never graded, kept in progress | none | `self_assessed`, `self_assess`, `self_assessment` |
+| Kind | Checks | SolidCraft |
+|---|---|---|
+| `body_count`, `volume`, `area`, `mass` (+`material`), `bbox` (size, any orientation, or placed `{min, max}`), `center_of_mass`, `face_types`, `faces`, `closed`, `body_names`, `body_volumes`, `material` | The shape. Body selectors: `{name}`, `{closed: true}`, `{surface: true}`, `{created_by: <command>}`, `{occurrence: <name>}`, `each: true` | `inspect.measure` |
+| `rebuild` | `clean` (no failures, no warnings) or `no_failures` | `document.inspect` diagnostics |
+| `parameters` | `required`, `must_drive`, `values`, `unit`, `ranges` (stated ranges, swept) | `parameters.list`, `parameters.users`, `inspect.parameter_sweep` |
+| `change` | Rebuilds at other values; `expect` takes any kind. Live when `expect` uses only volume, mass, body count and rebuild; otherwise on the copy | `inspect.parameter_variants` (≤ 12 variants, ≤ 16 parameters each) |
+| `sketch` | Every sketch a feature consumes is fully constrained (`dof: 0`), or a named one is | `sketch.inspect`, `sketch.solve`, `timeline.inspect` (`definition.sketch`) |
+| `sketch_profile` | A closed region with this area and hole count | `sketch.inspect` (`profiles[]`) |
+| `holes` | Count, diameter, through, depth, centres (`~` = anywhere along the axis) | `inspect.holes` |
+| `threads` | Designation and span | `model.threads` (cannot tell cosmetic from modelled) |
+| `cylinders`, `coaxial` | Cylindrical faces by radius and axis; two that share an axis | `model.faces` |
+| `history` | Feature names (`names`, `names_include`), `present`/`absent`, `count` by type, a feature's parameters and results (`feature`), folders, marker position, rolled-back state, redo depth. A check only where the history is the outcome (M0, M4, M10); otherwise advice | `document.inspect`, `timeline.inspect` |
+| `unchanged` | The design is as it started (`from: start`), comparing `script`, `parameters` and/or `shape`, apart from what is ignored (`parameter:answer_*`, `parameter_comments`): a clean undo (A1), or a review that must not edit (A4) | `timeline.export_script` (no path) compared with the start's; `parameters.list`; `inspect.measure` |
+| `answer` | Answer and review parameters (`param` with a `value`, or a `measure` the checker takes itself), the review convention's findings (`finding`, `findings`), a named selection (`selection`); see the format | `parameters.list`, `named_selection.list`, `note.list` |
+| `config` | The configuration `table`'s columns and rows; one `row` checked with `expect`; `rows: all` rebuild and measure right (`expect_each`) | `config.table`, `config.preview` (values after rules), then `inspect.parameter_variants` with those values |
+| `clouds` | Point clouds kept in the design | `pointcloud.list` |
+| `self_check` | The learner ticks it; never graded, kept in progress | none |
 
 ### copy: a scratch copy the checker may change
 
-| Kind | Checks | SolidCraft | Draft names |
-|---|---|---|---|
-| `change` with position checks | As above, plus bbox, centre of mass, holes, faces, compare at the changed values | `parameters.change` on the copy, then the live kinds | |
-| `compare` | Same shape and placement as a reference: `with: reference \| start \| assets/<file> \| lesson:<id>`, at the same parameter values, within `tol` | `component.insert_design` (or `file.insert_step`) of the reference into the copy, then `inspect.compare`. A design can't be inserted into itself, so the reference is a separate file. | `same_as_reference`, `matches_reference`, `compare_reference`, `same_as_file`, `same_part` |
-| `config_probe` | A rule fires: set a row that breaks it and see it corrected | `config.row`, `config.activate` | |
+| Kind | Checks | SolidCraft |
+|---|---|---|
+| `change` with position checks | As above, plus bbox, centre of mass, holes, faces, compare at the changed values | `parameters.change` on the copy, then the live kinds |
+| `compare` | Same shape and placement as another design: `with: reference \| start \| <file> \| lesson:<id> \| artifact:<file>`, at the same parameter values, within `max_deviation` | `component.insert_design` (or `file.insert_step`) of the other design into the copy, then `inspect.compare`. A design can't be inserted into itself, so the reference is a separate file. |
+| `config_probe` | A rule fires: set a row that breaks it and see it corrected | `config.row`, `config.activate` |
 
 ### analysis: read-only, managed
 
@@ -124,10 +135,10 @@ step, done together with the format linter.
 | `continuity` | `inspect.continuity` (`edges_at`, `min_order`) | Changes the shading view: restore it |
 | `machinability`, `thickness` | `inspect.machinability`, `inspect.thickness` | Thickness reads 4.007 for a 4 mm wall: tolerance needed |
 | `cloud_deviation` | `pointcloud.deviation` | |
-| `links` | `component.links` | |
-| `mechanism`: `components`, `grounded`, `joints`, `dof`, `joints_solved`, `joint_value`, `trace`, `plot`, `contact_sets`, `sweep`, `motion_clear`, `exploded`, `gear_ratio` | `joint.list`, `joint.inspect`, `motion.trace` (on its own copy), `motion.plot`, `contact.check`, `joint.sweep` (no `apply`), `motion.interference` (with `budget_s`), `explode.list` | `trace` compares a traced path with reference points within a tolerance. `motion.trace` stops at joint limits without saying so: compare the path's length too. |
-| `fabrication`: `flat_pattern`, `sheet_rule`, `dxf`, `plastic_rule`, `welds` | `sheet.flat_pattern {summary}`, `sheet.export_dxf` without a path (returns the text), `plastic.rules`, `weld.status` | |
-| `output`: `drawing_views`, `drawing_dimensions`, `drawing_check`, `title_block`, `appearance`, `render_setup`, `print_faces` | `drawing.inspect`, `drawing.check`, `appearance.list`, `render.settings.get`, `body.print_faces` | |
+| `links` | `component.links` | Linked component files: found, current |
+| mechanism: `components`, `grounded`, `joints` (list, `count` by type, `distance`), `couplings`, `gear_ratio` (ratio, pitch diameters against a centre distance), `dof`, `joints_solved`, `joint_value`, `study`, `trace` (or a kept trace), `plot`, `contact_sets`, `sweep`, `motion_clear`, `exploded` | `joint.list`, `joint.inspect`, `motion.trace` (on its own copy), `motion.plot`, `contact.check`, `joint.sweep` (no `apply`), `motion.interference` (with `budget_s`), `explode.list` | `trace` compares a traced path with reference points within a tolerance. `motion.trace` stops at joint limits without saying so: compare the path's length too. |
+| fabrication: `flat_pattern`, `sheet_rule`, `dxf`, `plastic_rule`, `welds` | `sheet.flat_pattern {summary}`, `sheet.export_dxf` without a path (returns the text), `plastic.rules`, `weld.status` | |
+| output: `drawing_views`, `drawing_dimensions`, `drawing_check`, `title_block`, `appearance`, `render_setup`, `print_faces` | `drawing.inspect`, `drawing.check`, `appearance.list`, `render.settings.get`, `body.print_faces` | |
 | `gdt` | `solidcraft-cli textconv` of the saved file | Headless only: `drawing.inspect` leaves frames and datums out |
 
 ### app: desktop state outside the design
@@ -170,7 +181,7 @@ For every lesson, against the latest SolidCraft build, headless:
    fail exactly the checks it lists and pass the ones it lists; hand-in fixtures likewise.
 3. Run every `change` test on the saved `.sc` (`eval x.sc --param`); a script that defines the
    parameter itself refuses `--param`.
-4. Check the links between lessons: `checks_from` and `spec_from` targets exist; copied
+4. Lint (`tools/lint-lessons.rb`), then check the links between lessons: `checks_from` and `spec_from` targets exist; copied
    references are identical to their source; `reference_until` marks exist; `requires` ids exist.
 5. Assert that no check kind changed `document.revision` on the live-design path.
 6. Record `tested_with: <version>` per lesson; the page shows it.
@@ -214,15 +225,22 @@ Ordered by how much they simplify the checker. Each comes from a lesson that hit
 The owner's rule was to build the lessons first, then decide the checker's scope. With the
 lessons drafted, the recommendation is:
 
-**Version 1 (the MVP, M0–M3 and A1–A3, 26 lessons):** the *live* kinds, `change`, `compare`,
+**Version 1 (the MVP modules M0–M3 and A1–A3, 26 lessons; the curriculum's `mvp` list is 22 of them):** the *live* kinds, `change`, `compare`,
 `config` and `config_probe` with the scratch copy on both desktop and web, `self_check`, and the
-two A1 `app` kinds (`assistant`, `unchanged`). Plus the nightly runner (steps 1–5) and the
+A1 kinds (`assistant`, `assistant_reply`, `unchanged`). Plus the nightly runner (steps 1–5) and the
 allow-list with the revision guard. That grades all 26 MVP lessons; A2's "by picking" stays
 advice, as planned. Ask SolidCraft for items 1–3 at the same time: each one that lands deletes
 code from the copy path.
 
 **Version 2:** the *analysis* kinds (M4–M8, A4, A8), the review convention's `answer`, and the
 handle-inventory lint for the recorder.
+
+**Advice patterns** need specifying before advice goes beyond `fails`/`passes`. A kind used as an
+advice condition is a pattern on what that kind reads, and the linter checks only its top-level
+keys. The lessons use four patterns the format doesn't define yet: a parameter comment without a
+stated range (`m2.three-change-tests`), configuration rule types (`m2.config-rules`), re-created
+features (`m4.reorder-and-folders`, `history: {feature: {id_above: 5}}`), and a change test with
+a negated target plus transcript patterns (`a2.five-picks`).
 
 **Version 3:** hand-ins and learner code (M9, M10, A5–A7, A9, capstones), git checks with
 mutation, and `gdt` through headless `textconv`.

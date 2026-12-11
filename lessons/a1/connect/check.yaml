@@ -2,16 +2,16 @@ units: mm
 checks:
   - id: connected
     label: The Assistant is connected and ready
-    assistant: {state: [ready, busy]}            # provisional kind: ui.agent_chat {} → state
+    assistant: {state: [ready, busy]}
   - id: answered
     label: It answered with the part's volume (34,794 mm³)
-    assistant_reply:                              # provisional kind: assistant.read, last agent item
+    assistant_reply:
       prompt_contains: volume
       matches: "34[ ,.]?79[34](?![0-9])|34[.,]79 ?cm"
     derive: the sample's volume, as in m0.first-look (34793.84 mm³)
   - id: unchanged
     label: The design is unchanged
-    same_as_start: {script: true, volume: true}  # provisional kind, see a1.explain-and-undo
+    unchanged: {from: start, compare: [script, shape]}
   - id: knows-permissions
     label: I know which permission setting is on and what still asks
     self_check: true

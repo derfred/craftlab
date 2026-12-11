@@ -1,8 +1,10 @@
 units: mm
 checks:
-  - id: bodies
-    label: Five plates, Bottom, Front, Back, Left and Right
+  - id: body-count
+    label: Five solid plates, no surface bodies
     body_count: {solid: 5, surface: 0}
+  - id: body-names
+    label: The plates are Bottom, Front, Back, Left and Right
     body_names: [Bottom, Front, Back, Left, Right]
   - id: fit
     label: The plates do not overlap anywhere
@@ -41,6 +43,7 @@ checks:
   - id: dxf
     label: One DXF per plate handed in
     artifact:
+      as: dxf
       files:
         box-bottom.dxf: {same_as: {command: sheet.export_dxf, params: {body: Bottom}}}
         box-front.dxf: {same_as: {command: sheet.export_dxf, params: {body: Front}}}
@@ -83,6 +86,6 @@ advice:
       The flat pattern needs sheet parts. Make the Ply3 rule with thickness t, then Convert to
       Sheet Metal on each plate's big face.
 fixtures:
-  reference.json: {passes: [bodies, fit, volume, flats, joints, params, taller, thicker]}   # dxf: the hand-in is made by the recorder's demo
-  wrong/no-joints.json: {passes: [bodies, flats, params], fails: [fit, volume, joints, taller, thicker]}
-  wrong/not-converted.json: {passes: [bodies, fit, volume, params], fails: [flats, joints, taller, thicker]}
+  reference.json: {passes: [body-count, body-names, fit, volume, flats, joints, params, taller, thicker]}   # dxf: the hand-in is made by the recorder's demo
+  wrong/no-joints.json: {passes: [body-count, body-names, flats, params], fails: [fit, volume, joints, taller, thicker]}
+  wrong/not-converted.json: {passes: [body-count, body-names, fit, volume, params], fails: [flats, joints, taller, thicker]}

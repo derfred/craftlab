@@ -21,8 +21,8 @@ scenes:
           - open: shaft_spline.insert
           - pick: {input: Shaft face, target: {face: {body: Shaft, at: [9.5, 0, 72]}}}
           - pick: {input: Start, target: {face: {body: Shaft, normal: +Z, at: [0, 0, 85]}}}
-          - choose: {Type: Involute}
-          - fill: {Teeth: 18, Module: 1, Length: spline_l, Side clearance: 0.05, Tip clearance: 0.2}
+          - choose: {shaft_spline.type: Involute}
+          - fill: {shaft_spline.teeth: 18, shaft_spline.module: 1, shaft_spline.length: spline_l, Side clearance: 0.05, Tip clearance: 0.2}
           - ok
       - id: figures
         caption: "Its result: pitch diameter 18 (teeth × module), major 19, minor 16.3."
@@ -67,8 +67,8 @@ scenes:
           - open: shaft_spline.insert
           - pick: {input: Shaft face, target: {face: {body: Shaft, at: [9.5, 0, 72]}}}
           - pick: {input: Start, target: {face: {body: Shaft, normal: +Z, at: [0, 0, 85]}}}
-          - choose: {Type: Involute}
-          - fill: {Teeth: 18, Module: 1, Length: spline_l}
+          - choose: {shaft_spline.type: Involute}
+          - fill: {shaft_spline.teeth: 18, shaft_spline.module: 1, shaft_spline.length: spline_l}
           - ok
 
   hint-pulley:

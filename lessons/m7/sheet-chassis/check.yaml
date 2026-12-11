@@ -58,6 +58,7 @@ checks:
   - id: dxf
     label: The handed-in DXF is this flat pattern
     artifact:
+      as: dxf
       file: chassis.dxf
       dxf:
         layers:

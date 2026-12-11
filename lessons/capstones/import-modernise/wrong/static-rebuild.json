@@ -1,4 +1,5 @@
 {"commands":[
+ {"command":"timeline.delete","params":{"feature":"start"}},
  {"command":"solid.cylinder","params":{"diameter":70,"height":8,"base":[0,0,0],"operation":"new","body_name":"Cap","name":"Flange"}},
  {"command":"solid.cylinder","params":{"diameter":40,"height":12,"base":[0,0,8],"operation":"join","name":"Hub"}},
  {"command":"solid.cylinder","params":{"diameter":22,"height":20,"base":[0,0,0],"operation":"cut","name":"Bore"}},

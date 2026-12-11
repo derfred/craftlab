@@ -16,14 +16,15 @@ checks:
     dof: {"Lid:1": 1}
   - id: hinge
     label: Hinge is a revolute joint with limits 0 to 110°
-    joint: {name: Hinge, type: revolute, limits: [[0, 110]]}
+    joints: [{name: Hinge, type: revolute, limits: [[0, 110]]}]
     tol: 0.5
   - id: no-conflicts
     label: The joints agree (no conflicts, nothing floating)
     joints_solved: true
   - id: lid-pose
     label: Closed, the lid sits on the box
-    occurrence_bbox: {occurrence: "Lid:1", min: [0, 0, 30], max: [80, 60, 35]}
+    bbox: {min: [0, 0, 30], max: [80, 60, 35]}
+    body: {occurrence: "Lid:1"}
     tol: 0.01
     derive: the lid as modelled; a joint made without Flip turns it half a turn about the hinge line, to x −80…0, y 60…120
   - id: open-90
@@ -45,7 +46,7 @@ checks:
       = 54.67, so 30 + 54.67 = 84.67.
   - id: exploded
     label: An exploded view exists
-    exploded_views: {min: 1}
+    exploded: {min_views: 1}
 advice:
   - id: flip
     when: {fails: lid-pose}

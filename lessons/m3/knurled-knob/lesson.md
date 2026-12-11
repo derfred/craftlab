@@ -87,6 +87,6 @@ the measured volume. It is slow: about a minute to rebuild on 0.59.0.
   bound. The cylinder, chamfer and bore are exact by hand.
 - **`bbox` depends on the ridge count.** With 24 grooves one lies on each axis, so the knob
   measures 29.94 across; with 30 it measures 30.00 in Y. The size check uses tol 0.1.
-- **A slow stretch.** The diamond knurl took 55 s in `eval`; the nightly run may want a
-  per-fixture timeout key (`timeout_s`), and the web app may be too slow for it. Not graded on
+- **A slow stretch.** The diamond knurl took 55 s in `eval`; the stretch sets
+  `timeout_s: 120`, and the web app may be too slow for it. Not graded on
   the web: proposal `stretch: {runs_in: [desktop]}`.

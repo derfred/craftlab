@@ -81,12 +81,14 @@ right shape today; only the first survives the M3 change test, which the advice 
 
 - **No by-hand variant**, and `variants: [assistant]` alone; the format assumes `by-hand` is
   always there.
-- **`compare_reference` check kind.** The result must equal the M3 reference body. Proposed:
-  the checker builds `reference.json` into a copy of the learner's design (or a second design),
+- **`compare: {with: reference}`.** The result must equal the M3 reference body: the checker
+  builds `reference.json` into a copy of the learner's design (or a second design),
   and runs `inspect.compare` between the two bodies (read-only on the learner's design; the copy
   is the checker's). Needs the desktop host or headless CLI; on the web it would need a second
   design in the browser.
-- **Method as advice.** `when: {transcript: …}` is a provisional advice condition that reads the
-  Assistant transcript (`assistant.read`); see `a2/module.md`.
+- **Method as advice.** `when: {assistant_transcript: …}` reads the Assistant transcript
+  (`assistant.read`); see `a2/module.md`. The width change test is advice too (the lesson says
+  so), but an advice condition can't carry a change test's `expect`: `parameters-kept` puts it
+  inside the `change` pattern, which the format doesn't define.
 - **A step-by-step lesson with a spec.** Guided lessons have `## Steps`; this one also has a
   `## Spec` (the five edits). Both are needed.

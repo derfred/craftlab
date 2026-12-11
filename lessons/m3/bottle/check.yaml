@@ -79,7 +79,6 @@ fixtures:
   reference.json: {passes: all}
   wrong/debossed.json: {passes: [bodies, open-neck, params], fails: [volume, size, mass, taller, thicker-wall]}
   wrong/shell-first.json: {passes: [bodies, size, open-neck, params], fails: [volume, mass, taller, thicker-wall]}   # measured 44788.36
-  stretch-reference.json: {passes: stretch}          # provisional
   wrong/not-shelled.json: {passes: [bodies, size], fails: [volume, open-neck, mass, params, taller, thicker-wall]}
 stretch:
   checks:
@@ -97,3 +96,5 @@ stretch:
       material: Glass            # every body
       tol: 0.1%
       derive: 45818.66 · 2.50; the second half comes out of Split Body in Default and must be set again
+  fixtures:
+    stretch-reference.json: {passes: all}

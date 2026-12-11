@@ -36,7 +36,7 @@ scenes:
         still: true
         do:
           - open: solid.cylinder
-          - choose: {ui.operation: Join}
+          - choose: {Operation: Join}
           - fill: {ui.diameter: boss_d, ui.height: boss_h = 20 mm, ui.base_x: base_w/2, ui.base_y: base_d/2, ui.base_z: base_t}
           - ok
       - id: bore

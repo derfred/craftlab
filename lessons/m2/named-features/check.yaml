@@ -13,7 +13,7 @@ checks:
     body_names: [Support]
   - id: feature-names
     label: Features named Base, Boss and Bore
-    feature_names: {required: [Base, Boss, Bore]}
+    history: {names_include: [Base, Boss, Bore]}
   - id: params
     label: The six parameters exist and drive the model
     parameters: {required: [base_w, base_d, base_t, boss_d, boss_h, bore_d], must_drive: true}
@@ -25,7 +25,7 @@ checks:
   - id: wider
     label: "Change test: base_w 50 → 70 mm, boss still centred"
     change: {base_w: 70 mm}
-    expect: {volume: 22681.06, tol: 0.1%, same_as_reference: {tol: 0.01}, rebuild: clean}
+    expect: {volume: 22681.06, tol: 0.1%, compare: {with: reference, max_deviation: 0.01}, rebuild: clean}
     derive: 17881.06 + 20·30·8 = 22681.06; position by comparison with reference.json at base_w = 70 mm
 advice:
   - id: rename-not-rebuild

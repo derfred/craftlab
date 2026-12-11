@@ -9,6 +9,10 @@ requires: [m3.l-bracket, m5.interference, m7.plastic-case, m9.bracket-drawing, a
 runs_in: [desktop]
 start: start.json
 variants: [by-hand, assistant, reviewer]
+hand_in:
+  kind: file
+  accept: [case.3mf]
+  runs_learner_code: false
 ---
 
 ## Goal
@@ -111,18 +115,20 @@ and change-test checks.
 
 ## Format notes
 
-- `milestones:` (provisional, check.yaml): named groups of check ids, recorded separately in
+- `milestones:` (check.yaml): named groups of check ids, recorded separately in
   progress. One lesson id, several progress entries (`cap.enclosure#fits`).
-- Requirement kinds (all provisional): `overlap` (from `inspect.clearance {clearance}`: overlaps
-  only; contact allowed), `contains` (box containment with margins per side and open sides),
-  `coaxial`, `min_wall` (not available as one read-only command: proposed as sections with
+- Requirement kinds: `overlap` (from `inspect.clearance {clearance}`: overlaps only; contact
+  allowed), `contains` (box containment with margins per side and open sides), `coaxial`,
+  `thickness` (not available as one read-only command: proposed as sections with
   `inspect.section` at the box's mid-planes and the thinnest material run; not verified),
-  `drawings` (`drawing.list`, views per drawing), and `review_answer` (a parameter the agent wrote,
-  compared with the checker's own measurement).
+  `drawing_views` (`drawing.list`, views per drawing), and `answer: {param, measure}` (a review
+  parameter the agent wrote, compared with the checker's own measurement).
+- `case.3mf` is the lesson's one hand-in (`hand_in` in the front matter); everything else is
+  graded on the open design.
 - `artifact: case.3mf` is graded by inserting it into an empty design (`file.insert_mesh`) and
   measuring: one body named `Case`, volume within 0.5% of the design's `Case`, lowest point at
   z = 0. Verified on 0.59.0 with the reference: 21825.15 mm³ against 21826.51.
-- The `selection` answer needs a precise rule for "plain numbers": proposed, any numeric field in
+- The `answer: {selection}` item needs a precise rule for "plain numbers": proposed, any numeric field in
   the feature's stored definition that is a length or position and isn't an expression, ignoring
   pick points (which are always numbers).
 - The reference was verified for milestones 1, 2 and the 3MF; the drawing (`drawing.create

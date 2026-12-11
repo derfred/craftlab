@@ -1,5 +1,4 @@
 units: mm
-run_on: [angle.stl]             # provisional: the scripts read angle.stl from the lesson folder
 checks:
   - id: bodies
     label: One body
@@ -36,6 +35,7 @@ checks:
       tol: 0.05%
       cylinders:
         - {diameter: 5, axis: Y, at: [[40, 0, 10]]}
+    derive: the hole moves to x = hole_x = 40 and stays inside the 50 mm leg; the volume doesn't change
   - id: bigger-hole
     label: "Change test: hole_d 5 → 6 mm"
     change: {hole_d: 6 mm}

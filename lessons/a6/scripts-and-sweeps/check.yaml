@@ -1,8 +1,4 @@
 units: mm
-handin:
-  kind: folder
-  accept: [folder, zip]
-  files: [flange.json, flange-od100.step, answers.yaml]
 checks:
   - id: script-builds
     label: flange.json rebuilds the flange
@@ -17,14 +13,14 @@ checks:
       file: flange.json
       as: command_script
       params: {od: 100 mm}
-      expect: {volume: 56082.21, tol: 0.1%, same_as_reference: {lesson: m2.three-change-tests, tol: 0.01}, rebuild: clean}
+      expect: {volume: 56082.21, tol: 0.1%, compare: {with: lesson:m2.three-change-tests, max_deviation: 0.01}, rebuild: clean}
     derive: as m2.three-change-tests (larger-od)
   - id: step-file
     label: flange-od100.step is that flange
     artifact:
       file: flange-od100.step
       as: step
-      expect: {body_count: 1, volume: 56082.21, tol: 0.1%, same_as_reference: {lesson: m2.three-change-tests, params: {od: 100 mm}, tol: 0.01}}
+      expect: {body_count: 1, volume: 56082.21, tol: 0.1%, compare: {with: lesson:m2.three-change-tests, max_deviation: 0.01, at: {od: 100 mm}}}
     derive: π/4·(100² − 30²)·8 − 4·π·3.3²·8 = 56082.21
   - id: answer-split
     label: The first bore_d that splits the flange
@@ -37,6 +33,7 @@ checks:
     label: What the sweep itself reported
     artifact: {file: answers.yaml, as: yaml, field: sweep_reported_failures, equals: 0}
     derive: measured from inspect.parameter_sweep on 0.59.0 (summary.failed = 0 for all 11 values)
+    sanity: [0, 0]                # every sampled bore_d rebuilds (as one body or four): none fails
 advice:
   - id: inline-definitions
     when: {fails: [script-follows], passes: [script-builds]}
@@ -45,5 +42,5 @@ advice:
       or not at all. Export it from the design (Export Command Script), which writes
       parameters.add steps.
 fixtures:
-  reference.handin: {passes: all}
-  wrong/static-export.handin: {passes: [script-builds], fails: [script-follows, step-file, answer-split]}
+  reference.handin/: {passes: all}
+  wrong/static-export.handin/: {passes: [script-builds], fails: [script-follows, step-file, answer-split]}

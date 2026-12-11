@@ -12,7 +12,7 @@ checks:
       2500 + 21.46 − 100.53 = 2420.93; × 5 mm = 12104.65
   - id: on-the-drawing
     label: The part lies exactly on the drawing
-    matches_reference: {tol: 0.01}
+    compare: {with: reference, max_deviation: 0.01}
   - id: constrained
     label: The extruded sketch is fully constrained
     sketch: {of: features, dof: 0}
@@ -22,7 +22,7 @@ checks:
   - id: longer
     label: "Change test: length 80 → 100 mm, right hole stays 15 mm from the end"
     change: {length: 100 mm}
-    expect: {volume: 14104.65, matches_reference: {tol: 0.01}, tol: 0.05%, rebuild: clean}
+    expect: {volume: 14104.65, compare: {with: reference, max_deviation: 0.01}, tol: 0.05%, rebuild: clean}
     derive: 2420.93 + 20·20 = 2820.93; × 5 = 14104.65
   - id: bigger-holes
     label: "Change test: hole_d 8 → 10 mm, both holes"

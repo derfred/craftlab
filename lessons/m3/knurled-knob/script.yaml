@@ -13,7 +13,7 @@ scenes:
         caption: "Cylinder: Diameter knob_d, Height knob_h. Chamfer the top edge 1 mm."
         do:
           - open: solid.cylinder
-          - fill: {Diameter: knob_d, Height: knob_h, Body Name: Knob}
+          - fill: {ui.diameter: knob_d, ui.height: knob_h, ui.body_name: Knob}
           - ok
           - open: solid.chamfer
           - pick: {edge: {body: Knob, at: [15, 0, 15]}}

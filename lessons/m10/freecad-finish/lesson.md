@@ -105,6 +105,6 @@ Add `bore_d` as a counterbore of its own on the bottom face, Ø10 × 2 mm, and c
   that order, the spec's renames break; the nightly run catches it (`params` fails on the
   reference). A check that renames survive would key on what each `d` drives (`parameters.users`),
   not its number: proposed `parameters: {required: […], drives: {length: Profile}}`.
-- `feature_count: {type: BaseFeature, equals: 0}`: provisional kind, as in `m10.step-finish`.
+- `history: {count: {type: BaseFeature, equals: 0}}`, as in `m10.step-finish`.
 - `start: file:start.FCStd` as in `m10.step-finish`. In the web app a `.FCStd` opens through the
   same reader (cadmpeg); this needs confirming on the wasm build.

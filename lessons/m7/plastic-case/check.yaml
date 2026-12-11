@@ -8,10 +8,10 @@ checks:
     plastic_rule: {bodies: [Base, Lid], rule: ABS 2mm, thickness: 2}
   - id: bosses
     label: Four bosses
-    feature_count: {kind: plastic.boss, count: 4}
+    history: {count: {type: plastic.boss, equals: 4}}
   - id: snaps
     label: Two snap fits on the lid
-    feature_count: {kind: plastic.snap_fit, count: 2}
+    history: {count: {type: plastic.snap_fit, equals: 2}}
   - id: fit
     label: The shut case has no interference
     interference: {bodies: [Base, Lid], count: 0}
@@ -44,7 +44,7 @@ checks:
     change: {L: 100 mm}
     expect:
       rebuild: clean
-      volumes: {Base: 25094.55, Lid: 13149.80}
+      body_volumes: {Base: 25094.55, Lid: 13149.80}
       tol: 0.05%
       interference: {bodies: [Base, Lid], count: 0}
     derive: >-

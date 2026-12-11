@@ -10,6 +10,10 @@ spec_from: m3.l-bracket
 runs_in: [web, desktop]
 start: start.json
 variants: [by-hand, assistant]
+hand_in:
+  kind: file
+  accept: ["*.pdf"]
+  runs_learner_code: false
 ---
 
 ## Goal

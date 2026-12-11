@@ -80,7 +80,7 @@ Add a third slot on the centre line, running along X, 20 mm long, and keep every
 
 ## Format notes
 
-- `matches_reference` inside a change test is what catches the slot that grows one way: the
+- `compare: {with: reference}` inside a change test is what catches the slot that grows one way: the
   volume, the bounding box and the face count are all the same as the reference's
   (wrong/slot-grows-one-way.json). Verified with `inspect.compare`: "identical within 0.01 mm"
   for the reference, "4 regions differ by more than 0.01 mm" for the wrong fixture at

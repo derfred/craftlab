@@ -9,6 +9,10 @@ requires: [m2.parametric-plate]
 runs_in: [web, desktop]
 start: blank
 variants: [by-hand, assistant]
+hand_in:
+  kind: folder
+  accept: [box-bottom.dxf, box-front.dxf, box-back.dxf, box-left.dxf, box-right.dxf]
+  runs_learner_code: false
 ---
 
 ## Goal
@@ -103,12 +107,12 @@ and Slot** (2 tabs). Put it in the timeline before the finger joints. Not graded
   a path, which is read-only and headless and returns the DXF text, and it counts the entities
   and measures the extent per layer. `artifact` with `same_as` checks the learner's hand-in
   against the same export (see m7.sheet-chassis).
-- `artifact` takes a list of files here, one per plate. The format doc shows one file per
-  artifact.
+- `artifact: {as: dxf, files}` takes a list of files here, one per plate. The format doc shows one
+  file per artifact; `hand_in` in the front matter is a folder.
 - `flat_pattern` on a converted plate gives `flat_size_mm: [w, h, thickness]`. The third number
   is used to check the thickness after the `t` change.
 - Limit (0.59.0): Tab and Slot on a bottom that is already finger-jointed fails with "tab and
   slot: plate_contact: plane section: a section that does not close". It works when it comes
   first in the timeline. That is why the stretch says so.
-- `body_names` lists the bodies that must exist, by name. It is a provisional key, stronger than
-  `body_count`.
+- `body_names` lists the bodies that must exist, by name: its own item (`body-names`), stronger
+  than `body_count`.

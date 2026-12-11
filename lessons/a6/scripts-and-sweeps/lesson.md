@@ -9,6 +9,10 @@ requires: [m2.three-change-tests, a5.bridged-and-headless]
 runs_in: [desktop]
 start: start.json
 variants: [by-hand]
+hand_in:
+  kind: folder                # uploaded as a folder or a zip
+  accept: [flange.json, flange-od100.step, answers.yaml]
+  runs_learner_code: true     # the checker runs flange.json
 ---
 
 ## Goal
@@ -81,17 +85,18 @@ the sweep, and add it to your folder as `sweep-bodies.sh` (or `.py`).
 
 ## Format notes
 
-- **Artifact checks** (proposal, used here and in a6.variant-family): check.yaml gets a
-  `handin:` block (what the learner hands in: `kind: folder | file | git`, the files it must
-  hold), and `artifact:` check items. An `artifact` item names a `file` and how to read it
+- **Artifact checks** (used here and in a6.variant-family): the front matter's `hand_in` says
+  what the learner hands in (`kind: folder | file | git`, the files it must hold), and check.yaml
+  has `artifact:` check items. An `artifact` item names a `file` and how to read it
   (`as: command_script | design | step | csv | yaml | text | executable`), then either the
-  usual check keys (`expect` with `volume`, `same_as_reference` …, and `params` for `--param`),
+  usual check keys (`expect` with `volume`, `compare` …, and `params` for `--param`),
   or file-level keys (`field` + `equals` for yaml, `contains` for text, `run` + `exit`).
   Everything is graded by running `solidcraft-cli` on the handed-in files, never by opening
   the learner's app.
 - Fixtures for artifact lessons are folders: `reference.handin/`, `wrong/<name>.handin/`.
-- `same_as_reference` for a STEP file: insert the STEP into an empty design, insert the
-  reference at the same parameters, compare with `inspect.compare`.
+- `compare: {with: lesson:m2.three-change-tests}` for a STEP file: insert the STEP into an empty
+  design, insert the reference at od = 100 mm, compare with `inspect.compare`. `at: {od: 100 mm}` sets the reference's
+  parameter values (a STEP has none of its own).
 - Where checks run: the web app can't run `solidcraft-cli` or read a folder, so artifact checks
   run in the desktop host (local) or a checker service. `runs_in: [desktop]` here only means
   "not in the browser"; the lesson needs a terminal, not the desktop app. Proposal: `runs_in`

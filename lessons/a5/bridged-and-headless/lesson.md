@@ -9,6 +9,10 @@ requires: [a5.connect-agent, a3.spec-to-part]
 runs_in: [desktop]
 start: blank
 variants: [assistant]
+hand_in:
+  kind: file
+  accept: [pillow-block.json]
+  runs_learner_code: true     # the checker runs the script
 ---
 
 ## Goal
@@ -53,8 +57,8 @@ as `pillow-block.sc`.
 writes the command script that rebuilds it to `pillow-block.json`. Hand in that file.
 
 The check grades the open design, then runs `pillow-block.json` on its own machine, headless, and
-grades that result the same way, change tests included. The two parts must match: same volume
-within 0.01%, same box, same faces.
+grades that result the same way, change tests included. The two parts must match: no point of
+one more than 0.01 mm from the other.
 
 (Spec drawing not drawn yet: front view with the boss, bore and `axis_h`; top view with the bolt
 holes at `bolt_pitch`.)
@@ -92,15 +96,23 @@ step, so the pick misses its edge at another size. This part has no picks for th
 Not graded here. Try it: give the headless agent your bridged `pillow-block.sc` with
 `solidcraft-cli mcp --headless --in pillow-block.sc` and ask which positions are numbers.
 
+## Hand in
+
+`pillow-block.json`, the command script from Part 2. Keep `pillow-block.sc` open in the app for
+Part 1.
+
 ## Format notes
 
-- Two sources in one check: `on: open_design` (the bridged result, through the host) and
-  `on: {artifact: pillow-block.json, build: run}` (the checker runs the handed-in script headless
-  and saves it, then grades the saved design, change tests included). Both provisional. A check
-  set can be named once and applied to both (`apply_to`).
-- `same_part` (provisional): compares the two results' volume, bbox and face types. A stricter
-  version inserts one result into a copy of the other (`component.insert_design` with `document`)
-  and runs `inspect.compare`, which reports `identical` within 0.01 mm.
+- Two sources in one check: the open design (the bridged result, through the host; the default)
+  and `on: {artifact: pillow-block.json, build: run}` (the checker runs the handed-in script
+  headless and saves it, then grades the saved design, change tests included). The check set is
+  named once and applied to both. `on` is quoted in check.yaml: bare, YAML 1.1 reads it as `true`.
+- `same-part` is `compare: {with: artifact:pillow-block.json}`: the checker inserts one result
+  into a copy of the other (`component.insert_design` with `document`) and runs
+  `inspect.compare`, which reports `identical` within 0.01 mm. The draft's looser volume, bbox
+  and face-type comparison is dropped.
+- `wrong/headless-differs.json` is graded as the hand-in with reference.json as the open design;
+  the fixture names it with `with_open_design` (the opposite of `with_artifact`).
 - Why a script and not a headless `.sc`: a `.sc` saved by the bridged app and one saved headless
   can't be told apart, so a handed-in `.sc` doesn't prove the second run happened. A script that
   rebuilds on the checker does, and it is the useful habit.

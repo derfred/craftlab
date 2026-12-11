@@ -2,10 +2,11 @@ units: mm
 checks:
   - id: width
     label: width is 100 mm
-    parameters: {values: {width: 100 mm}, tol: 0.001}     # provisional: values, not only names
+    parameters: {values: {width: 100 mm}}
+    tol: 0.001
   - id: marker
     label: The marker is after step 5 (Holes); Boss and Bore are rolled back
-    timeline: {marker: 5, rolled_back: [Boss, Boss, Bore, Bore]}   # provisional kind
+    history: {marker: 5, rolled_back: [Boss, Boss, Bore, Bore]}
   - id: volume
     label: Volume 38,948.53 mm³ (no boss yet)
     volume: 38948.53

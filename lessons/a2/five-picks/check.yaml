@@ -32,22 +32,24 @@ checks:
     derive: as m3.l-bracket; the start has 16
   - id: same-as-m3
     label: The same part as the M3 bracket
-    compare_reference: {reference: reference.json, body: Bracket, max_deviation: 0.01}
+    compare: {with: reference, body: Bracket, max_deviation: 0.01}
     derive: inspect.compare against the reference body built in a copy; no region beyond 0.01 mm
 advice:
   - id: parameters-kept
-    when: {change: {width: 80 mm}, fails: {volume: 33243.82, tol: 0.05%}}
+    # advice can't run a change test with its own expect (and the lesson says it isn't graded):
+    # the change kind as a condition, its expect inside the pattern, holds when the copy misses it
+    when: {change: {width: 80 mm, expect: {volume: {not: 33243.82}, tol: 0.05%}}}
     say: >-
       The shape is right, but at width = 80 mm it isn't the M3 bracket any more: an edit typed a
       number where the agent should have used a parameter (or a mirror was replaced by a copy).
       Ask the agent which values it typed.
   - id: pills-used
-    when: {transcript: {user_messages_without_pills: ">0"}}
+    when: {assistant_transcript: {user_messages: {without_pills: ">0"}}}
     say: >-
       Some of your messages named their targets in words. That worked, but try the same edit with
       @ picks: it is faster to write and the agent doesn't have to search.
   - id: coordinates-typed
-    when: {transcript: {user_messages_matching: "\\[?-?\\d+(\\.\\d+)?\\s*,\\s*-?\\d+(\\.\\d+)?\\s*,\\s*-?\\d+"}}
+    when: {assistant_transcript: {user_messages: {matching: "\\[?-?\\d+(\\.\\d+)?\\s*,\\s*-?\\d+(\\.\\d+)?\\s*,\\s*-?\\d+"}}}
     say: A message gave coordinates. A pill carries the place itself; leave the numbers out.
 fixtures:
   reference.json: {passes: all}

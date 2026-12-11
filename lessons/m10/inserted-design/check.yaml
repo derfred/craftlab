@@ -1,5 +1,4 @@
 units: mm
-assets: [fan40.sc]              # provisional: built from assets/fan40.json, placed next to the design
 checks:
   - id: plate-volume
     label: Plate volume 5,318.27 mm³

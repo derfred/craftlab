@@ -9,6 +9,10 @@ requires: [m2.parametric-plate]
 runs_in: [desktop]
 start: start.json
 variants: [by-hand]
+hand_in:
+  kind: git
+  accept: [cover.sc, .gitattributes, answer.txt]
+  runs_learner_code: false
 ---
 
 ## Goal
@@ -38,8 +42,6 @@ as one very long line; for designs with imports keep `.sc` and use textconv.
 6. Run `git diff HEAD~1 HEAD -- cover.sc`. Copy the two lines that show the parameter's
    `"expr"` changing into `answer.txt`, and commit it.
 
-Hand in the `cover-plate` folder (on the desktop, the lesson viewer's **Hand in folder** button).
-
 ## Spec
 
 The hand-in is a git repository in which:
@@ -65,11 +67,17 @@ prints "Binary files differ".
 
 [Watch the diff before and after textconv](script:hint-diff)
 
+## Hand in
+
+Hand in the `cover-plate` folder, a git repository (on the desktop, the lesson viewer's **Hand in
+folder** button).
+
 ## Format notes
 
 - An artifact lesson: nothing is graded in the design. `check.yaml` uses `artifact` items
-  (provisional shape: `artifact: {kind: git_repo, path}` with sub-checks `file_matches`,
-  `commits_touching`, `at_revision`, `textconv_diff_matches`). The checker computes the textconv
+  (`artifact: {as: git}` with sub-checks `file_matches`, `commits_touching`, `at_revision`,
+  `textconv_diff_matches`; the sub-check keys are still provisional).
+  `read-diff` is a `self_check`: ticked by the learner, never graded. The checker computes the textconv
   diff itself (`solidcraft-cli textconv` on both revisions, then diff), so it doesn't depend on the
   learner's git config.
 - The fixtures are shell scripts that build a hand-in folder (`reference.sh OUT`,

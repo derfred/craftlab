@@ -1,0 +1,146 @@
+# The check kinds, as data. docs/checker-requirements.md explains them; tools/lint-lessons.rb
+# enforces them on every check.yaml, and the checker reads the same file.
+#
+# Per kind:
+#   mechanism  live | copy | analysis | app | outside  (how the checker reaches the answer)
+#   cost       instant | seconds | long
+#   forms      the value's allowed YAML shapes: number, string, bool, list, keys (a mapping
+#              with only the keys in `keys`), map (a mapping with any keys: names → values)
+#   keys       the keys a `keys` form may use
+#   companions other kinds allowed in the same item, as arguments to this one
+#   expect     checks: `expect` holds check kinds (and `rebuild`, `tol`), checked on the
+#              changed or selected design (a nested kind with result fields carries its own
+#              `expect`, e.g. plot: {study, joint, expect: {range: 16}}); a list: `expect` holds these result fields;
+#              absent: the kind takes no `expect`
+
+version: 1
+
+# Keys any check item may have besides its one kind.
+modifiers:
+  id: stable; never reused for a different check
+  label: shown to the learner
+  tol: relative ("0.1%") or absolute in the quantity's unit; inside `expect`, a map per kind
+  derive: how the target was worked out; required for numeric targets
+  sanity: "[low, high] bounds for a measured target"
+  note: for authors; not shown
+  body: the body selector the kind measures (see selectors)
+  orientation: "bbox only: any (sorted sizes) or axes (x, y, z as given; the default)"
+  expect: see each kind
+  timeout_s: per-item time limit for seconds and long kinds
+  budget_s: SolidCraft's own budget for analyses that can be truncated
+
+# Body selectors, the value of `body:` (on the item, or inside a kind's keys).
+selectors:
+  - "<name>: a body by name"
+  - "{name: <name>}"
+  - "{closed: true} | {surface: true}"
+  - "{created_by: <command>}: every body a feature of that command made"
+  - "{occurrence: <occurrence>}: a placed component, e.g. Lid:1"
+  - "each: true (next to a selector): the target holds for each selected body"
+
+kinds:
+  # ── live: read-only on the open design ─────────────────────────────────────────────────
+  body_count:   {mechanism: live, cost: instant, forms: [number, keys], keys: [solid, surface]}
+  volume:       {mechanism: live, cost: instant, forms: [number, keys], keys: [value, body, tol]}
+  area:         {mechanism: live, cost: instant, forms: [number, keys], keys: [value, body, tol]}
+  mass:         {mechanism: live, cost: instant, forms: [number, keys], keys: [value, body, tol], companions: [material],
+                 note: "grams; `material` next to it is set on the copy first, so the mass doesn't depend on the learner's material"}
+  material:     {mechanism: live, cost: instant, forms: [string, map], note: "a name, or body name → material name"}
+  bbox:         {mechanism: live, cost: instant, forms: [list, keys], keys: [min, max, body],
+                 note: "[x, y, z] sizes, or placed {min, max}; null in a coordinate means any"}
+  center_of_mass: {mechanism: live, cost: instant, forms: [keys], keys: [at, body, tol]}
+  face_types:   {mechanism: live, cost: instant, forms: [keys], keys: [plane, cylinder, cone, sphere, torus, bspline, mesh, other]}
+  faces:        {mechanism: live, cost: instant, forms: [number]}
+  closed:       {mechanism: live, cost: instant, forms: [string, bool], note: "the named body (or every body: true) is a closed solid"}
+  body_names:   {mechanism: live, cost: instant, forms: [list, keys], keys: [include, equals, component_not]}
+  body_volumes: {mechanism: live, cost: instant, forms: [map], note: "body name → volume"}
+  rebuild:      {mechanism: live, cost: instant, forms: [string], values: [clean, no_failures]}
+  parameters:   {mechanism: live, cost: instant, forms: [keys], keys: [required, must_drive, values, unit, ranges]}
+  change:       {mechanism: live, cost: seconds, forms: [map], expect: checks,
+                 note: "parameter → new value; on the scratch copy when expect uses anything but volume, mass, body_count, rebuild"}
+  sketch:       {mechanism: live, cost: instant, forms: [keys], keys: [of, name, dof]}
+  sketch_profile: {mechanism: live, cost: instant, forms: [keys], keys: [of, name, area, holes, tol]}
+  holes:        {mechanism: live, cost: instant, forms: [keys], keys: [count, diameter, through, depth, centres]}
+  threads:      {mechanism: live, cost: instant, forms: [keys], keys: [count, designation, internal, axis, axis_point, span_from_free_end]}
+  cylinders:    {mechanism: live, cost: instant, forms: [list], note: "each {diameter, axis, at}"}
+  coaxial:      {mechanism: live, cost: instant, forms: [keys], keys: [body, with, with_diameter, diameter, count, tol, also_diameter_smaller_than]}
+  history:      {mechanism: live, cost: instant, forms: [keys],
+                 keys: [names, names_include, present, absent, count, feature, folders, marker, rolled_back, redo],
+                 note: "the timeline. A check only where the history is the outcome; otherwise advice"}
+  unchanged:    {mechanism: live, cost: seconds, forms: [keys], keys: [from, compare, ignore],
+                 note: "from: start (default); compare: any of script, parameters, shape (default all); ignore: e.g. parameter:answer_*, parameter_comments"}
+  answer:       {mechanism: live, cost: instant, forms: [keys],
+                 keys: [param, value, measure, unit, tol, finding, findings, selection],
+                 note: "answer/review parameters (param + value or measure), review-convention findings (finding, findings), or a named selection (selection)"}
+  config:       {mechanism: live, cost: seconds, forms: [keys], keys: [table, row, rows, expect_each, tol], expect: checks,
+                 note: "table: the configuration table's shape; row: one row's values, checked with expect; rows: all"}
+  clouds:       {mechanism: live, cost: instant, forms: [keys], keys: [count]}
+  self_check:   {mechanism: app, cost: instant, forms: [bool], note: "ticked by the learner, kept with progress, never graded"}
+
+  # ── copy: a scratch copy the checker may change ───────────────────────────────────────
+  compare:      {mechanism: copy, cost: seconds, forms: [keys], keys: [with, body, at, max_deviation],
+                 note: "with: reference | start | <file in the lesson> | lesson:<id> | artifact:<file>; at: the other design's parameter values (default: the same as this design's)"}
+  config_probe: {mechanism: copy, cost: seconds, forms: [keys], keys: [row, activate], expect: checks}
+
+  # ── analysis: read-only, managed ──────────────────────────────────────────────────────
+  interference: {mechanism: analysis, cost: seconds, forms: [keys], keys: [bodies, count, study, occurrences, samples]}
+  clearance:    {mechanism: analysis, cost: seconds, forms: [keys], keys: [pair, min]}
+  overlap:      {mechanism: analysis, cost: seconds, forms: [keys], keys: [a, b, max_volume]}
+  contains:     {mechanism: analysis, cost: instant, forms: [keys], keys: [outer, inner, margin, open, axes, reach_top_of]}
+  draft:        {mechanism: analysis, cost: instant, forms: [keys], keys: [body, pull, min_deg, max_deg, faces]}
+  continuity:   {mechanism: analysis, cost: seconds, forms: [keys], keys: [body, edges, edges_at, min_order, seams]}
+  machinability: {mechanism: analysis, cost: seconds, forms: [keys], keys: [params, errors, warnings]}
+  thickness:    {mechanism: analysis, cost: seconds, forms: [keys], keys: [body, min, max]}
+  cloud_deviation: {mechanism: analysis, cost: seconds, forms: [keys], keys: [cloud, body, tolerance],
+                 expect: [rms_mm, max_abs_mm, within_tolerance_fraction]}
+  links:        {mechanism: analysis, cost: instant, forms: [keys], keys: [count, file, found, all_found, none_changed],
+                 note: "linked component files (component.links); joint couplings are `couplings`"}
+
+  # mechanism
+  components:   {mechanism: analysis, cost: instant, forms: [keys], keys: [required]}
+  grounded:     {mechanism: analysis, cost: instant, forms: [keys], keys: [exactly, component, min]}
+  joints:       {mechanism: analysis, cost: instant, forms: [list, keys], keys: [count, distance],
+                 note: "a list of {name, type, limits, effort, velocity}, or {count: {revolute: n, …}}, or {distance: {a, b, equals}}"}
+  couplings:    {mechanism: analysis, cost: instant, forms: [list], note: "each {a, b, coupling: gear | cam | screw | …, ratio, pitch}"}
+  gear_ratio:   {mechanism: analysis, cost: instant, forms: [keys], keys: [a, b, ratio, centre_distance],
+                 note: "the coupling's ratio, and/or pitch diameters that add up to 2 × centre_distance"}
+  dof:          {mechanism: analysis, cost: instant, forms: [map], note: "occurrence → degrees of freedom"}
+  joints_solved: {mechanism: analysis, cost: instant, forms: [bool]}
+  joint_value:  {mechanism: analysis, cost: instant, forms: [keys], keys: [joint, value]}
+  study:        {mechanism: analysis, cost: instant, forms: [keys], keys: [name, steps, keys, joint, sweep]}
+  trace:        {mechanism: analysis, cost: seconds, forms: [keys], keys: [occurrence, point, study, joint, from, to, samples, kept],
+                 expect: [end, stopped, stopped_at, stopped_by, path, compare],
+                 note: "kept: {sketch} checks the trace was kept as that sketch instead"}
+  plot:         {mechanism: analysis, cost: seconds, forms: [keys], keys: [study, joint, samples], expect: [values, range]}
+  contact_sets: {mechanism: analysis, cost: instant, forms: [keys], keys: [enabled, sets]}
+  sweep:        {mechanism: analysis, cost: seconds, forms: [keys], keys: [joint, from, to, step, contact_sets],
+                 expect: [end, stopped, stopped_at, stopped_by]}
+  motion_clear: {mechanism: analysis, cost: long, forms: [keys], keys: [study, samples, skip_within]}
+  exploded:     {mechanism: analysis, cost: instant, forms: [keys], keys: [min_views, moves_all_free_occurrences]}
+
+  # fabrication
+  flat_pattern: {mechanism: analysis, cost: seconds, forms: [list, keys], keys: [body, size, thickness, tol, bends, order, perforations, hardware, beads]}
+  sheet_rule:   {mechanism: analysis, cost: instant, forms: [keys], keys: [body, thickness, k_factor, bend_radius]}
+  dxf:          {mechanism: analysis, cost: seconds, forms: [list, keys]}
+  plastic_rule: {mechanism: analysis, cost: seconds, forms: [keys], keys: [bodies, rule, thickness]}
+  welds:        {mechanism: analysis, cost: instant, forms: [keys], keys: [count, status, type]}
+
+  # output
+  drawing_views: {mechanism: analysis, cost: instant, forms: [keys], keys: [drawing, min, views_of, min_views], expect: [base, projected]}
+  drawing_dimensions: {mechanism: analysis, cost: instant, forms: [keys], keys: [drawing], expect: [includes, coverage]}
+  drawing_check: {mechanism: analysis, cost: seconds, forms: [keys], keys: [drawing], expect: [findings, coverage]}
+  title_block:  {mechanism: analysis, cost: instant, forms: [keys], keys: [drawing],
+                 expect: [identification_number, material, finish, legal_owner, title, revision]}
+  appearance:   {mechanism: analysis, cost: instant, forms: [keys], keys: [body], expect: [name, pbr]}
+  render_setup: {mechanism: analysis, cost: instant, forms: [keys], keys: [name], expect: [width, height]}
+  print_faces:  {mechanism: analysis, cost: instant, forms: [keys], keys: [body], expect: [all_set]}
+  gdt:          {mechanism: outside, cost: seconds, forms: [keys], keys: [drawing, read], expect: [letters, includes, findings]}
+
+  # ── app: desktop state outside the design ─────────────────────────────────────────────
+  assistant:    {mechanism: app, cost: instant, forms: [keys], keys: [state, agent]}
+  assistant_reply: {mechanism: app, cost: instant, forms: [keys], keys: [prompt_contains, matches]}
+  assistant_transcript: {mechanism: app, cost: instant, forms: [keys], keys: [user_messages, changes]}
+
+  # ── outside: hand-ins ─────────────────────────────────────────────────────────────────
+  artifact:     {mechanism: outside, cost: seconds, forms: [keys], open: true,
+                 note: "a handed-in file, folder or repository; `as` says what it is, the other keys are checked loosely until the hand-in kinds are specified", expect: open}

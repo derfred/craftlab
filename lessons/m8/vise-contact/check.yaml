@@ -25,7 +25,7 @@ checks:
     joints_solved: true
   - id: screw
     label: A screw coupling of 2 mm per turn
-    links: [{a: Screw turn, b: Jaw slide, coupling: screw, pitch: 2}]
+    couplings: [{a: Screw turn, b: Jaw slide, coupling: screw, pitch: 2}]
     tol: 0.001
   - id: jaw-travel
     label: Five turns close the jaw 10 mm

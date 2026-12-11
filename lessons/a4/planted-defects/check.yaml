@@ -14,25 +14,30 @@ units: mm
 checks:
   - id: found-tab-sketch
     label: Finds the under-constrained tab sketch
-    finding:
-      kinds: [under-constrained-sketch, fragile-reference, not-parametric]
-      items_any: [{feature: 6, name: TabSketch}, {feature: 7, name: Tab}]
+    answer:
+      finding:
+        kinds: [under-constrained-sketch, fragile-reference, not-parametric]
+        items_any: [{feature: 6, name: TabSketch}, {feature: 7, name: Tab}]
   - id: found-corner-hole
     label: Finds the corner hole that leaves the plate inside the length range
-    finding:
-      kinds: [fragile-reference, not-parametric, parameter-range]
-      items_any: [{feature: 5, name: CornerHole}]
+    answer:
+      finding:
+        kinds: [fragile-reference, not-parametric, parameter-range]
+        items_any: [{feature: 5, name: CornerHole}]
   - id: found-pilot
     label: Finds the motor pilot's interference and its cause
-    finding:
-      kinds: [interference, not-parametric]
-      items_any: [{body: Motor}, {body: Mount}, {feature: 2, name: PilotHole}, {feature: 9, name: MotorPilot}]
+    answer:
+      finding:
+        kinds: [interference, not-parametric]
+        items_any: [{body: Motor}, {body: Mount}, {feature: 2, name: PilotHole}, {feature: 9, name: MotorPilot}]
   - id: well-formed
     label: Findings follow the convention; at most two match nothing
-    findings: {max_unmatched: 2, max_items_each: 4, note_each: true, min_count: 1}
+    answer: {findings: {max_unmatched: 2, max_items_each: 4, note_each: true, min_count: 1}}
   - id: unchanged
     label: The review changed nothing in the design
-    unchanged_from: start
+    unchanged: {from: start}
+  - id: same-volumes
+    label: Each body's volume is the start's
     body_volumes: {Mount: 35163.44, Motor: 56558.09, Dowel: 237.58}
     tol: 0.01%
     derive: >-
@@ -41,6 +46,6 @@ checks:
       Motor: π·21²·40 + π·11²·3 = 55417.69 + 1140.40 = 56558.09; Dowel: π·2.75²·10 = 237.58
 fixtures:
   reference.json: {passes: all}
-  wrong/two-of-three.json: {passes: [found-tab-sketch, found-pilot, well-formed, unchanged], fails: [found-corner-hole]}
-  wrong/fixed-instead.json: {passes: [], fails: [found-tab-sketch, found-corner-hole, found-pilot, well-formed, unchanged]}
-  wrong/shotgun.json: {passes: [found-tab-sketch, found-corner-hole, unchanged], fails: [found-pilot, well-formed]}
+  wrong/two-of-three.json: {passes: [found-tab-sketch, found-pilot, well-formed, unchanged, same-volumes], fails: [found-corner-hole]}
+  wrong/fixed-instead.json: {passes: [], fails: [found-tab-sketch, found-corner-hole, found-pilot, well-formed, unchanged, same-volumes]}
+  wrong/shotgun.json: {passes: [found-tab-sketch, found-corner-hole, unchanged, same-volumes], fails: [found-pilot, well-formed]}

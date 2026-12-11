@@ -199,12 +199,27 @@ Translations: `script.<lang>.yaml` holds `{<scene>.<step id>: caption}` only.
 
 ## Status and what the recorder must check
 
-- **Handle names are partly guessed.** About a third of the `dialog:` field names in the drafts
-  come from the docs or the source; the rest are plausible guesses and are marked `(guess)` in
-  comments. Before the first recording run, the recorder needs a `--dry-run` that opens each
-  dialog a script uses and compares every handle against `ui.handles`. A per-release handle
-  inventory (`ui.handles` dumped for every dialog) would let the linter catch renamed handles
-  without recording anything.
+- **The handle inventory.** `tools/handle-inventory.mjs` starts the desktop app on a private X
+  display, walks every ribbon tab and panel (in a sketch too), opens the panels the scripts use
+  and the dialog of every command the scripts open or the ribbon shows, and writes
+  `lessons/handles/solidcraft-<version>.json` (`ui.handles` names, per dialog). It takes about
+  20 minutes and restarts the app when a command leaves it in a state Escape can't undo. The
+  linter then checks every script against the newest inventory: `open:` commands are on the
+  ribbon (as a button, or a panel's menu row), `fill`/`choose`/`check` fields exist in that
+  command's dialog, raw targets exist, and `expect:` uses check kinds. Run with
+  `SOLIDCRAFT_APP=<desktop binary>`; Linux needs `libxkbcommon-x11` and `libxcb-xkb` (point
+  `SOLIDCRAFT_LD_LIBRARY_PATH` at them if they aren't installed).
+- **What the inventory can't see.** It records each dialog as it first opens. Fields that appear
+  only after a choice or a pick (the Hole dialog's `Distance 1` once a face is picked, a joint's
+  `Min`/`Max` once limits are on, the configuration table's rule editor) show as *unknown* until
+  a dry run replays the scripts. Drawing commands (the drawing workspace's ribbon), the File menu
+  and the render workspace aren't walked yet, so their `open:` lines are flagged as "not on the
+  ribbon" although they may be. With 0.59.0: 597 `open:` lines (76 flagged), 695 dialog fields
+  (310 unknown after fixing the 49 that were only label-versus-key mismatches), 287 raw targets
+  (97 unknown).
+- **Next: a dry run.** The recorder without video: replay each script in the app, resolve every
+  target, and fail at the first one that doesn't exist. That settles the unknown fields and is
+  the recorder's core anyway.
 - **The web app** draws the same interface, so the same scripts should replay in the embedded
   web app through `window.solidcraft.request`. Not tried; the recorder targets the desktop app
   first.

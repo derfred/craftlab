@@ -9,6 +9,10 @@ requires: [m2.bolt-family, a3.spec-to-part, a5.bridged-and-headless, a6.variant-
 runs_in: [desktop]
 start: blank
 variants: [assistant, reviewer]
+hand_in:
+  kind: git
+  accept: [family.sc, "ci/accept*"]
+  runs_learner_code: true     # the checker runs ci/accept
 ---
 
 ## Goal
@@ -102,19 +106,22 @@ review_rows = the number of rows. Select nothing.
 
 ## Format notes
 
-- Hand-in is a repository (`artifact: {kind: git_repo}`, as in `m10.designs-in-git`).
-- **Mutation testing** (provisional kind `catches_mutants`): the checker applies each script in
+- Hand-in is a repository (`hand_in: {kind: git}` in the front matter, as in
+  `m10.designs-in-git`).
+- **Mutation testing** (`catches_mutants` inside an `artifact` item, whose keys are still loose): the checker applies each script in
   `mutants/` to a copy of the learner's `family.sc` (`solidcraft-cli run mutants/x.json --in
   family.sc --save mut.sc`) and runs the learner's `ci/accept` on it; a pass is a non-zero exit.
   This grades the learner's checks without the checker judging their code. The mutants are
   written against the spec's row names, which the spec fixes for this reason.
 - Running learner code: `ci/accept` is the learner's own program, so the checker runs it sandboxed
-  (no network, a time limit, only `solidcraft-cli` and an interpreter). The format needs a way to
-  say that (`runs_learner_code: true`).
+  (no network, a time limit, only `solidcraft-cli` and an interpreter): `runs_learner_code:
+  true` in `hand_in`.
 - `handin-reference/` is the reference hand-in without `family.sc`, which is built from
   `reference.json`. `wrong/weak-accept/` replaces only `ci/accept.py`; `wrong/five-rows.json`
-  replaces only the design.
-- "Built mostly by an agent" can't be checked; it's a self-assessment item. The CI file is checked
+  replaces only the design. Fixtures say this with `as: family.sc` and `with_artifact:
+  handin-reference/`; the overlay of `wrong/weak-accept/` on that pair has no fixture key, so it
+  is a `note`.
+- "Built mostly by an agent" can't be checked; it's a `self_check` item. The CI file is checked
   for existence and for naming `ci/accept`; it isn't run (the workflow installs the PyPI package
   `solidcraft`, whose command is `solidcraft`, hence `SOLIDCRAFT_CLI=solidcraft`; not verified).
 - Overlaps A6 (`a6.variant-family`, another group): A6 teaches CI; this capstone grades it.

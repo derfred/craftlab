@@ -31,7 +31,7 @@ scenes:
           - open: solid.extrude
           - pick: {input: Profiles, target: {world: [0, 0, 10]}}
           - choose: {Operation: Cut}
-          - fill: {ui.distance: depth = 4}
+          - fill: {Distance: depth = 4}
           - choose: {Direction: Reverse}
           - ok
       - id: follow

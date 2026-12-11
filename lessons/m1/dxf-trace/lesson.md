@@ -9,7 +9,7 @@ requires: [m1.gasket]
 runs_in: [web, desktop]
 start: blank
 variants: [by-hand, assistant]
-assets: [bracket.dxf]       # provisional: a file the learner downloads and uses
+assets: [bracket.dxf]
 ---
 
 ## Goal
@@ -88,7 +88,7 @@ paths come in as splines: look at what Inspect Sketch says about them.
 
 ## Format notes
 
-- `assets:` (provisional): files that ship with the lesson for the learner to download or that
+- `assets:`: files that ship with the lesson for the learner to download or that
   the page offers to insert. The web app reads files from the browser's virtual file system, so
   the page has to put bracket.dxf there (or offer "Insert the DXF" as a page action).
 - reference.json and the wrong fixtures carry the DXF inline (`sketch.insert_dxf {text}`), so the

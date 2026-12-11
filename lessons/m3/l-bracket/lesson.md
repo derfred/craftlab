@@ -7,7 +7,7 @@ minutes: 35
 skills: [extrude from a profile sketch, concentric bend fillets, rib, hole positions as expressions, mirror, chamfer]
 requires: [m2.parametric-plate]
 runs_in: [web, desktop]
-start: blank
+start: {by-hand: blank, reviewer: wrong/holes-typed.json}
 variants: [by-hand, reviewer]
 ---
 
@@ -101,9 +101,8 @@ the first so they follow `width`.
 - **New check kinds:** `holes` (from `inspect.holes`: count, diameter, through, centres) and
   `mass` with `material`. The hole positions are what the `width` change test is really about:
   the volume is the same whether or not the holes follow.
-- **Reviewer variant starts from a wrong fixture.** The format has one `start` per lesson. Used a
-  provisional `variants.reviewer.start: wrong/holes-typed.json` in check.yaml and the same file
-  as the start of the reviewer section. Proposal: `start` may be a map per variant.
+- **Reviewer variant starts from a wrong fixture:** `start: {by-hand: blank, reviewer:
+  wrong/holes-typed.json}` in the front matter, the format's per-variant start.
 - **Shared part.** A3 (`a3.spec-to-part`) and M9 reuse this spec and its parameter names. There
   is no way to say "this spec is shared"; proposal: `spec_of: m3.l-bracket` in their front matter
   so a change here shows up as a lint warning there.

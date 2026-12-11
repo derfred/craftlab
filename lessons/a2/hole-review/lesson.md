@@ -79,7 +79,6 @@ proposing it, say "propose it for review first" and undo its message.
 ## Format notes
 
 - **Self-assessed step.** Show in model changes nothing in the design, so the check can't see
-  it. Added a provisional `self_assess` item to check.yaml (a tick box the learner sets, stored
-  with progress, never failing the lesson).
+  it: a `self_check` item (a tick box the learner sets, stored with progress, never graded).
 - **The review card's handles** are `agent_chat:hole_review:{x,y,z,diameter,depth}` and
   `agent_chat:hole_review:apply` in the source; used as script targets.

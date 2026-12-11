@@ -2,7 +2,7 @@ units: mm
 checks:
   - id: local-agent
     label: The Assistant uses an endpoint on this computer
-    assistant: {state: [ready, busy], agent: {kind: api, host: local}}   # provisional kind
+    assistant: {state: [ready, busy], agent: {kind: api, host: local}}
   - id: one-body
     label: One body
     body_count: 1

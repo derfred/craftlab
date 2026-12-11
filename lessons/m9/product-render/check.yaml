@@ -16,16 +16,18 @@ checks:
     expect: {width: 800, height: 600}
   - id: png
     label: The PNG is the Catalogue shot's size
-    artifact: {file: "*.png", kind: png}
+    artifact: {as: png, file: "*.png"}
     expect: {width: 800, height: 600}
     derive: from the setup; re-rendered headless from the reference it is 800 × 600 RGBA
-self_assessment:                                # provisional: ticked by the learner, never graded
   - id: holes-visible
     label: All four holes, the gusset and the inside of the bend can be seen
+    self_check: true
   - id: framed
     label: The bracket fills a good part of the frame and nothing is cut off
+    self_check: true
   - id: reads
     label: The colour and finish read as a real coating, not as a flat CAD shade
+    self_check: true
 advice:
   - id: setup-name
     when: {fails: setup}

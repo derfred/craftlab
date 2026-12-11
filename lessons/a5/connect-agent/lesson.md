@@ -74,8 +74,8 @@ ask again: the next call connects.
 ## Format notes
 
 - A setup lesson: most of it is self-assessed. The one graded item is an outcome in the open design
-  (`on: open_design`, provisional key), which the checker reads through the host's bridge to the
-  desktop app, as for any desktop lesson.
+  (the default source), which the checker reads through the host's bridge to the desktop app, as
+  for any desktop lesson. The self-assessed steps are `self_check` items.
 - The script needs a terminal beside the app (`terminal:` actions, provisional, as in
   `m10.designs-in-git`) and a real agent, so the demo is `deterministic: false`.
 - The curriculum names `uvx solidcraft mcp`; the lesson uses `solidcraft-cli mcp`, which every

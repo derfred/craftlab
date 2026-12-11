@@ -38,10 +38,15 @@
  {"command":"joint.create","params":{"type":"revolute","name":"Rocker-coupler pin","flip":false,"a":{"occurrence":"Rocker","point":[80,60,15],"z":[0,0,1]},"b":{"occurrence":"Coupler","point":[80,60,15],"z":[0,0,1]}}},
  {"command":"occurrence.ground","params":{"occurrence":"Frame:1","grounded":false}},
  {"command":"motion.study","params":{"name":"Crank turn","steps":36,"keys":[{"joint":"Crank pin","points":[[0,0],[36,360]]}]}},
+ {"command":"named_selection.save","params":{"name":"finding 1: other","items":[{"type":"occurrence","path":[10]}]}},
+ {"command":"note.add","params":{"anchor":[40,0,5],"text":"finding 1: Crank:1 is grounded and Frame:1 is not (joint.list fixed: [0, 13]), so a drive of Crank pin moves nothing.\nFix: unground Crank:1 and ground Frame:1."}},
+ {"command":"named_selection.save","params":{"name":"finding 2: broken-feature","items":[{"type":"occurrence","path":[16]},{"type":"occurrence","path":[19]}]}},
+ {"command":"note.add","params":{"anchor":[80,60,15],"text":"finding 2: Rocker-coupler pin was made without Flip: joint.list reports a conflict, off by 0 mm and 180 degrees.\nFix: edit the joint with flip: true."}},
+ {"command":"named_selection.save","params":{"name":"finding 3: parameter-range","items":[{"type":"occurrence","path":[16]}]}},
+ {"command":"note.add","params":{"anchor":[80,0,5],"text":"finding 3: Rocker pin is limited to -20 to 20 degrees, which stops the crank after about 63 degrees (stopped_by_loop).\nFix: remove the limits (or widen them past the rocker's swing)."}},
  {"command":"occurrence.ground","params":{"occurrence":"Crank:1","grounded":false}},
  {"command":"occurrence.ground","params":{"occurrence":"Frame:1","grounded":true}},
  {"command":"joint.edit","params":{"joint":"Rocker-coupler pin","flip":true}},
  {"command":"joint.limits","params":{"joint":"Rocker pin"}},
- {"command":"joint.drive","params":{"joint":"Crank pin","value":0}},
- {"command":"document.metadata.set","params":{"values":{"org.craftlab.review":{"defects":[{"item":"Frame:1","kind":"grounding","note":"the crank was grounded instead of the frame"},{"item":"Rocker-coupler pin","kind":"flip","note":"origins at one point and axis without Flip: off by 180 degrees"},{"item":"Rocker pin","kind":"limits","note":"limits of -20 to 20 degrees stop the crank short of a full turn"}]}}}}
+ {"command":"joint.drive","params":{"joint":"Crank pin","value":0}}
 ]}

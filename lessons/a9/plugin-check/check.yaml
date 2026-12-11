@@ -1,4 +1,3 @@
-handin: {folder: plate-maker}   # provisional
 checks:
   - id: package-ok
     label: plugin check reports ok

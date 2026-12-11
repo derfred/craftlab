@@ -56,7 +56,7 @@ scenes:
         do:
           - open: sheet.manage_rules
           - click: "button:New rule"
-          - fill: {Name: Ply3, Thickness: t, K-factor: 0.5, Bend radius: 1 mm}
+          - fill: {Name: Ply3, Thickness: t, "K Factor": 0.5, "Bend Radius": 1 mm}
           - check: {Active: true}
           - ok
       - id: convert

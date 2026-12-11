@@ -36,7 +36,6 @@ from "the edge at the back". Coordinates typed into a prompt are the slow way; a
   not *how* they were made. A learner could do them by hand and pass. Whether pills were used is
   visible only in the Assistant's transcript (`assistant.read` over the control channel: user
   items carry the `«n: …»` marks and the picks). That is a method check, so it can only be
-  advice, never a failure. `five-picks/check.yaml` uses a provisional `transcript` condition for
-  that advice; it needs the desktop host and a read of the transcript, which `docs/
-  checker-requirements.md` would have to allow (it is read-only).
+  advice, never a failure. `five-picks/check.yaml` uses the `assistant_transcript` kind as the
+  condition for that advice; it needs the desktop host and a read of the transcript (read-only).
 - `after:` takes a list here (the curriculum says "M1–M3").

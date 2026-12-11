@@ -69,7 +69,7 @@ scenes:
           - click: {sketch: [-6, 8]}
           - type: width / 2 - 10 mm
           - key: Enter
-          - expect: {sketch_dof: 0}
+          - expect: {sketch: {dof: 0}}
           - click: toolbar:sketch.finish
       - id: depth
         caption: "Edit the Pocket: its depth is thickness - 3 mm, so the floor stays 3 mm."

@@ -29,7 +29,7 @@ checks:
     derive: the start's 4·8 + 2 = 34 faces + 2 hole walls
   - id: show-in-model
     label: I used Show in model and saw the two holes highlighted
-    self_assess: true    # provisional: a tick box, stored with progress, never fails
+    self_check: true
 advice:
   - id: size-kept
     when: {holes: {diameter: 3}}

@@ -94,10 +94,12 @@ by the amount you expect. Not graded.
 
 ## Format notes
 
-- `welds: {count, status}` is a provisional key, answered by `weld.status`, which is read-only and
+- `welds: {count, status}` is answered by `weld.status`, which is read-only and
   headless. `weld.status` gives no size, so the bead's volume carries the throat size.
-- `mass: {grams, body}` and `material: {bodies, name}` are provisional keys, read from the
+- `mass: {value, body}` (grams) and `material: Steel` with an item-level `body:` are read from the
   evaluation's per-body `mass_g` and `material`.
+- The draft's `members` item had three kinds; it is now `member-count`, `no-surfaces` and
+  `members-clear`.
 - `body: {created_by: frame.member}` selects the members whatever their names. The members are
   called `Rect Tube 40x40x3`, `… (2)` and so on, in the order of the sketch's lines.
 - Limit (0.59.0): a weld's picks are stored as body, face index and point. When a change moves the

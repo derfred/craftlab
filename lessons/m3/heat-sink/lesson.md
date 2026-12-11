@@ -84,8 +84,8 @@ before. The check's stretch set expects 30,000 mm³ and still passes the 12-fin 
 - **New check kind `faces`** (the logical face count from `measure`): it gives the fin count
   away exactly (4·fins + 2), which is a cheap, exact check for "the pattern made the right number
   of copies".
-- **A reference for the stretch.** The format has no place for a stretch solution; added a
-  provisional `stretch-reference.json` and listed it under `fixtures` with `{passes: stretch}`.
+- **A reference for the stretch.** `stretch-reference.json`, listed under `stretch: fixtures`
+  with `{passes: all}`.
 - **Draft not used.** A Draft on the fins' sides picks faces by point, so fins added by the change
   test would stay square; the trapezoid sketch is the robust way, and the lesson says so. Draft
   itself is left to M5 (draft analysis) and M7 (plastic parts).

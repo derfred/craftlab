@@ -1,12 +1,11 @@
 units: mm
-run_on: start.step              # provisional: reference and wrong scripts run with --in start.step
 checks:
   - id: bodies
     label: One solid body
     body_count: 1
   - id: import-kept
     label: The blank is still the Import feature
-    feature_count: {type: BaseFeature, equals: 1}
+    history: {count: {type: BaseFeature, equals: 1}}
   - id: volume
     label: Volume 48,493.23 mm³
     volume: 48493.23
@@ -52,7 +51,7 @@ variants:
     checks:
       - id: review-clean
         label: The review selects nothing on a correct design
-        selection: {features: []}
+        answer: {selection: {features: []}}
 fixtures:
   reference.json: {passes: all}
   wrong/numbers-in-place.json: {passes: [bodies, import-kept, volume, size, holes], fails: [params, bigger-bore, wider-inset]}

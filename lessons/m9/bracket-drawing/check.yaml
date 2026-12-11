@@ -34,7 +34,7 @@ checks:
     expect: {identification_number: CL-M3-001, material: Aluminum, finish: {not_empty: true}, legal_owner: {not_empty: true}}
   - id: pdf
     label: The PDF was exported from this design
-    artifact: {file: "*.pdf", kind: pdf}
+    artifact: {as: pdf, file: "*.pdf"}
     expect: {verify_export: match, drawing: Bracket drawing}
     derive: file.verify_export compares the stamp's design hash with the saved design
 advice:

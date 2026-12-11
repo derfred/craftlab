@@ -1,22 +1,18 @@
 units: mm
-handin:
-  kind: git
-  accept: [url, zip]
-  ref: HEAD
-  files: [part.json, variants.csv, check-variants]
-variants_table: &variants        # the 12 variants and their masses in Aluminum (2.7 g/cm³)
-  - {name: FL-80-4-8,   od: 80,  n: 4, t: 8,  mass: 90.349}
-  - {name: FL-80-4-12,  od: 80,  n: 4, t: 12, mass: 135.524}
-  - {name: FL-80-6-8,   od: 80,  n: 6, t: 8,  mass: 88.871}
-  - {name: FL-80-6-12,  od: 80,  n: 6, t: 12, mass: 133.307}
-  - {name: FL-100-4-8,  od: 100, n: 4, t: 8,  mass: 151.422}
-  - {name: FL-100-4-12, od: 100, n: 4, t: 12, mass: 227.133}
-  - {name: FL-100-6-8,  od: 100, n: 6, t: 8,  mass: 149.944}
-  - {name: FL-100-6-12, od: 100, n: 6, t: 12, mass: 224.916}
-  - {name: FL-120-4-8,  od: 120, n: 4, t: 8,  mass: 226.066}
-  - {name: FL-120-4-12, od: 120, n: 4, t: 12, mass: 339.099}
-  - {name: FL-120-6-8,  od: 120, n: 6, t: 8,  mass: 224.588}
-  - {name: FL-120-6-12, od: 120, n: 6, t: 12, mass: 336.882}
+data:
+  variants: &variants            # the 12 variants and their masses in Aluminum (2.7 g/cm³)
+    - {name: FL-80-4-8,   od: 80,  n: 4, t: 8,  mass: 90.349}
+    - {name: FL-80-4-12,  od: 80,  n: 4, t: 12, mass: 135.524}
+    - {name: FL-80-6-8,   od: 80,  n: 6, t: 8,  mass: 88.871}
+    - {name: FL-80-6-12,  od: 80,  n: 6, t: 12, mass: 133.307}
+    - {name: FL-100-4-8,  od: 100, n: 4, t: 8,  mass: 151.422}
+    - {name: FL-100-4-12, od: 100, n: 4, t: 12, mass: 227.133}
+    - {name: FL-100-6-8,  od: 100, n: 6, t: 8,  mass: 149.944}
+    - {name: FL-100-6-12, od: 100, n: 6, t: 12, mass: 224.916}
+    - {name: FL-120-4-8,  od: 120, n: 4, t: 8,  mass: 226.066}
+    - {name: FL-120-4-12, od: 120, n: 4, t: 12, mass: 339.099}
+    - {name: FL-120-6-8,  od: 120, n: 6, t: 8,  mass: 224.588}
+    - {name: FL-120-6-12, od: 120, n: 6, t: 12, mass: 336.882}
 checks:
   - id: files
     label: part.json, variants.csv and an executable check-variants are committed
@@ -73,7 +69,7 @@ checks:
     derive: hole_d 8 mm takes n·π·(4² − 3.3²)·t more out; FL-80-4-8 drops to (34557.52 − 4·π·16·8)·0.0027 = 88.96 g, 1.5 % under
   - id: agent-made
     label: An agent wrote part.json and check-variants; I reviewed them
-    self_assessed: true
+    self_check: true
 advice:
   - id: ci-green
     when: {ci_status: failed}
@@ -84,7 +80,7 @@ advice:
       check-variants passes even with a wrong mass in the table, so it doesn't compare masses.
       This is the most common result from an agent asked to "check the variants".
 fixtures:
-  reference.handin: {passes: all}
-  wrong/no-teeth.handin: {passes: [files, variants-table, masses-right, table-honest, ci-config, ci-runs], fails: [ci-catches-table, ci-catches-design]}
-  wrong/static-part.handin: {passes: [files, variants-table, ci-config, ci-catches-table, ci-catches-design], fails: [masses-right, table-honest, ci-runs]}
-  wrong/eleven-variants.handin: {passes: [files, masses-right, table-honest, ci-config, ci-runs, ci-catches-table, ci-catches-design], fails: [variants-table]}
+  reference.handin/: {passes: all}
+  wrong/no-teeth.handin/: {passes: [files, variants-table, masses-right, table-honest, ci-config, ci-runs], fails: [ci-catches-table, ci-catches-design]}
+  wrong/static-part.handin/: {passes: [files, variants-table, ci-config, ci-catches-table, ci-catches-design], fails: [masses-right, table-honest, ci-runs]}
+  wrong/eleven-variants.handin/: {passes: [files, masses-right, table-honest, ci-config, ci-runs, ci-catches-table, ci-catches-design], fails: [variants-table]}

@@ -95,7 +95,7 @@ material of the second half.
   Default material (1.29 g/cm³) although the original was glass. The stretch check grades the
   mass, so the learner has to assign the material again; the lesson says to watch for it. If
   this is a bug and gets fixed, the stretch's advice becomes moot but the check still holds.
-- **Stretch reference.** `stretch-reference.json` (provisional, as in `m3.heat-sink`) splits the
+- **Stretch reference.** `stretch-reference.json` (as in `m3.heat-sink`) splits the
   bottle and assigns glass to `Bottle (1)` again.
 - **`inspect.holes` on a shelled revolve** reports the inside of the body as a Ø56 "hole" and,
   for `wrong/shell-first.json`, puts the mouth's entry point at z = −99.23 instead of 125. The

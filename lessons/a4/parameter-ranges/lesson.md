@@ -76,7 +76,7 @@ What to look for: each range should come with the sweep that supports it. A rang
 
 ## Format notes
 
-- **Check kind `stated_ranges`** (provisional): parse each comment with
+- **Check kind `parameters: {ranges}`**: parse each comment with
   `range: *(-?[\d.]+) *to *(-?[\d.]+) *(mm|deg)?`, run `inspect.parameter_sweep` (read-only: it
   rebuilds copies) at 7 evenly spaced values, and grade honest and useful as in the Spec.
 - **A parameter range field** would serve this lesson, the change tests of every modelling lesson

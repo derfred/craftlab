@@ -10,6 +10,10 @@ spec_from: m3.l-bracket
 runs_in: [web, desktop]
 start: start.json
 variants: [by-hand, assistant]
+hand_in:
+  kind: file
+  accept: ["*.png"]
+  runs_learner_code: false
 ---
 
 ## Goal
@@ -77,11 +81,11 @@ ground plane with a soft shadow, and give the body a brushed metallic finish ins
 
 ## Format notes
 
-- `self_assessment` items (provisional, as in other modules): ticked by the learner, never graded.
+- `self_check: true` items: ticked by the learner, never graded.
 - The `render_setup` and `appearance` check kinds are provisional; both read through read-only
   commands (`render.settings.get` with no name lists the saved setups; `appearance.list` with a
   `body` gives the body's resolved look).
-- The PNG is an `artifact` with `kind: png`. A render carries no stamp tying it to the design, so
+- The PNG is an `artifact` with `as: png`. A render carries no stamp tying it to the design, so
   the check only compares its pixel size with the setup's; the checker can re-render headless
   (`solidcraft-cli render design.sc --setup Catalogue --out x.png` works for preview mode) to
   prove the setup renders at all.

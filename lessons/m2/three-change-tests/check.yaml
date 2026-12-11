@@ -20,16 +20,16 @@ checks:
     parameters: {required: [od, bore_d, t, n, hole_d], must_drive: true}
   - id: count-unitless
     label: n is a count, without a unit
-    parameter_unit: {n: ""}
+    parameters: {unit: {n: ""}}
   - id: larger-od
     label: "Change test 1: od 80 → 100 mm, bolt circle follows"
     change: {od: 100 mm}
-    expect: {volume: 56082.21, tol: 0.1%, same_as_reference: {tol: 0.01}, rebuild: clean}
+    expect: {volume: 56082.21, tol: 0.1%, compare: {with: reference, max_deviation: 0.01}, rebuild: clean}
     derive: π/4·(100² − 30²)·8 − 1094.78 = 57176.99 − 1094.78 = 56082.21; bolt circle 65 mm by comparison with reference.json
   - id: more-holes
     label: "Change test 2: n 4 → 6"
     change: {n: 6}
-    expect: {volume: 32915.35, tol: 0.1%, face_types: {cylinder: 8}, same_as_reference: {tol: 0.01}, rebuild: clean}
+    expect: {volume: 32915.35, tol: 0.1%, face_types: {cylinder: 8}, compare: {with: reference, max_deviation: 0.01}, rebuild: clean}
     derive: 34557.52 − 6·π·3.3²·8 = 34557.52 − 1642.17 = 32915.35
   - id: thicker
     label: "Change test 3: t 8 → 12 mm, holes still through"
@@ -38,7 +38,7 @@ checks:
     derive: π/4·5500·12 − 4·π·3.3²·12 = 51836.28 − 1642.17 = 50194.11
 advice:
   - id: range-comment
-    when: {parameter_comment_empty: n}
+    when: {parameters: {ranges: {n: none}}}   # n's comment states no range
     say: Write the allowed range in n's comment ("whole number, 3 to 8"); nothing else stops n = 0.
 fixtures:
   reference.json: {passes: all}

@@ -3,33 +3,33 @@ checks:
   - id: attributes
     label: .gitattributes sends *.sc through the solidcraft diff driver
     artifact:
-      kind: git_repo
+      as: git
       file_matches: {path: .gitattributes, regex: '^\*\.sc\s+diff=solidcraft\s*$'}
   - id: two-commits
     label: cover.sc has at least two commits
     artifact:
-      kind: git_repo
+      as: git
       commits_touching: {path: cover.sc, min: 2}
   - id: widths
     label: width is 60 mm in the first commit and 80 mm in the last
     artifact:
-      kind: git_repo
+      as: git
       at_revision:
         - {rev: first_touching cover.sc, design: cover.sc, expect: {param_values: {width: 60 mm}}}
         - {rev: last_touching cover.sc, design: cover.sc, expect: {param_values: {width: 80 mm}}}
   - id: answer
     label: answer.txt holds the parameter lines of the textconv diff
     artifact:
-      kind: git_repo
+      as: git
       textconv_diff_matches:
         design: cover.sc
         from: first_touching cover.sc
         to: last_touching cover.sc
         lines: '^[-+]\s*"expr"'
         file: answer.txt
-self_assessment:                # provisional: ticked by the learner, never graded
   - id: read-diff
     label: I ran git diff and saw the parameter change, not "Binary files differ"
+    self_check: true
 fixtures:
   reference.sh: {passes: all}
   wrong/no-attributes.sh: {passes: [two-commits, widths], fails: [attributes, answer]}

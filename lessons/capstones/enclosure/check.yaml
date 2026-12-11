@@ -1,6 +1,5 @@
 units: mm
-start: start.json               # reference and wrong scripts run on the built start design
-milestones:                     # provisional
+milestones:
   fits: [case-body, no-overlap, surrounds, standoffs, min-wall]
   follows: [bigger-board]
   output: [drawing, print-file]
@@ -22,7 +21,7 @@ checks:
     coaxial: {body: Case, with: PCB, with_diameter: 3.2, count: 4, tol: 0.05, also_diameter_smaller_than: 3.2}
   - id: min-wall
     label: Walls at least 1.6 mm thick
-    min_wall: {body: Case, min: 1.6}
+    thickness: {body: Case, min: 1.6}
   - id: bigger-board
     label: "Change test: board_l 80 → 100 mm, board_w 50 → 60 mm"
     change: {board_l: 100 mm, board_w: 60 mm}
@@ -34,7 +33,7 @@ checks:
     derive: reference at 100 × 60 measures box −53…53 × −33…33, standoffs at (±46.5, ±26.5), no overlaps
   - id: drawing
     label: A drawing of Case with at least three views
-    drawings: {min: 1, views_of: Case, min_views: 3}
+    drawing_views: {min: 1, views_of: Case, min_views: 3}
   - id: print-file
     label: case.3mf holds Case, laid on its print face
     artifact:
@@ -43,17 +42,17 @@ checks:
     derive: reference export 21825.15 mm³ against 21826.51 in the design (0.006%)
   - id: review-gap
     label: The review's review_usb_gap matches the checker's measurement
-    review_answer: {param: review_usb_gap, measure: {clearance: [Case, USB]}, tol: 0.05}
+    answer: {param: review_usb_gap, measure: {clearance: [Case, USB]}, tol: 0.05}
     derive: reference 1.0 mm (USB ends at x = 41, inner wall at 42)
   - id: review-volume
     label: The review's review_case_volume matches
-    review_answer: {param: review_case_volume, measure: {volume: Case}, tol: 0.5%}
+    answer: {param: review_case_volume, measure: {volume: Case}, tol: 0.5%}
     derive: >-
       reference: tray 86·56·23.6 − 82·52·21.6 = 21555.2; standoffs 4·π·(3² − 1.25²)·5 = 467.31;
       opening 2·14·7 = 196; 21555.2 + 467.31 − 196 = 21826.51
   - id: review-selection
     label: The review selected exactly the features with plain-number sizes or positions
-    selection: {features: {equals: {numeric_features_of: Case}}}
+    answer: {selection: {features: {equals: {numeric_features_of: Case}}}}
 fixtures:
   reference.json: {passes: [case-body, no-overlap, surrounds, standoffs, bigger-board, print-file]}   # min-wall, drawing and review need more than a command script; see Format notes
   wrong/fixed-numbers.json: {passes: [case-body, no-overlap, surrounds, standoffs], fails: [bigger-board]}

@@ -9,6 +9,10 @@ requires: [a9.planted-bug-report]
 runs_in: [desktop]
 start: folder:start/plate-maker
 variants: [by-hand, assistant]
+hand_in:
+  kind: folder                # plate-maker/
+  accept: [plugin.json, plate-maker.wasm]
+  runs_learner_code: true     # plugin test runs the plugin
 ---
 
 ## Goal

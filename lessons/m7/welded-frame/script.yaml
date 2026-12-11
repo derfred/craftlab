@@ -50,7 +50,7 @@ scenes:
           - open: material.assign
           - choose: {Material: Steel}
           - ok
-          - expect: {mass: {grams: 8225.54, body: {created_by: frame.member}, tol: 0.05%}}
+          - expect: {mass: {value: 8225.54, body: {created_by: frame.member}, tol: 0.05%}}
       - id: weld
         caption: "A fillet weld, a = 3: the cross member's side face, then the rail's inner face."
         do:

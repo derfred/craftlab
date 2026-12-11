@@ -103,11 +103,12 @@ Add a 1 mm chamfer to the bore's top edge and check that it survives `bore_d` = 
   could regenerate it, but a STEP file from a past build is the more honest fixture, since learners
   import files that SolidCraft didn't write. Proposal: a `fixtures:` front-matter list naming each
   generated file and the command that makes it.
-- Check kind `cylinders` (provisional): round faces by diameter, axis and centre, from
+- Check kind `cylinders`: round faces by diameter, axis and centre, from
   `model.faces` (`cylinder: {origin, axis, radius}`). Volume can't tell whether the holes moved.
-- Check kind `feature_count` (provisional): the number of timeline features of a type
-  (`BaseFeature` for an Import), from the eval timeline.
-- `variants.reviewer.checks` uses `selection` (provisional): the feature names the Assistant left
+- `history: {count: {type: BaseFeature, equals: 1}}`: the number of timeline features of a type
+  (`BaseFeature` for an Import), from the eval timeline. A history check, since here the history
+  is the outcome.
+- `variants.reviewer.checks` uses `answer: {selection: …}`: the feature names the Assistant left
   selected, read with `selection.get`. On the reference it must be empty.
 - The reference and wrong scripts run on top of the start: `solidcraft-cli eval reference.json --in
   start.step`. Change tests need a saved design (`run … --in start.step --save x.sc`, then `eval

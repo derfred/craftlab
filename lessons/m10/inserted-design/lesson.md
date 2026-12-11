@@ -87,13 +87,13 @@ the plate's `hole_pitch` match. Which check would have caught the mismatch?
 
 ## Format notes
 
-- `assets:` (provisional front-matter key): files the lesson ships besides the start, copied next
+- `assets:` (front matter): files the lesson ships besides the start, copied next
   to the learner's design and to the checker's copy. `assets/fan40.json` is the command script
   that builds `fan40.sc` at build time (`solidcraft-cli run assets/fan40.json --save fan40.sc`).
   The reference inserts it by the relative path `fan40.sc`, so the checker must run in that folder.
 - Check kinds `links` (`component.links`: count, file name, `found`), `interference`
   (`inspect.interference`: `count`) and `coaxial` (round faces of one body sharing axes with
-  another's, from `model.faces`) are provisional.
+  another's, from `model.faces`).
 - `component.insert_design` refuses expressions in `translate` ("must be [x, y, z] in mm"); its
   `matrix` takes length expressions, but on 0.59.0 an insert placed by `matrix: [… "plate_t"]` did
   not move when `plate_t` changed. `occurrence.move` with `translate: [0, 0, "plate_t"]` does, after

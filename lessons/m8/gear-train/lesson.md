@@ -89,4 +89,4 @@ input turn should move it 2π·30/9 = 20.94 mm.
   part about the joint axis as it is joined. The Joint dialog's field for it is assumed to be
   `Angle`; this was not checked against the app.
 - `plot` (a joint value from `motion.plot` at given samples) and `interference` (`motion.interference`
-  over a study) are new check kinds.
+  over a study, `count: 0` for clear; `budget_s` on the item) are new check kinds.

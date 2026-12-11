@@ -102,11 +102,11 @@ whether the ribs meet the rule's rib-to-wall ratio. Not graded.
 ## Format notes
 
 - `interference: {bodies, count}`: the checker runs `inspect.interference` on the learner's
-  design. It is read-only, and the result is the clash count. A provisional key.
+  design. It is read-only, and the result is the clash count.
 - `plastic_rule: {bodies, rule, thickness}`: read from `plastic.rules` (the assigned rule per
-  body). A provisional key.
-- `feature_count: {kind, count}` counts timeline features of one command type (`plastic.boss`,
-  `plastic.snap_fit`). It complements `feature_present`. A provisional key.
+  body).
+- `history: {count: {type, equals}}` counts timeline features of one command type
+  (`plastic.boss`, `plastic.snap_fit`).
 - `plastic.snap_fit` and `plastic.boss` positions take numbers only, not expressions (0.59.0).
   So the change test varies only `L`: a change to `W` would leave the snap fits behind. This is a
   real limit of the design, worth a note in the lesson's next revision.

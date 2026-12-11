@@ -90,9 +90,9 @@ name `Bore`.
 
 ## Format notes
 
-- New check kinds `body_names` (bodies with these names exist) and `feature_names` (timeline
-  features with these names exist). Both read `document.inspect` / the timeline; read-only.
-- New check kind `same_as_reference`, used inside a change test's `expect`: build the reference at
+- Check kinds `body_names` (bodies with these names exist) and `history: {names_include}`
+  (timeline features with these names exist). Both read `document.inspect` / the timeline; read-only.
+- `compare: {with: reference}`, used inside a change test's `expect`: build the reference at
   the same parameter values, insert it into the checker's copy and compare with
   `inspect.compare`. That is the only check here that sees a boss left at x = 25 when `base_w`
   changes; the volume doesn't move. It needs the spec to fix where the part sits.

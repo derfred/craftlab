@@ -95,7 +95,7 @@ closed belt around the two pulleys from their pitch diameters. Not graded.
 
 ## Format notes
 
-- `feature_params: {command, …}` is a provisional key. It reads the stored parameters and the
+- `history: {feature: {command, params, result}}` (the item's `tol` applies to the result). It reads the stored parameters and the
   reported result of the first feature made by that command (`shaft_spline.insert`,
   `pulley.insert`). It is read-only, from the timeline. The result values (pitch diameter and so
   on) are what the command returned when the reference was run on 0.59.0.
@@ -104,3 +104,5 @@ closed belt around the two pulleys from their pitch diameters. Not graded.
 - The shaft's volume is measured, because the spline's tooth form has no simple closed form. The
   plain cylinders are closed form, and the change tests for `body_l` and `journal_l` add exact
   cylinder volumes.
+- The pulley's placement and its clearance are two items (`pulley-placed`, a placed `bbox`, and
+  `pulley-clear`, an `interference`): one kind per item.

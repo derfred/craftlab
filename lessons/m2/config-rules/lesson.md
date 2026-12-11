@@ -87,14 +87,15 @@ on purpose: the masses must not change.
 
 ## Format notes
 
-- New check kind `config_probe`: on a copy, add a row with these cells (`config.row`), and
-  expect it `refused`, or activate it and check `expect`. It changes the copy, as a change test
+- Check kind `config_probe`: on a copy, add a row with these cells (`config.row`), activate it
+  and check `expect`. "Refused" has no field of its own: the probe expects the copy to keep
+  M6x20's values, which it does only if the row can't be added or activated. It changes the copy, as a change test
   does; the learner's design is untouched. It could be read-only if `config.preview` accepted
   cells for a row that isn't saved (`config.preview {values: {...}}`); proposed upstream.
-- `config_row` (m2.bolt-family) must apply rules: `inspect.parameter_variants` sets parameters
+- `config: {row}` (m2.bolt-family) must apply rules: `inspect.parameter_variants` sets parameters
   directly and runs no rules, so the checker takes the effective values from `config.preview`'s
   `parameters` (verified: a row with `s` = 10 mm and `d` = 8 mm previews as `s` = 13 mm) and
   measures those.
 - Rules are graded by outcome (the probes). Which rule types the learner used is advice only
-  (`config_rules_include`), since a single `drive_parameter` with `if(eq(d, 8 mm), 13 mm, …)`
+  (`when: {config: {table: {rules_include_not: […]}}}`), since a single `drive_parameter` with `if(eq(d, 8 mm), 13 mm, …)`
   is just as right.

@@ -105,16 +105,17 @@ stage's centre distance.
 
 ## Format notes
 
-- Requirement kinds (provisional): `gear_link` (from `joint.list` `links`: ratio, coupling type,
-  the two joint names), `pitch_contact` (pitch diameters from the gear components against
-  `centre_distance`; how the checker reads a library gear's pitch diameter after insertion needs a
+- Requirement kinds: `gear_ratio` with `ratio` (from `joint.list` `links`: ratio, coupling
+  type, the two joint names) and with `centre_distance` (pitch diameters from the gear components
+  against `centre_distance`; how the checker reads a library gear's pitch diameter after insertion needs a
   command: `gear.insert` returns it, but no read-only command was found that returns it later; the
   coupling's `ra`/`rb` are tooth counts here), `motion_clear` (`motion.interference {study,
   samples, budget_s}` → `clear`), `exploded` (`explode.list`: a view whose `moves` cover every
   non-grounded occurrence).
 - `motion_clear` must skip pairs inside one occurrence (`skip_within: occurrence`): the reference's
   shafts are separate bodies that pass through the housing's floor.
-- 37 samples of the 72-step study took 6.6 s on 0.59.0 headless, with `budget_s: 300`; without a
+- 37 samples of the 72-step study took 6.6 s on 0.59.0 headless, with `budget_s: 300` (an item
+  modifier, so it sits next to `motion_clear`, not in it); without a
   budget the default work budget stopped after one sample (`truncated: true`).
 - The reference's housing uses the gears' tip diameters as numbers (75, 27): they are fixed by the
   chosen gears. A learner may tie them to parameters instead; nothing checks it.

@@ -13,7 +13,7 @@ scenes:
         still: true
         do:
           - open: sheet.manage_rules
-          - fill: {Name: AL1.5, Thickness: 1.5 mm, K-factor: "0.4", Bend radius: 1.5 mm}
+          - fill: {Name: AL1.5, Thickness: 1.5 mm, "K Factor": "0.4", "Bend Radius": 1.5 mm}
           - check: {Active: true}
           - ok
       - id: base
@@ -54,7 +54,7 @@ scenes:
           - fill: {Width: 60 mm, Height: 40 mm}
           - open: sketch.finish
           - open: sheet.perforate
-          - fill: {Diameter: 4 mm, Pitch: 7 mm}
+          - fill: {ui.diameter: 4 mm, ui.perforate_pitch: 7 mm}
           - choose: {Pattern: Staggered, Cut: Model}
           - ok
       - id: nuts
@@ -62,7 +62,7 @@ scenes:
         do:
           - cut_to: {reference_until: 29}   # the four dimensioned points; same moves as any sketch point
           - open: sheet.hardware
-          - choose: {Kind: Nut, Thread: M3}
+          - choose: {Kind: Nut, ui.hardware_thread: M3}
           - pick: {input: Sketch points, target: {row: Nut points}}
           - ok
       - id: flat

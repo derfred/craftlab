@@ -10,6 +10,10 @@ spec_from: m3.l-bracket
 runs_in: [web, desktop]
 start: start.json
 variants: [by-hand, assistant]
+hand_in:
+  kind: folder
+  accept: ["*.step", "*.dxf"]
+  runs_learner_code: false
 ---
 
 ## Goal
@@ -72,10 +76,10 @@ instead of a generated face name.
 
 ## Format notes
 
-- Both files are `artifact` items. STEP: `kind: step` with `verify_export` (run headless by the
+- Both files are `artifact` items. STEP: `as: step` with `verify_export` (run headless by the
   checker against the handed-in design, file.verify_export is read-only and reads local files
   only), the header schema, and a re-measure (`solidcraft-cli eval L-bracket.step` reads a STEP
-  as a design). DXF: `kind: dxf`, read as text: entity counts, `$INSUNITS`, extents.
+  as a design). DXF: `as: dxf`, read as text: entity counts, `$INSUNITS`, extents.
 - reference.json writes the files with relative paths; the runner runs fixtures with
   `--script-relative` in a scratch folder and checks the files it finds there.
 - A STEP read back has `material: Default` (density 1.29): mass is not a STEP property, so the

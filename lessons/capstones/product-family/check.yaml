@@ -1,5 +1,4 @@
 units: mm
-handin: {kind: git_repo}        # provisional
 milestones:
   family: [six-rows, rows-match]
   checks-pass: [accept-passes, ci-file, commits]
@@ -44,20 +43,21 @@ checks:
       runs_learner_code: true
   - id: review-max-volume
     label: review_max_volume matches the largest member
-    review_answer: {param: review_max_volume, measure: {max_volume_over_rows: all}, tol: 0.5%}
+    answer: {param: review_max_volume, measure: {max_volume_over_rows: all}, tol: 0.5%}
     derive: >-
       reference: B200, 200·20·5 + 5·20·60 − 5·20·5 − π·2.5²·5 − 4·π·2²·5 = 25500 − 98.17 − 251.33
       = 25150.50 (measured 25150.498)
   - id: review-rows
     label: review_rows matches the table's row count
-    review_answer: {param: review_rows, measure: {config_row_count: true}, tol: 0}
+    answer: {param: review_rows, measure: {config_row_count: true}, tol: 0}
   - id: review-selection
     label: The review left nothing selected
-    selection: {nothing: true}
-self_assessment:
+    answer: {selection: {nothing: true}}
   - id: agent-built
     label: An agent wrote most of the design and of ci/accept; I reviewed and steered
+    self_check: true
 fixtures:
-  handin-reference/ + reference.json as family.sc: {passes: [six-rows, rows-match, accept-passes, ci-file, catches-mutants]}
-  handin-reference/ + wrong/five-rows.json as family.sc: {passes: [ci-file], fails: [six-rows, rows-match, accept-passes]}
-  wrong/weak-accept/ over handin-reference/ + reference.json: {passes: [six-rows, rows-match, accept-passes, ci-file], fails: [catches-mutants]}
+  # handin-reference/ is the hand-in without family.sc; a design fixture is built into it as family.sc
+  reference.json: {as: family.sc, with_artifact: handin-reference/, passes: [six-rows, rows-match, accept-passes, ci-file, catches-mutants]}
+  wrong/five-rows.json: {as: family.sc, with_artifact: handin-reference/, passes: [ci-file], fails: [six-rows, rows-match, accept-passes]}
+  wrong/weak-accept/: {with_artifact: handin-reference/, note: laid over handin-reference/ with reference.json as family.sc, passes: [six-rows, rows-match, accept-passes, ci-file], fails: [catches-mutants]}

@@ -7,7 +7,7 @@ minutes: 25
 skills: [dimensions, symmetry, named dimensions, Inspect Sketch, fully constrained sketches]
 requires: [m0.first-look]
 runs_in: [web, desktop]
-start: blank
+start: {by-hand: blank, assistant: blank, reviewer: wrong/positions-not-constrained.json}
 variants: [by-hand, assistant, reviewer]
 ---
 
@@ -110,12 +110,12 @@ fully constrained.
   (`sketch: {name: Gasket, dof: 0}`) is too strict for learners who name sketches as they like.
 - `bbox` with positions (`min`, `max`) rather than sizes: the spec fixes the part on the origin,
   and the change test must see it grow both ways.
-- `matches_reference`: the learner's body against reference.json's at the same parameter values,
+- `compare: {with: reference}`: the learner's body against reference.json's at the same parameter values,
   by `inspect.compare` after inserting the reference (exported as STEP) into a copy of the design.
   Works headless; on the web it needs a copy (`document.export` → `document.import`) so the
   learner's design and undo history are untouched.
-- The reviewer variant needs its own start design: `variants: {reviewer: {start:
-  wrong/positions-not-constrained.json}}` in check.yaml. Reusing a wrong fixture as a start file
+- The reviewer variant needs its own start design: `start: {…, reviewer:
+  wrong/positions-not-constrained.json}` in the front matter. Reusing a wrong fixture as a start file
   is deliberate.
 - Named dimensions (`length = 90` in a dimension's value) create user parameters, so the
   change test can only run on a saved design: `--param` on reference.json itself is refused

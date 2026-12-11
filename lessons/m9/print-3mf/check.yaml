@@ -11,11 +11,11 @@ checks:
     expect: {all_set: true}
   - id: 3mf-file
     label: A 3MF in millimetres with the one object Bracket
-    artifact: {file: "*.3mf", kind: 3mf}
+    artifact: {as: 3mf, file: "*.3mf"}
     expect: {unit: millimeter, objects: {exactly: [Bracket]}}
   - id: 3mf-laid
     label: The 3MF lies on its side, 60 mm tall on a 50 × 40 footprint
-    artifact: {file: "*.3mf", kind: 3mf}
+    artifact: {as: 3mf, file: "*.3mf"}
     expect: {bbox_min_z: 0, height: 60, footprint: {unordered: [50, 40]}}
     tol: 0.05
     derive: >-
@@ -24,7 +24,7 @@ checks:
       on the back of the upright, 50 tall on 60 × 40.
   - id: 3mf-volume
     label: The mesh holds the whole part
-    artifact: {file: "*.3mf", kind: 3mf}
+    artifact: {as: 3mf, file: "*.3mf"}
     expect: {volume: 25065.73}
     tol: 0.5%
     derive: exact volume from the hand arithmetic; the standard-quality mesh measured 25064.52 on 0.59.0

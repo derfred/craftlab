@@ -84,8 +84,8 @@ motion link of ratio −1 so both open together.
 
 - `runs_in` lists `web`: joints and traces are engine commands the browser API runs. Whether the
   web app's Assemble tab offers every dialog used here is unconfirmed.
-- The check kinds `components`, `grounded`, `joint`, `occurrence_bbox`, `trace` and
-  `exploded_views` are new; see check.yaml.
+- The check kinds `components`, `grounded`, `joints`, `trace` and `exploded` are new; the lid's
+  pose is a placed `bbox` with `body: {occurrence: "Lid:1"}`. See check.yaml.
 - Start state "two loose bodies" would make the lesson shorter, but the format's `start` offers
   only blank or a start.json. A start.json that builds the two bodies would do; the lesson keeps
   `blank` because modelling the box is quick at this level.

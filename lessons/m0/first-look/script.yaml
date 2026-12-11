@@ -18,7 +18,7 @@ scenes:
         do:
           - click: start:sample:0
           - wait: {for: idle, timeout_ms: 20000}
-          - expect: {bodies: 1}
+          - expect: {body_count: 1}
       - id: toolbar
         caption: The toolbar. Commands sit in tabs, MODEL first.
         still: true
@@ -60,7 +60,7 @@ scenes:
         do:
           - click: navigator:control:home
     end:
-      expect: {check: {pass: [sample-open, plate, unchanged]}}
+      expect: {check: {pass: [sample-open, one-body, plate-name, unchanged]}}
 
   hint-navigate:
     start: blank

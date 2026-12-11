@@ -38,9 +38,12 @@
  {"command":"joint.create","params":{"type":"revolute","name":"Rocker-coupler pin","flip":false,"a":{"occurrence":"Rocker","point":[80,60,15],"z":[0,0,1]},"b":{"occurrence":"Coupler","point":[80,60,15],"z":[0,0,1]}}},
  {"command":"occurrence.ground","params":{"occurrence":"Frame:1","grounded":false}},
  {"command":"motion.study","params":{"name":"Crank turn","steps":36,"keys":[{"joint":"Crank pin","points":[[0,0],[36,360]]}]}},
+ {"command":"named_selection.save","params":{"name":"finding 1: other","items":[{"type":"occurrence","path":[10]}]}},
+ {"command":"note.add","params":{"anchor":[40,0,5],"text":"finding 1: Crank:1 is grounded and Frame:1 is not (joint.list fixed: [0, 13]), so a drive of Crank pin moves nothing.\nFix: unground Crank:1 and ground Frame:1."}},
+ {"command":"named_selection.save","params":{"name":"finding 2: broken-feature","items":[{"type":"occurrence","path":[16]},{"type":"occurrence","path":[19]}]}},
+ {"command":"note.add","params":{"anchor":[80,60,15],"text":"finding 2: Rocker-coupler pin was made without Flip: joint.list reports a conflict, off by 0 mm and 180 degrees.\nFix: edit the joint with flip: true."}},
  {"command":"occurrence.ground","params":{"occurrence":"Crank:1","grounded":false}},
  {"command":"occurrence.ground","params":{"occurrence":"Frame:1","grounded":true}},
  {"command":"joint.edit","params":{"joint":"Rocker-coupler pin","flip":true}},
- {"command":"joint.drive","params":{"joint":"Crank pin","value":0}},
- {"command":"document.metadata.set","params":{"values":{"org.craftlab.review":{"defects":[{"item":"Frame:1","kind":"grounding"},{"item":"Rocker-coupler pin","kind":"flip"}]}}}}
+ {"command":"joint.drive","params":{"joint":"Crank pin","value":0}}
 ]}

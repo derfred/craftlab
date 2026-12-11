@@ -90,11 +90,11 @@ to `Ramp` is still G2 afterwards.
 ## Format notes
 
 - `continuity` gets a `seams` count here: a lip that was never matched is not joined to the
-  ramp, so its seam is not measured at all and `min_order` alone would pass. Provisional:
+  ramp, so its seam is not measured at all and `min_order` alone would pass:
   `continuity: {body, min_order, seams}`, where `seams` is the number of measured edges
   (`summary.edges` of `inspect.continuity`).
 - `body_count: {solid: 1, surface: 1}` as in m6.walls-and-caps.
 - The volume target is measured (no closed form for a thickened freeform skin); the sanity bound
   uses the measured area of `Ramp`.
-- The stretch has a `feature_present` check on FairFeature; the format only has
-  `feature_absent` in advice. Provisional: `feature_present: <type>` as a check kind.
+- The stretch checks the history: `history: {present: [FairFeature]}`, since here the fairing
+  feature is the outcome.

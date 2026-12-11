@@ -8,7 +8,7 @@ scenes:
   demo:
     start: start
     deterministic: false
-    intro: "Goal: the Assistant finds three planted defects in a linkage, records them, and fixes them."
+    intro: "Goal: the Assistant finds three planted defects in a linkage, records them as findings, and fixes them."
     steps:
       - id: broken
         caption: Dragging the crank moves nothing.
@@ -17,7 +17,7 @@ scenes:
           - drag: {from: {face: {body: Crank bar, normal: +Z}}, to: {world: [0, 35, 10]}}
           - pause: 1000
       - id: send
-        caption: The prompt asks for evidence first, then a recorded answer, then the fixes.
+        caption: The prompt asks for evidence first, then findings in the review convention, then the fixes.
         still: true
         do:
           - click: toolbar:assistant.toggle

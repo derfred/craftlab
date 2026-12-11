@@ -105,15 +105,15 @@ follow it.
 
 ## Format notes
 
-- `same_as_reference` inside a change test's `expect` (see m2.named-features): needed because a
+- `compare: {with: reference}` inside a change test's `expect` (see m2.named-features): needed because a
   bolt circle typed as 55 mm keeps the volume right at `od = 100 mm`.
 - The `reviewer` variant has no graded answer here; the agent's review is compared by the learner
   with the check's own result. If the format wants every variant graded, this needs either a
   structured answer (as in A4) or a `graded: false` flag on the variant.
-- New check kind `parameter_unit: {n: ""}`: a parameter's unit, from `parameters.list`
+- `parameters: {unit: {n: ""}}`: a parameter's unit, from `parameters.list`
   (`unit`). A count added as a length still patterns at 4 in some fields and is refused in others,
   so the unit is worth its own line.
 - `bbox` in the `{min, max}` form: the spec fixes where the part sits, so the box is checked in
   place rather than as sizes with `orientation: any`.
-- Advice condition `parameter_comment_empty` (provisional): reads `comment` from
-  `parameters.list`.
+- Advice condition `parameters: {ranges: {n: none}}` (n's comment states no range): reads
+  `comment` from `parameters.list`.

@@ -35,7 +35,7 @@ scenes:
           - open: solid.loft
           - pick: {sketch: [24, 0]}
           - pick: {sketch: [21, 0]}
-          - fill: {Body Name: Hook}
+          - fill: {ui.body_name: Hook}
           - ok
           - view: iso
       - id: path
@@ -79,7 +79,7 @@ scenes:
           - fill: {Diameter: rod_d}
           - choose: {Operation: New Body}
           - ok
-          - expect: {bodies: 2}
+          - expect: {body_count: 2}
       - id: combine
         caption: "Combine, Join: the plate is the target, the rod the tool. One body."
         still: true
@@ -89,7 +89,7 @@ scenes:
           - pick: {input: Tool Bodies, target: {world: [0, 0, 20]}}
           - choose: {Operation: Join}
           - ok
-          - expect: {bodies: 1}
+          - expect: {body_count: 1}
       - id: holes
         caption: "One screw hole 17 mm from the centre, mirrored. PLA."
         do:

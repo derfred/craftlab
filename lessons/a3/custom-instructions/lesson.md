@@ -83,15 +83,15 @@ the one worth keeping.
 
 ## Format notes
 
-- `include: m2.parametric-plate` (provisional) takes that lesson's checks, reference and
-  fixtures; this check.yaml adds one item (`wider-in-place`) and its own wrong fixture. The
-  nightly run must evaluate included checks against the included lesson's reference.
-- The plate's own `wider` check grades the volume only, which a hole left at X = 30 passes
-  (verified: `wrong/typed-position.json` measures 24,695.22 mm³ at `width` = 80 mm, the target).
-  Its advice "the volume is off" is therefore wrong. This lesson adds `wider-in-place` with
-  `same_as_reference`; m2.parametric-plate should take the same fix (not changed here, it is the
-  worked example).
-- New check kind `self_assessed`: a statement the learner ticks. Used for "my instructions don't
+- `checks_from: m2.parametric-plate` takes that lesson's checks; this check.yaml adds one item
+  (`wider-in-place`) and its own fixtures. reference.json is a copy of m2.parametric-plate's (the
+  `compare` target and the fixture that must pass everything); the nightly run should assert
+  they are identical.
+- `wrong/typed-position.json` (the hole left at X = 30) measures 24,695.22 mm³ at `width` = 80
+  mm, the plate's volume target. The plate's `wider` now also checks the centre of mass, so it
+  fails there too (it is the same file as m2's `wrong/pinned-hole.json`); `wider-in-place`
+  compares the whole shape with the reference and stays as the direct check.
+- `self_check`: a statement the learner ticks. Used for "my instructions don't
   name this plate", which the checker cannot read: Custom instructions are not exposed through
   `ui.prefs` or any read-only method (checked in SolidCraft's control-protocol.md). Proposal
   upstream: a read-only `assistant.instructions` that reports whether instructions are set and

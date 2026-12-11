@@ -88,12 +88,11 @@ block with 6 mm corner radii.
 ## Format notes
 
 - `body_count` needs to say which kind of body: this lesson must see three open surface bodies
-  in a wrong attempt and one solid in a right one. Provisional: `body_count: {solid: 1,
-  surface: 0}`. eval reports `closed` per body, so the checker can count both.
-- `closed: <body>` (provisional kind): the named body is a closed solid. Answered by eval's
+  in a wrong attempt and one solid in a right one: `body_count: {solid: 1, surface: 0}`. eval reports `closed` per body, so the checker can count both.
+- `closed: <body>`: the named body is a closed solid. Answered by eval's
   `closed` (inspect.measure).
 - `advice.when.feature_absent` takes a list here (all must be present). The feature type names
   (`SurfaceExtrudeFeature`, `PatchFeature`, `StitchFeature`) come from eval's timeline.
 - The stretch builds a second body next to the open surface; its check names the body by what
-  it is (`the closed body`) rather than by name, because Thicken has no body name field.
-  Provisional: `body: {closed: true}` as a body selector.
+  it is (`the closed body`) rather than by name, because Thicken has no body name field:
+  `body: {closed: true}` as a body selector.

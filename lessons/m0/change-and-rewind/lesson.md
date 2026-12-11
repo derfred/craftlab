@@ -69,7 +69,7 @@ also drag the round pin, or click a step's number.
 ## Format notes
 
 - The checks need two kinds the m2 example doesn't use: parameter **values** (`parameters:
-  {values: {width: 100 mm}}`) and the **marker position** (`timeline: {marker: 5}` with the
+  {values: {width: 100 mm}}`) and the **marker position** (`history: {marker: 5}` with the
   rolled-back steps by name). Both are in `document.inspect` (`marker`, `params`, `timeline[].
   rolled_back`) and in eval's `timeline[].rolled_back`.
 - "Step through the History" leaves no trace in the design once the marker is back, so the check

@@ -69,7 +69,7 @@ This lesson is the Assistant variant: the prompt is in step 5.
 
 ## Format notes
 
-- `assistant: {agent: {kind: api, host: local}}` (provisional) reads `ui.agent_chat {}`'s
+- `assistant: {agent: {kind: api, host: local}}` reads `ui.agent_chat {}`'s
   `currentAgent` and `agents`. Whether that reply carries the endpoint's `base_url` is not
   documented in control-protocol.md; if it doesn't, the host can't tell a local endpoint from a
   remote one and this item becomes a `self_check`.

@@ -82,7 +82,7 @@ the size check, which reads the body's box, fails. An agent that types the bound
 
 ## Format notes
 
-- Check kind `cloud_deviation` (provisional): `pointcloud.deviation {cloud, body}` (read-only:
+- Check kind `cloud_deviation`: `pointcloud.deviation {cloud, body}` (read-only:
   "nothing changes"), thresholds on `rms_mm`, `max_abs_mm`, `within_tolerance_fraction` at a
   given `tolerance`. This is a requirement check: the learner picks the sizes.
 - The spec doesn't give the sizes, so `params` can't check values, only that the names exist and

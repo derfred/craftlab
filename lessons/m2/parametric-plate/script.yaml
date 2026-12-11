@@ -51,7 +51,7 @@ scenes:
           - ok
           - view: fit
           - camera: {zoom: 1.6}
-          - expect: {bodies: 1}
+          - expect: {body_count: 1}
       - id: hole-face
         caption: "Hole: click the top face where the hole goes."
         do:

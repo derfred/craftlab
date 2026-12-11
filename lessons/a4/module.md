@@ -40,6 +40,14 @@ defects as possible are found).
 Findings that match no planted defect are allowed up to a limit the lesson sets, so a careful
 reviewer is not punished for one doubtful extra, but a list of everything is.
 
+Two clarifications for lessons that use the convention outside a pure review:
+
+- A lesson may ask the reviewer to repair the design as well (A8's fix-the-linkage). The findings
+  are recorded first and kept; "unchanged" then holds only where the lesson checks it, and the
+  repair is graded by the lesson's other checks.
+- A joint can't be held in a named selection (it isn't a selectable item). A finding about a
+  joint holds the components (occurrences) it joins, and its note names the joint.
+
 ## Coming from another CAD tool
 
 Design-review tools elsewhere keep comments in a separate review file or a cloud service.

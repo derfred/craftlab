@@ -1,5 +1,4 @@
 units: mm
-handin: {folder: report, files: [repro.json, boundary.json, report.md]}   # provisional
 checks:
   - id: reproduces
     label: repro.json fails when run

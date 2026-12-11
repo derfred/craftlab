@@ -101,10 +101,12 @@ inspect.parameter_variants) and write review_volume_6 = Cap's volume with six bo
 - `start: file:start.step` as in `m10.step-finish`; `fixtures/start-source.json` made it.
 - The identity check needs the checker to insert the original file into a copy of the learner's
   design (`file.insert_step`, then `inspect.compare {a: Cap, b: <imported body>}` → `identical`).
-  That writes to a copy, never to the learner's design; provisional kind `same_as_file`.
+  That writes to a copy, never to the learner's design: `compare: {with: start.step}`.
 - The change tests' targets depend on the learner's measured values only through the parameters,
   which the spec pins by requirement 2 (identical to the import). So the targets are fixed numbers:
   a learner whose `Cap` is identical has `flange_d` = 70 etc. Relative changes (`bore_d: +3 mm`)
-  are provisional syntax.
-- The reference builds from blank (the final state, Import deleted). The wrong fixture
-  `still-imported.json` runs on `start.step`.
+  are the format's change syntax.
+- Every fixture runs on the start (`start.step` imported). The reference and
+  `wrong/static-rebuild.json` delete the Import first, then rebuild, which gives the final state
+  (verified on 0.59.0: one body Cap, 37,169.82 mm³, 36,622.43 at `bolts` = 6). Deleting it last
+  instead takes the rebuild with it: features placed on the imported body depend on it.

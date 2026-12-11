@@ -84,7 +84,7 @@ the axis view; they are different houses.
   `actions:` (id, label, what it opens, where it shows). `start:` alone can't say "start on the
   start page, offer this sample as a button".
 - Navigation (orbit, pan, zoom, Home) changes no design state, so no read-only check sees it. I
-  used a provisional `self_check` kind: items the learner ticks, stored with progress, never
+  used a `self_check` item: items the learner ticks, stored with progress, never
   failing anything else.
 - `drag` needs a `button:` option (right-drag orbits, middle-drag pans); see script.yaml.
 - Step 1 differs between web and desktop. A `{web}`/`{desktop}` marker on a step (show only

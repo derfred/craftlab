@@ -9,9 +9,11 @@ requires: [a7.local-model, a3.spec-to-part]
 runs_in: [desktop]
 start: blank
 variants: [assistant]
-hand_in:                     # provisional: the files the learner uploads, by pattern
-  - {pattern: "bench-*.json", count: 2, what: "bench-assistant --json reports, one per model"}
-  - {pattern: "a3-*.sc", count: 2, what: "the A3 bracket as each model left it"}
+hand_in:
+  kind: folder
+  # two bench-assistant --json reports, one per model, and the A3 bracket as each model left it
+  accept: ["bench-*.json", "a3-*.sc"]
+  runs_learner_code: false
 ---
 
 ## Goal
@@ -85,13 +87,13 @@ This lesson is the Assistant variant: step 6.
   only its eleven fixed tasks (standard test v1, embedded in the CLI: "Changing a prompt or a rule
   makes it another test"); there is no option for a custom task. The lesson therefore asks for
   both: the benchmark reports and the A3 task by hand, graded with A3's check.
-- New check kinds: `artifact` items read uploaded files (JSON fields, a pattern, a count, fields
-  that must differ between files), and `artifact_design` grades an uploaded `.sc` with another
+- `artifact` items read uploaded files (JSON fields, a pattern, a count, fields that must
+  differ between files); `artifact: {as: design}` grades an uploaded `.sc` with another
   lesson's check.yaml (`with_check: a3.spec-to-part`) and **records** the result
   (`require: graded`) instead of requiring a pass. The check runs headless with `solidcraft-cli`
   on the uploaded files; nothing reads the app.
-- `hand_in:` in the front matter (provisional) lists what the learner uploads, so the page can
-  show the upload slots.
+- `hand_in:` in the front matter lists what the learner uploads (by pattern; the counts are in
+  the checks), so the page can show the upload slots.
 - No reference.json or wrong/*.json: there's no design to build. The report checks are proved by
   `fixtures/` (trimmed bench reports: the fields the check reads, without each task's designs and
   conversation). The fixture list in check.yaml points at folders, not command scripts.

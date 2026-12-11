@@ -17,7 +17,7 @@ checks:
     grounded: {exactly: [Frame:1]}
   - id: pins
     label: Four revolute pins
-    joint_count: {revolute: 4}
+    joints: {count: {revolute: 4}}
   - id: loop-closes
     label: The loop closes (no conflicts, nothing floating)
     joints_solved: true
@@ -57,7 +57,7 @@ checks:
     sanity: the curve lies within x −11.81…40.0, y 10.25…62.40 (37 samples)
   - id: trace-kept
     label: The trace is kept as the sketch Coupler path
-    kept_trace: {sketch: Coupler path, study: Crank turn}
+    trace: {study: Crank turn, kept: {sketch: Coupler path}}
 advice:
   - id: close-last
     when: {fails: loop-closes}

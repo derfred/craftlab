@@ -24,34 +24,36 @@ checks:
     parameters: {required: [d, L, s, k], must_drive: true}
   - id: table
     label: The configuration table has the four columns and rows, M6x20 active
-    config_table:
-      columns: [param:d, param:L, param:s, param:k]
-      rows: [M5x16, M6x20, M6x30, M8x25]
-      order: true
-      active: M6x20
+    config:
+      table:
+        columns: [param:d, param:L, param:s, param:k]
+        rows: [M5x16, M6x20, M6x30, M8x25]
+        order: true
+        active: M6x20
   - id: row-m5x16
     label: "Row M5x16: 3.989 g"
-    config_row: M5x16
+    config: {row: M5x16}
     expect: {mass: 3.989, tol: 0.1%, rebuild: clean}
     derive: (√3/2·8²·3.5 + π/4·5²·16)·0.00785 = (193.99 + 314.16)·0.00785 = 3.989
   - id: row-m6x20
     label: "Row M6x20: 7.158 g"
-    config_row: M6x20
+    config: {row: M6x20}
     expect: {mass: 7.158, tol: 0.1%, rebuild: clean}
     derive: (346.41 + 565.49)·0.00785 = 7.158
   - id: row-m6x30
     label: "Row M6x30: 9.378 g"
-    config_row: M6x30
+    config: {row: M6x30}
     expect: {mass: 9.378, tol: 0.1%, rebuild: clean}
     derive: (346.41 + π/4·6²·30)·0.00785 = (346.41 + 848.23)·0.00785 = 9.378
   - id: row-m8x25
     label: "Row M8x25: 15.954 g"
-    config_row: M8x25
+    config: {row: M8x25}
     expect: {mass: 15.954, tol: 0.1%, rebuild: clean}
     derive: (√3/2·13²·5.3 + π/4·8²·25)·0.00785 = (775.70 + 1256.64)·0.00785 = 15.954
   - id: all-rows
     label: Every row of the table rebuilds without errors
-    config_rows: {expect: {rebuild: clean}}
+    config: {rows: all}
+    expect: {rebuild: clean}
 advice:
   - id: head-fixed
     when: {fails: [row-m5x16, row-m8x25], passes: [row-m6x20]}
@@ -67,4 +69,4 @@ stretch:
   checks:
     - id: stretch-chamfer-column
       label: A suppression column for the chamfer
-      config_table: {columns_include: ["suppress:*"]}
+      config: {table: {columns_include: ["suppress:*"]}}

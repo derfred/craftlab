@@ -15,6 +15,8 @@ adds what they needed. The check kinds themselves are catalogued in
 ```
 lessons/
   curriculum.yaml               tracks, modules and their order: the only place order is set
+  check-kinds.yaml              the check kinds and their arguments (the checker and the linter read it)
+  handles/solidcraft-<v>.json   the app's UI handles per release, from tools/handle-inventory.mjs
   m3/                           one folder per module: m0…m10, a1…a9, capstones
     module.md                   the module's page
     l-bracket/                  one folder per lesson; the folder name is the lesson's slug
@@ -95,7 +97,6 @@ variants: [by-hand, reviewer]
 | `assets` | Files from `assets/` the page offers for download (web) or opens through the host (desktop). |
 | `actions` | Named page actions beyond "open the start file", from a fixed list the host implements: `open-sample: <name>`, `open-asset: <file>`, `send-prompt: <id>`. A new action is a host change and a review. |
 | `hand_in` | For lessons graded on files, not the open design: see "Hand-ins". |
-| `milestones` | Capstones: ordered milestones, each naming the check ids that complete it. Progress is kept per milestone. |
 
 ### Starts
 
@@ -173,9 +174,13 @@ fixtures:
   wrong/holes-typed.json: {fails: [params, wider], passes: [bodies, volume, size, faces, holes]}
   wrong/sharp-outside-bend.json: {fails: [volume, faces, wider], passes: [bodies, size, holes, params]}
 variants:
-  reviewer:
-    checks: [...]             # what the reviewer variant grades instead
+  reviewer:                   # starts from the file the front matter names for it
+    checks: [bodies, volume, holes, params, wider]   # ids of main checks, or items of its own
     fixtures: {...}
+milestones:                   # capstones: ordered; progress is kept per milestone
+  fits: [bodies, volume]
+data:                         # anchors for reuse elsewhere in the file (`&rows` … `*rows`)
+  rows: &rows [...]
 stretch:
   graded: true                # false: prose only, no checks
   timeout_s: 120              # slow builds (a diamond knurl takes ~55 s)
@@ -186,8 +191,16 @@ stretch:
 ### Rules
 
 - **One kind per item.** A check item has `id`, `label`, exactly one *kind* key with its value,
-  and the kind's modifiers (`tol`, `orientation`, …). The kinds are in
-  [checker-requirements.md](checker-requirements.md).
+  and modifiers: `body` (which body), `tol`, `orientation`, `expect`, `derive`, `sanity`,
+  `timeout_s`, `budget_s`. The kinds and their arguments are data in
+  [`lessons/check-kinds.yaml`](../lessons/check-kinds.yaml) and explained in
+  [checker-requirements.md](checker-requirements.md). One kind may name companions it takes as
+  arguments: `mass` with `material`.
+- **The linter is the format.** `ruby tools/lint-lessons.rb` checks every lesson: front matter
+  keys, ids, `requires`, the top-level keys of check.yaml (`units`, `checks_from`, `checks`,
+  `advice`, `fixtures`, `variants`, `stretch`, `check_sets`, `milestones`, `data`), each item's
+  kind and arguments, `expect`, the check ids that fixtures, advice and milestones name, and that
+  every file in `wrong/` and `right/` is a fixture. It needs no gems; run it before committing.
 - **Every numeric target has a `derive`.** Hand arithmetic where a closed form is practical.
   Otherwise `derive: measured from reference.json on 0.59.0` plus `sanity: [low, high]`, bounds
   the author worked out independently. The nightly run fails a lesson whose reference no longer
@@ -209,6 +222,8 @@ stretch:
   (`when: {face_types: {other: ">0"}}`).
 - **Fixtures** list the reference and every file in `wrong/`, `right/` and `handin/`. A wrong
   solution names the checks it must fail and the checks it must still pass.
+  Hand-in lessons pair a fixture with the other source: `with_artifact: <file>` (the fixture is
+  the open design) or `with_open_design: <file>` (the fixture is the hand-in).
 
 ### Answers inside the design
 
@@ -246,9 +261,13 @@ handed-in headless script:
 
 ```yaml
 check_sets:
-  - {on: open_design, prefix: app-}
-  - {on: {artifact: pillow-block.json, build: run}, prefix: headless-}
+  pillow-block: [...]         # check items, as under `checks`
+checks:
+  - {apply: pillow-block, on: open_design, prefix: bridged-}
+  - {apply: pillow-block, on: {artifact: pillow-block.json, build: run}, prefix: headless-}
 ```
+
+The applied items' ids get the prefix (`bridged-volume`), and fixtures name them that way.
 
 Lessons with `runs_learner_code` never run in the web app; their checker runs locally (the
 host) or in CI.

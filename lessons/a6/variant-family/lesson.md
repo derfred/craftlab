@@ -9,6 +9,10 @@ requires: [a6.scripts-and-sweeps, a5.bridged-and-headless, m2.three-change-tests
 runs_in: [desktop]
 start: start.json
 variants: [assistant]
+hand_in:
+  kind: git                   # a URL the checker clones, or a zip; graded at HEAD
+  accept: [part.json, variants.csv, check-variants]
+  runs_learner_code: true     # the checker runs ./check-variants
 ---
 
 ## Goal
@@ -126,7 +130,7 @@ agent to plant a bug that only that check catches.
 
 ## Format notes
 
-- Artifact checks as in a6.scripts-and-sweeps, plus `handin.kind: git` (the checker clones,
+- Artifact checks as in a6.scripts-and-sweeps, plus `hand_in.kind: git` (the checker clones,
   checks out the last commit, and grades only tracked files) and three more artifact forms:
   `run` (execute a handed-in program in a clean checkout, with `env`, `timeout_s`, and
   `expect: {exit: 0 | nonzero}`), `mutate` (copy the checkout, change one thing, then `run`),
@@ -136,7 +140,7 @@ agent to plant a bug that only that check catches.
   Never in the web app. `runs_in: [desktop]` again stands for "local, not browser".
 - `ci_status` (did the hand-in's last CI run pass) is advice only: it needs the forge's API and
   a public repository, and the checker reruns `check-variants` itself anyway.
-- `self_assessed` for "an agent did the work": the checker can't tell who wrote the files, and
+- `self_check` for "an agent did the work": the checker can't tell who wrote the files, and
   shouldn't try.
 - Fixtures are folders (`reference.handin/`, `wrong/*.handin/`). The nightly run turns each into
   a git repository (`git init`, commit everything) before checking, since nested repositories

@@ -84,9 +84,10 @@ is the same, the curve is not.
 
 ## Format notes
 
-- The change test here grades a mechanism: `expect: {plot_range: …}` takes the plotted value's
-  max − min, because the follower keeps its offset when the cam moves (at `ecc` = 8 the values
-  run +3 … −13, not 0 … −16). The kind is new.
+- The change test here grades a mechanism: the plot's `range` (its expect field) is the plotted
+  value's max − min, because the follower keeps its offset when the cam moves (at `ecc` = 8 the
+  values run +3 … −13, not 0 … −16). Inside the change test's `expect`, the plot carries its own
+  `expect: {range: …}`.
 - The change test must run on the saved design (`run --in design.sc --param ecc=8mm`), as the
   checker does. Replaying reference.json with `--param` re-picks the cam edge at its scripted
   point, which only works while the point still lies on the disc.

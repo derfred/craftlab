@@ -1,14 +1,20 @@
 units: mm
 checks:
-  - id: members
-    label: Five tube members, no overlaps
+  - id: member-count
+    label: Five tube members
+    body_count: 5
+    body: {created_by: frame.member}
+    derive: the five sketch lines; each weld also makes a bead body, so the solid count of the design is not checked
+  - id: no-surfaces
+    label: No surface bodies
     body_count: {surface: 0}
-    count_of: {body: {created_by: frame.member}, count: 5}
+  - id: members-clear
+    label: The members don't overlap
     interference: {bodies: {created_by: frame.member}, count: 0}
-    derive: the five sketch lines; each weld also makes a bead body, so the solid count is not checked
   - id: steel
     label: The members are steel
-    material: {bodies: {created_by: frame.member}, name: Steel}
+    material: Steel
+    body: {created_by: frame.member}
   - id: volume
     label: Steel volume 1,047,840 mm³
     volume: 1047840
@@ -20,7 +26,7 @@ checks:
       444 · 2360 = 1047840
   - id: mass
     label: Mass about 8.23 kg
-    mass: {grams: 8225.54, body: {created_by: frame.member}, tol: 0.05%}
+    mass: {value: 8225.54, body: {created_by: frame.member}, tol: 0.05%}
     derive: 1047840 mm³ · 7.85 g/cm³ (the library's Steel, measured 2091.24 g / 266.4 cm³ = 7.85) = 8225.54 g
   - id: welds
     label: Four fillet welds, all built
@@ -58,5 +64,5 @@ advice:
     say: The volume is right but the mass is not. Give the members the Steel material.
 fixtures:
   reference.json: {passes: all}
-  wrong/one-side-welded.json: {passes: [members, steel, volume, mass, weld-size, params], fails: [welds, longer]}
-  wrong/no-material.json: {passes: [members, volume, welds, weld-size, params, longer], fails: [steel, mass]}
+  wrong/one-side-welded.json: {passes: [member-count, no-surfaces, members-clear, steel, volume, mass, weld-size, params], fails: [welds, longer]}
+  wrong/no-material.json: {passes: [member-count, no-surfaces, members-clear, volume, welds, weld-size, params, longer], fails: [steel, mass]}

@@ -27,7 +27,7 @@ checks:
     derive: 98 + 3, 58 + 3; Z from 1 − 1.5 = −0.5 to 30
   - id: centred
     label: Tray 3mm is centred on the old walls (its bottom at Z = −0.5)
-    bbox_min: [-50.5, -30.5, -0.5]
+    bbox: {min: [-50.5, -30.5, -0.5]}
     body: Tray 3mm
     tol: 0.01
     derive: symmetric thicken about the midplane at Z = 1 puts the floor's underside at 1 − 1.5

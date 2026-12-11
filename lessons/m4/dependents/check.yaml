@@ -8,7 +8,7 @@ checks:
     rebuild: clean
   - id: boss-gone
     label: The boss and its round are gone
-    features_absent: [{name: Boss, id: 2}, {name: BossFillet, id: 3}]
+    history: {absent: [{name: Boss, id: 2}, {name: BossFillet, id: 3}]}
   - id: volume
     label: Volume 23,830.35 mm³
     volume: 23830.35

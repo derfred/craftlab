@@ -77,12 +77,12 @@ This lesson is the Assistant variant: the prompt is in step 5.
 
 - `variants: [assistant]` only: there is no by-hand version of connecting an agent. The format
   says `by-hand` is the default; a lesson without it should be allowed.
-- Three new check kinds read the app, not the design: `assistant` (the chat's state from
-  `ui.agent_chat` with no keys, which only reads: `state`, `currentAgent`, `agents`),
+- Two check kinds read the app, not the design: `assistant` (the chat's state from
+  `ui.agent_chat` with no keys, which only reads: `state`, `currentAgent`, `agents`) and
   `assistant_reply` (the last agent reply in `assistant.read`, matched by a regular expression,
-  as `solidcraft-cli bench-assistant` grades its task 9: no model judges it), and `same_as_start`.
-  All three need the desktop app's control channel through the Rust host; none exists in the
-  web app.
+  as `solidcraft-cli bench-assistant` grades its task 9: no model judges it). Both need the
+  desktop app's control channel through the Rust host; neither exists in the web app.
+  `unchanged` compares the design with the start's exported script and shape.
 - The permission setting isn't in `ui.agent_chat`'s reply as documented, so knowing it is a
   `self_check`.
 - `start: sample:Sample Plate` here; reference.json is the sample's own script (what the design

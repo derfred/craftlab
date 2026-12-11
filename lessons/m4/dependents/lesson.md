@@ -75,5 +75,5 @@ numbers passes today and fails the change tests.
 
 ## Format notes
 
-- **Check kind `features_absent`** (provisional): no feature with these names, or with these
+- **`history: {absent: […]}`**: no feature with these names, or with these
   start-file ids. The example format had `feature_absent` only as an advice condition.

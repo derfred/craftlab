@@ -61,7 +61,6 @@ advice:
 fixtures:
   reference.json: {passes: all}
   wrong/spacing-typed.json: {passes: [bodies, volume, size, fin-count, mass, params], fails: [more-fins, wider]}
-  stretch-reference.json: {passes: stretch}          # provisional
 stretch:
   checks:
     - id: tapered-volume
@@ -74,3 +73,5 @@ stretch:
       change: {fins: 12}
       expect: {volume: 37500, tol: 0.05%, rebuild: clean}
       derive: 15000 + 12·1875 = 37500
+  fixtures:
+    stretch-reference.json: {passes: all}

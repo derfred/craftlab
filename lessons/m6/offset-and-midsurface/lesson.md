@@ -88,8 +88,7 @@ sleeve. Each plane moves exactly and keeps its size, so the envelope's area is t
   that is a start-file technique worth a line in the format doc (an alternative to shipping a
   STEP file, as m6.repair-import does).
 - The stretch checks a surface body's area: `area` as a check kind (eval reports `area_mm2` per
-  body). Provisional: `area: <mm²>` with `body:`. The Offset Surface body has no name field, so
-  the body is selected by what it is: `body: {surface: true, created_by: OffsetSurfaceFeature}`
-  (provisional selector).
-- `bbox_min: [x, y, z]` (provisional kind): where the box starts, not only its size, to tell a
+  body): `area: <mm²>` with `body:`. The Offset Surface body has no name field, so
+  the body is selected by what it is: `body: {surface: true, created_by: OffsetSurfaceFeature}`.
+- `bbox: {min: [x, y, z]}`: where the box starts, not only its size, to tell a
   symmetric thicken from a one-sided one of the same size class. eval reports `bbox.min`.

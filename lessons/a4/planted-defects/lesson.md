@@ -92,14 +92,15 @@ warns, an overlap volume). A finding without evidence is a guess.
 - **`variants: [assistant]` only, graded by structured answer** (the format's `reviewer` variant
   assumes a by-hand lesson underneath). The review convention is defined once in
   `lessons/a4/module.md`; A9 and the capstones should point there rather than copy it.
-- **Check kinds `finding`, `findings`, `unchanged_from`** (provisional). The checker reads
+- **Check kinds `answer: {finding}`, `answer: {findings}`, `unchanged`.** The checker reads
   `named_selection.list`, `note.list`, `document.inspect` (`timeline: summary`) and
   `inspect.measure`, all read-only. Matching: a finding is `finding <n>: <kind>` by the regular
   expression `^finding (\d+): ([a-z-]+)$`; an item is a feature by id (`{type: feature, id}`) or a
   body by name (`{type: body, name}`); a defect is found when some finding has an accepted kind
   and shares an item with the defect's `items_any`; findings and defects are paired one to one.
-  `unchanged_from: start` compares parameter names and expressions, the timeline's ids, names,
-  types and suppression, and each body's volume (0.01 %), against the built start file.
+  `unchanged: {from: start}` compares parameter names and expressions, the timeline's ids, names,
+  types and suppression, and the shape, against the built start file; `same-volumes` checks each
+  body's volume (0.01 %) as its own item (one kind per item).
 - **Feature ids are part of the answer**, so the start file's ids must never change once the
   lesson is published (the nightly run should assert them: TabSketch 6, Tab 7, CornerHole 5,
   PilotHole 2, MotorPilot 9).

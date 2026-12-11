@@ -13,7 +13,7 @@ scenes:
         do:
           - view: iso
           - open: solid.box
-          - fill: {Length: L, Width: W, Height: lid_h, Center Z: "H + lid_h/2", Operation: New body, Body name: Lid}
+          - fill: {ui.length: L, ui.width: W, ui.height: lid_h, Center Z: "H + lid_h/2", Operation: New body, Body name: Lid}
           - ok
           - open: plastic.assign_rule
           - pick: {input: Bodies, target: {body: Lid}}
@@ -41,11 +41,11 @@ scenes:
         do:
           - view: front
           - open: plastic.snap_fit
-          - fill: {Position: "0, 22.9, 31", Direction: "0, 0, -1", Hook: "0, 1, 0", Length: 12 mm, Thickness: 1.5 mm, Width: 8 mm, Catch depth: 1.5 mm, Catch length: 2 mm}
+          - fill: {Position: "0, 22.9, 31", Direction: "0, 0, -1", Hook: "0, 1, 0", Length: 12 mm, Thickness: 1.5 mm, Width: 8 mm, "Catch Depth": 1.5 mm, "Catch Length": 2 mm}
           - choose: {Body: Lid}
           - ok
           - open: plastic.snap_fit
-          - fill: {Position: "0, -22.9, 31", Direction: "0, 0, -1", Hook: "0, -1, 0", Length: 12 mm, Thickness: 1.5 mm, Width: 8 mm, Catch depth: 1.5 mm, Catch length: 2 mm}
+          - fill: {Position: "0, -22.9, 31", Direction: "0, 0, -1", Hook: "0, -1, 0", Length: 12 mm, Thickness: 1.5 mm, Width: 8 mm, "Catch Depth": 1.5 mm, "Catch Length": 2 mm}
           - choose: {Body: Lid}
           - ok
       - id: clash
@@ -61,11 +61,11 @@ scenes:
         caption: "Cut a window in each long wall where a catch lands."
         do:
           - open: solid.box
-          - fill: {Length: 9 mm, Width: 4 mm, Height: 3 mm, Center Y: "W/2 - wall/2", Center Z: 20 mm, Operation: Cut}
+          - fill: {ui.length: 9 mm, ui.width: 4 mm, ui.height: 3 mm, Center Y: "W/2 - wall/2", Center Z: 20 mm, Operation: Cut}
           - pick: {input: Targets, target: {body: Base}}
           - ok
           - open: solid.box
-          - fill: {Length: 9 mm, Width: 4 mm, Height: 3 mm, Center Y: "-(W/2 - wall/2)", Center Z: 20 mm, Operation: Cut}
+          - fill: {ui.length: 9 mm, ui.width: 4 mm, ui.height: 3 mm, Center Y: "-(W/2 - wall/2)", Center Z: 20 mm, Operation: Cut}
           - pick: {input: Targets, target: {body: Base}}
           - ok
       - id: fit
@@ -102,7 +102,7 @@ scenes:
         still: true
         do:
           - open: plastic.boss
-          - fill: {Position: "30, 15, 2", Diameter: 7 mm, Height: 10 mm, Hole diameter: 2.5 mm}
+          - fill: {Position: "30, 15, 2", Diameter: 7 mm, Height: 10 mm, "Hole Diameter": 2.5 mm}
           - ok
           - callout: {target: {world: [30, 15, 12]}, text: "2° draft from the rule", ms: 2000}
 
@@ -114,7 +114,7 @@ scenes:
         do:
           - view: front
           - open: plastic.snap_fit
-          - fill: {Position: "0, 22.9, 31", Direction: "0, 0, -1", Hook: "0, 1, 0", Length: 12 mm, Thickness: 1.5 mm, Width: 8 mm, Catch depth: 1.5 mm, Catch length: 2 mm}
+          - fill: {Position: "0, 22.9, 31", Direction: "0, 0, -1", Hook: "0, 1, 0", Length: 12 mm, Thickness: 1.5 mm, Width: 8 mm, "Catch Depth": 1.5 mm, "Catch Length": 2 mm}
           - choose: {Body: Lid}
           - ok
       - id: check

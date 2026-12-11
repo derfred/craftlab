@@ -7,27 +7,27 @@ checks:
     derive: the hand arithmetic in m3.l-bracket's check.yaml (25500 + 321.90 − 1287.61 + 1535.67 − 684.25 − 320)
   - id: step-stamped
     label: The STEP is stamped and matches the saved design
-    artifact: {file: "*.step", kind: step}
+    artifact: {as: step, file: "*.step"}
     expect: {verify_export: match}
     derive: file.verify_export against the handed-in .sc; not_stamped without Stamp, changed after a later save
   - id: step-schema
     label: The STEP is AP242
-    artifact: {file: "*.step", kind: step}
+    artifact: {as: step, file: "*.step"}
     expect: {header_schema: {contains: AP242}}
   - id: step-solid
     label: The STEP holds the whole solid, 60 × 50 × 40
-    artifact: {file: "*.step", kind: step}
+    artifact: {as: step, file: "*.step"}
     expect: {bodies: 1, volume: 25065.73, bbox_size: [60, 50, 40]}
     tol: 0.1%
-    derive: measured by reading the STEP back (eval) on 0.59.0, 25065.73; equals the hand arithmetic
+    derive: the hand arithmetic of m3.l-bracket, 25065.73; reading the STEP back (eval) on 0.59.0 measures the same
   - id: dxf-mm
     label: The DXF is in millimetres
-    artifact: {file: "*.dxf", kind: dxf}
+    artifact: {as: dxf, file: "*.dxf"}
     expect: {insunits: 4}
     derive: $INSUNITS 4 is millimetres in the DXF spec; 1 is inches
   - id: dxf-profile
     label: The DXF is the L profile, 50 × 40
-    artifact: {file: "*.dxf", kind: dxf}
+    artifact: {as: dxf, file: "*.dxf"}
     expect: {entities: {LINE: 6}, extents: [50, 40]}
     tol: 0.01
     derive: the Profile sketch is an L of six lines, base 50 by height 40 (the bends are fillets on the solid, not in the sketch)

@@ -12,17 +12,17 @@ checks:
       holes 2·π·4.5² + π·13² = 127.23 + 530.93 = 658.16; area 3786.90; × 2 mm = 7573.80
   - id: size
     label: 90 × 50 × 2 mm, centred on the origin
-    bbox: {min: [-45, -25, 0], max: [45, 25, 2]}        # provisional: positions, not only sizes
+    bbox: {min: [-45, -25, 0], max: [45, 25, 2]}
     tol: 0.01
   - id: holes
     label: Seven cylindrical faces (four corners, three holes)
     face_types: {cylinder: 7}
   - id: constrained
     label: The gasket's sketch is fully constrained
-    sketch: {of: features, dof: 0}                       # provisional kind
+    sketch: {of: features, dof: 0}
   - id: profile
     label: The extruded region is 3,786.90 mm² with three holes
-    sketch_profile: {of: features, area: 3786.90, holes: 3, tol: 0.05%}   # provisional kind
+    sketch_profile: {of: features, area: 3786.90, holes: 3, tol: 0.05%}
     derive: same area as in volume, before the extrude
   - id: params
     label: length, width, bolt_pitch and bore_d exist and drive the sketch
@@ -48,7 +48,6 @@ advice:
     say: The gasket has the right shape but isn't centred on the origin. Draw the outline from its centre.
 variants:
   reviewer:
-    start: wrong/positions-not-constrained.json            # provisional: a start per variant
     checks: [bodies, volume, size, constrained, params, longer]
 fixtures:
   reference.json: {passes: all}

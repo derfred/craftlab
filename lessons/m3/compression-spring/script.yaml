@@ -14,9 +14,9 @@ scenes:
         still: true
         do:
           - open: solid.coil
-          - fill: {Diameter: mean_d, Revolutions: coils, Pitch: pitch}
+          - fill: {ui.diameter: mean_d, ui.revolutions: coils, ui.pitch: pitch}
           - choose: {Section: Circular}
-          - fill: {Section Size: wire_d, Body Name: Spring}
+          - fill: {Section Size: wire_d, ui.body_name: Spring}
           - ok
           - view: front
           - expect: {volume: 1579.14, tol: 0.05%}
@@ -80,7 +80,7 @@ scenes:
         caption: "Two of Revolutions, Height and Pitch. Pick Revolutions and Pitch so the length follows both."
         do:
           - open: solid.coil
-          - fill: {Diameter: mean_d, Revolutions: coils, Pitch: pitch}
+          - fill: {ui.diameter: mean_d, ui.revolutions: coils, ui.pitch: pitch}
           - choose: {Section: Circular}
           - fill: {Section Size: wire_d}
           - callout: {target: dialog:Revolutions, text: "a count parameter", ms: 2500}

@@ -2,13 +2,15 @@ units: mm
 checks:
   - id: sample-open
     label: The Sample Plate is open, with its nine History steps
-    timeline:                      # provisional kind: the feature list by name, in order
+    history:                       # the feature list by name, in order
       names: [Base, Extrude1, Fillet1, Holes, Holes, Boss, Boss, Bore, Bore]
       rolled_back: none
-  - id: plate
-    label: One body, Plate
+  - id: one-body
+    label: One body
     body_count: 1
-    body_names: [Plate]            # provisional kind
+  - id: plate-name
+    label: The body is called Plate
+    body_names: [Plate]
   - id: unchanged
     label: Still as it was opened (34,793.84 mm³)
     volume: 34793.84
@@ -19,10 +21,10 @@ checks:
       31752.78 − 804.25 + 4750.09 − 904.78 = 34793.84
   - id: navigated
     label: I orbited, panned and zoomed, and went back to Home
-    self_check: true               # provisional kind: the learner ticks it
+    self_check: true               # the learner ticks it
   - id: found-areas
     label: I found the Browser, the History and command search
     self_check: true
 fixtures:
-  reference.json: {passes: [sample-open, plate, unchanged]}
-  wrong/empty-design.json: {fails: [sample-open, plate, unchanged]}
+  reference.json: {passes: [sample-open, one-body, plate-name, unchanged]}
+  wrong/empty-design.json: {fails: [sample-open, one-body, plate-name, unchanged]}

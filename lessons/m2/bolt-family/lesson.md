@@ -94,11 +94,11 @@ only.
 
 ## Format notes
 
-- New check kinds `config_table` (columns, row names in order, the active row; read with
-  `config.table`, read-only) and `config_row` (one row as a change test: the checker rebuilds a
+- The `config` kind: `config: {table}` (columns, row names in order, the active row; read with
+  `config.table`, read-only) and `config: {row}` (one row as a change test: the checker rebuilds a
   copy with that row's cells and checks `expect`). One check item per row, so progress shows
-  which size fails. `config_rows` (every row in the table, the four above and any the learner
-  added) checks only that each rebuilds.
+  which size fails. `config: {rows: all}` (every row in the table, the four above and any the
+  learner added) checks only that each rebuilds.
 - How the checker gets a row's mass without changing the design: `config.table` gives each row's
   cells; `inspect.parameter_variants` with each row's `param:` cells as `set` rebuilds copies and
   returns `volume_mm3` and `mass_g` per row (at most 12 variants and 16 parameters per call).

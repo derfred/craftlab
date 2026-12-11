@@ -25,7 +25,7 @@ checks:
     derive: a round meets both faces tangentially; the reference measures G1 on both edges
   - id: shape
     label: Matches the intended part within 0.02 mm
-    compare: {reference: reference.json, body: Cover, max_deviation: 0.02}
+    compare: {with: reference, body: Cover, max_deviation: 0.02}
 advice:
   - id: auto-repair
     when: {feature_present: RepairFeature}

@@ -1,12 +1,11 @@
 units: mm
-run_on: start.FCStd             # provisional: scripts run with --in start.FCStd
 checks:
   - id: bodies
     label: One solid body
     body_count: 1
   - id: still-freecad
     label: The FreeCAD features are kept (no Import feature)
-    feature_count: {type: BaseFeature, equals: 0}
+    history: {count: {type: BaseFeature, equals: 0}}
   - id: volume
     label: Volume 7,342.25 mm³
     volume: 7342.25

@@ -75,7 +75,7 @@ fixtures:
   reference.json: {passes: all}
   wrong/count-typed.json: {passes: [bodies, volume, size, bolt-holes, thread, mass, longer], fails: [params, six-bolts]}
   wrong/thread-full-length.json: {passes: [bodies, volume, size, bolt-holes, mass, six-bolts], fails: [thread, params, longer]}
-  wrong/thread-modelled.json: {passes: [bodies, size, bolt-holes, thread, params], fails: [volume, mass, six-bolts, longer], stretch: pass}   # also the Stretch solution
+  wrong/thread-modelled.json: {passes: [bodies, size, bolt-holes, thread, params], fails: [volume, mass, six-bolts, longer]}   # also the Stretch solution
 stretch:
   checks:
     - id: modelled-volume
@@ -87,6 +87,9 @@ stretch:
         the groove of an M24x1.5 is about 0.92 mm deep (0.6134·P) over 20 mm, half of it air:
         π·23.1·20·0.46 ≈ 670 mm³ removed, plus the shank turned to the 6g major diameter
         (≈ 23.85): about 110 mm³. 17544 − 780 … 17544 − 550, so between 16760 and 16990.
+      sanity: [16760, 16990]
     - id: modelled-thread-listed
       label: List Threads still reports it
       threads: {count: 1, designation: M24x1.5, span_from_free_end: [-20, 0]}
+  fixtures:
+    wrong/thread-modelled.json: {passes: all}

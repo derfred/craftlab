@@ -31,7 +31,7 @@ checks:
     derive: the reference has 16 seams at G1 and 8 at G2, none at G0 (inspect.continuity on 0.59.0)
   - id: shape
     label: Matches the reference handle within 0.3 mm
-    compare: {reference: reference.json, body: Handle, max_deviation: 0.3}
+    compare: {with: reference, body: Handle, max_deviation: 0.3}
   - id: params
     label: L, grip_a and grip_b exist and drive the model
     parameters: {required: [L, grip_a, grip_b], must_drive: true}
@@ -41,20 +41,26 @@ checks:
     expect:
       rebuild: clean
       closed: Handle
-      compare: {reference: reference.json, body: Handle, max_deviation: 0.3}
+      compare: {with: reference, body: Handle, max_deviation: 0.3}
       volume: 71929.84
       tol: 0.5%
-    derive: measured from reference.json with grip_a = 19 mm on 0.59.0; more than 68,268 as it must be
+    derive: measured from reference.json with grip_a = 19 mm on 0.59.0
+    sanity: >-
+      between 68,268 (grip_a 17) and 68,268 · 19/17 = 76,300: only one of the four sections
+      widens, so less than scaling the whole handle by 19/17 in Y
   - id: taller-grip
     label: "Change test: grip_b 13 → 15 mm"
     change: {grip_b: 15 mm}
     expect:
       rebuild: clean
       closed: Handle
-      compare: {reference: reference.json, body: Handle, max_deviation: 0.3}
+      compare: {with: reference, body: Handle, max_deviation: 0.3}
       volume: 73085.30
       tol: 0.5%
     derive: measured from reference.json with grip_b = 15 mm on 0.59.0
+    sanity: >-
+      between 68,268 (grip_b 13) and 68,268 · 15/13 = 78,771: only one of the four sections
+      grows, so less than scaling the whole handle by 15/13 in Z
 advice:
   - id: free-centres
     when: {fails: wider-grip}
@@ -72,11 +78,11 @@ fixtures:
   wrong/grip-not-parametric.json: {passes: [bodies, closed, volume, size, smooth, shape], fails: [params, wider-grip, taller-grip]}
 variants:
   reviewer:
-    start: review-start.json
     checks:
       - id: review-answer
         label: The named selection "Not tangent" holds exactly the seams below G1
-        named_selection:
-          name: Not tangent
-          equals: {continuity_below: {body: Handle, order: g1}}
+        answer:
+          selection:
+            name: Not tangent
+            equals: {continuity_below: {body: Handle, order: g1}}
         derive: review-start.json has one seam at G0 (the nose cap's) and 12 at G1 or G2 (inspect.continuity on 0.59.0)

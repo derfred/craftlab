@@ -49,19 +49,19 @@ scenes:
           - ok
           - pause: 2500
       - id: answers
-        caption: "Hand the answers in as parameters: ans_bore_depth, ans_min_wall, ans_diff_volume."
+        caption: "Hand the answers in as parameters: answer_bore_depth, answer_min_wall, answer_diff_volume."
         do:
           - open: parameters.change
           - click: dialog:table:parameters:add
-          - type: ans_bore_depth
+          - type: answer_bore_depth
           - key: Tab
           - type: 32 mm
           - key: Enter
-          - type: ans_min_wall
+          - type: answer_min_wall
           - key: Tab
           - type: 4 mm
           - key: Enter
-          - type: ans_diff_volume
+          - type: answer_diff_volume
           - key: Tab
           - type: "804.25"
           - key: Enter

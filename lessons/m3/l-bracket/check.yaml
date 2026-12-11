@@ -98,5 +98,4 @@ fixtures:
   wrong/sharp-outside-bend.json: {passes: [bodies, size, holes, params], fails: [volume, faces, mass, wider, thicker, taller]}
 variants:
   reviewer:
-    start: wrong/holes-typed.json       # provisional: the reviewer section starts from this fixture
     checks: [bodies, volume, holes, params, wider]

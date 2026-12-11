@@ -1,0 +1,8 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"width","expression":"60 mm"}},
+ {"command":"parameters.add","params":{"name":"depth","expression":"40 mm"}},
+ {"command":"parameters.add","params":{"name":"thickness","expression":"8 mm"}},
+ {"command":"parameters.add","params":{"name":"hole_d","expression":"12 mm"}},
+ {"command":"solid.box","params":{"length":"width","width":"depth","height":"thickness","body_name":"Plate"},"mark":"box-done"},
+ {"command":"solid.hole","params":{"position":["width/2","depth/2","thickness"],"diameter":"hole_d","depth":"thickness"}}
+]}

@@ -9,6 +9,10 @@ requires: [m8.hinged-lid]
 runs_in: [desktop]
 start: blank
 variants: [by-hand, assistant]
+hand_in:
+  kind: folder
+  accept: [arm.urdf, "*.stl"]
+  runs_learner_code: false
 ---
 
 ## Goal
@@ -90,7 +94,7 @@ Add a gripper jaw on a slider at the forearm's tip and export again with motion 
 
 ## Format notes
 
-- `artifact` with `kind: urdf` is new: the checker parses the URDF, walks the joint tree to get
+- `artifact` with `as: urdf`: the checker parses the URDF, walks the joint tree to get
   each joint's world position and axis at zero, and converts metres and radians to the lesson's
   mm and degrees. The folder is handed in because the meshes sit next to the `.urdf`.
 - Exporting headless from the design (`solidcraft-cli run --in arm.sc --out arm.urdf`) gives the

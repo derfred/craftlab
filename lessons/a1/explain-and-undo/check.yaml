@@ -2,7 +2,7 @@ units: mm
 checks:
   - id: same-history
     label: The History is the sample's again, feature by feature
-    same_as_start: {script: true}                # provisional kind: timeline.export_script equality
+    unchanged: {from: start, compare: [script]}
   - id: same-volume
     label: Volume back to 34,793.84 mm³
     volume: 34793.84
@@ -10,10 +10,10 @@ checks:
     derive: the sample's volume (m0.first-look)
   - id: marker-at-end
     label: Nothing rolled back
-    timeline: {rolled_back: none}
+    history: {rolled_back: none}
   - id: explained
     label: The agent explained the design
-    assistant_transcript: {user_messages: {min: 2}}          # provisional kind: assistant.read
+    assistant_transcript: {user_messages: {min: 2}}
   - id: agent-changed
     label: The agent made a change in one message
     assistant_transcript: {changes: {min: 1}}
@@ -25,8 +25,7 @@ checks:
     self_check: true
 advice:
   - id: rebuilt-by-hand
-    when: {passes: same-history}
-    and: {document: {redo: 0}}                   # provisional: document.inspect's redo depth
+    when: {passes: same-history, history: {redo: 0}}
     say: >-
       The design matches, but nothing is left to redo, so it was rebuilt rather than undone.
       Next time use Undo these changes: it is one step however much the agent did.

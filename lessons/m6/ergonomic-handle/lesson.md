@@ -7,7 +7,7 @@ minutes: 40
 skills: [surface loft through sections, tangent patch caps, continuity analysis, fully constrained sections]
 requires: [m6.walls-and-caps]
 runs_in: [web, desktop]
-start: blank
+start: {by-hand: blank, assistant: blank, reviewer: review-start.json}
 variants: [by-hand, assistant, reviewer]
 ---
 
@@ -106,11 +106,11 @@ XZ plane (radius 300 mm), scaled down to the nose section. Not graded.
 
 ## Format notes
 
-- `continuity: {body, min_order}` (provisional kind): every measured seam of the body is at
+- `continuity: {body, min_order}`: every measured seam of the body is at
   least that order. Answered by `inspect.continuity` (read-only apart from viewport shading;
   the checker passes `clear: true` afterwards or runs on a copy). Edges where faces do not meet
   are `skipped` by the command and do not count.
-- `compare: {reference, body, ref_body, max_deviation}` (provisional kind): the checker builds
+- `compare: {with: reference, body, max_deviation}`: the checker builds
   reference.json into a `.sc` at build time; at check time, on a copy of the learner's design,
   it runs `component.insert_design {path, parameters}` and `inspect.compare {a: body, b:
   <inserted body>}`. The inserted body's name comes from the insert's `created_bodies`. In a
@@ -118,9 +118,11 @@ XZ plane (radius 300 mm), scaled down to the nose section. Not graded.
   and the reference's handle are compared at the same value.
 - The volume target is measured, not derived; the sanity bound says why it is plausible.
 - The reviewer variant has its own start file (review-start.json: the nose cap is G0) and grades a
-  structured answer in the design: a named selection. Provisional: `variants.reviewer.start` and
-  the kind `named_selection: {name, equals: {continuity_below: {body, order}}}`, answered by
-  `named_selection.list` and `inspect.continuity`. The format has no per-variant start yet.
+  structured answer in the design: a named selection, `start: {reviewer: …}` in the front matter and
+  `answer: {selection: {name, equals: {continuity_below: {body, order}}}}`, answered by
+  `named_selection.list` and `inspect.continuity`. The inner shape of `selection` (`name`,
+  `equals: {continuity_below}`) is still provisional; the review convention's findings would be the
+  closer fit if this variant is reworked.
 - `L` is deliberately not change-tested: Patch stores its edge picks as points, and a cap at
   x = L is lost when L changes (`Nose cap: invalid input: no edge at [110, -13, 0]` on 0.59.0).
 - The demo shows two sections being drawn and skips the other two. Provisional script action

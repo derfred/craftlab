@@ -112,14 +112,14 @@ where it gets tight.
 
 ## Format notes
 
-- **Check kind `center_of_mass`** (provisional): a body's or the total's centre of mass, with
+- **Check kind `center_of_mass`**: a body's or the total's centre of mass, with
   `null` for an axis that isn't checked. The silent failures here (pocket and holes staying put)
   don't change the volume, so a change test needs a position check. `inspect.compare` against the
   reference rebuilt at the same values would also do it; the centre of mass is cheaper and comes
   with `eval`.
-- **`advice.when: {sketch_dof_above: 0}`** (provisional): eval reports each sketch's `dof`.
+- **`advice.when: {sketch_dof_above: 0}`**: eval reports each sketch's `dof`.
 - **Reviewer variant**: graded with `variants.reviewer` using the A4 review convention
-  (`finding` items). Feature ids in the start file are stable because start.json is built the same
+  (`answer: {finding}` items). Feature ids in the start file are stable because start.json is built the same
   way every time; the check names them by id and by name.
 - **reference.json is a clean build**, not "start.json plus edits". A learner's repaired file has
   the start's feature ids and names; nothing in check.yaml depends on how it was repaired.

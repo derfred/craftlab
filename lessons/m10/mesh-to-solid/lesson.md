@@ -88,5 +88,5 @@ Bodies: how far apart are they at most?
   again (0.59.0), so the spec keeps the file's name rather than asking for a rename.
 - The checks use `face_types` with `mesh: 0` to say "no mesh faces"; eval reports a mesh body's
   faces as `{"mesh": N}`.
-- Check kind `cylinders` (provisional, see `m10.step-finish`): `at` lists points on the axis; the
+- Check kind `cylinders` (see `m10.step-finish`): `at` lists points on the axis; the
   coordinate along the axis is ignored.

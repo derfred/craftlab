@@ -5,19 +5,21 @@ checks:
     body_count: {solid: 2, surface: 0}
   - id: spline
     label: Involute spline, 18 teeth, module 1
-    feature_params:
-      command: shaft_spline.insert
-      params: {type: involute, teeth: 18, module: 1, side_clearance: 0.05, tip_clearance: 0.2}
-      result: {pitch_diameter: 18, shaft_major_diameter: 19, shaft_minor_diameter: 16.3}
-      tol: 0.01
+    history:
+      feature:
+        command: shaft_spline.insert
+        params: {type: involute, teeth: 18, module: 1, side_clearance: 0.05, tip_clearance: 0.2}
+        result: {pitch_diameter: 18, shaft_major_diameter: 19, shaft_minor_diameter: 16.3}
+    tol: 0.01
     derive: pitch = teeth · module = 18; the major diameter is the Ø19 journal it was cut into
   - id: pulley
     label: GT2 pulley, 20 teeth, bore 8
-    feature_params:
-      command: pulley.insert
-      params: {profile: gt2, teeth: 20, bore_diameter: 8}
-      result: {pitch_diameter: 12.7324, outside_diameter: 12.2244, width: 9}
-      tol: 0.001
+    history:
+      feature:
+        command: pulley.insert
+        params: {profile: gt2, teeth: 20, bore_diameter: 8}
+        result: {pitch_diameter: 12.7324, outside_diameter: 12.2244, width: 9}
+    tol: 0.001
     derive: GT2 pitch 2 mm, pitch diameter 20 · 2 / π = 12.7324; outside = pitch − 2 · 0.254 = 12.2244
   - id: shaft
     label: Shaft volume about 36,458 mm³
@@ -29,12 +31,15 @@ checks:
       plain cylinders π/4·25²·60 + π/4·8²·15 = 29452.43 + 753.98 = 30206.41; the splined end
       6251.91 = 25 · 250.08 mm², between its minor-diameter section π/4·16.3² = 208.67 and the
       full Ø19 section 283.53
-  - id: placed
-    label: The pulley sits on the journal's end, no interference
-    bbox_min: {body: {created_by: pulley.insert}, z: -15}
-    interference: {bodies: [Shaft, {created_by: pulley.insert}], count: 0}
+  - id: pulley-placed
+    label: The pulley sits on the journal's end
+    bbox: {min: [null, null, -15]}
+    body: {created_by: pulley.insert}
     tol: 0.01
     derive: moved down by journal_l = 15 from the library's origin (its face at z = 0); it spans −15 to −6 (width 9)
+  - id: pulley-clear
+    label: The pulley and the shaft don't interfere
+    interference: {bodies: [Shaft, {created_by: pulley.insert}], count: 0}
   - id: params
     label: body_d, body_l, spline_l and journal_l exist and drive the model
     parameters: {required: [body_d, body_l, spline_l, journal_l], must_drive: true}
@@ -54,22 +59,22 @@ checks:
     expect:
       rebuild: clean
       volume: {body: Shaft, value: 36709.65, tol: 0.05%}
-      bbox_min: {body: {created_by: pulley.insert}, z: -20}
+      bbox: {min: [null, null, -20], body: {created_by: pulley.insert}}
       interference: {bodies: [Shaft, {created_by: pulley.insert}], count: 0}
       tol: 0.01
     derive: + π/4 · 8² · 5 = 251.33; the pulley moves to −20 … −11
 advice:
   - id: typed-move
-    when: {fails: longer-journal, passes: placed}
+    when: {fails: longer-journal, passes: pulley-placed}
     say: >-
       The pulley stayed put when the journal got longer. Edit the Move and type journal_l instead
       of 15 mm.
   - id: not-moved
-    when: {fails: placed}
+    when: {fails: [pulley-placed, pulley-clear]}
     say: >-
       A library pulley arrives at the origin, inside the shaft's body. Move its occurrence down by
       journal_l.
 fixtures:
   reference.json: {passes: all}
-  wrong/pulley-not-moved.json: {passes: [bodies, spline, pulley, shaft, params, longer-body, longer-spline], fails: [placed, longer-journal]}
-  wrong/pulley-fixed-offset.json: {passes: [bodies, spline, pulley, shaft, placed, params, longer-body, longer-spline], fails: [longer-journal]}
+  wrong/pulley-not-moved.json: {passes: [bodies, spline, pulley, shaft, params, longer-body, longer-spline], fails: [pulley-placed, pulley-clear, longer-journal]}
+  wrong/pulley-fixed-offset.json: {passes: [bodies, spline, pulley, shaft, pulley-placed, pulley-clear, params, longer-body, longer-spline], fails: [longer-journal]}

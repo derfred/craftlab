@@ -88,9 +88,9 @@ tell you (re-made features get new, higher ids).
 
 ## Format notes
 
-- **Check kind `timeline`** (provisional): reads `document.inspect` (`timeline` and
+- **Check kind `history`**: reads `document.inspect` (`timeline` and
   `timeline_folders`). `folders` maps a folder name to the features it must hold, by name, with
   the start file's ids as a fallback when the learner renamed a feature. The order itself is only
   advice: the volume already shows whether it is right.
-- **`advice.when: {feature_ids_above: 5}`** (provisional): features re-made rather than moved get
+- **`advice.when: {history: {feature: {id_above: 5}}}`**: features re-made rather than moved get
   ids above the start file's highest id.

@@ -65,32 +65,35 @@ fixtures:
   reference.json: {passes: all}
   wrong/unrepaired.json: {passes: [bodies, rebuild, volume, size, params], fails: [longer, narrower, thicker]}
   wrong/holes-still-fixed.json: {passes: [bodies, rebuild, volume, size, params, thicker], fails: [longer, narrower]}
-  right/edited-start.json: {passes: all}   # provisional: a second passing solution, the start edited as a learner would
+  right/edited-start.json: {passes: all}   # a second passing solution, the start edited as a learner would
 variants:
   reviewer:
     # The reviewer works on the unrepaired start file; see lessons/a4/module.md for the convention.
     checks:
       - id: found-pocket-sketch
         label: Finds the free pocket sketch
-        finding:
-          kinds: [under-constrained-sketch, fragile-reference, not-parametric]
-          items_any: [{feature: 2, name: PocketSketch}, {feature: 3, name: Pocket}, {feature: 4, name: PocketRim}]
+        answer:
+          finding:
+            kinds: [under-constrained-sketch, fragile-reference, not-parametric]
+            items_any: [{feature: 2, name: PocketSketch}, {feature: 3, name: Pocket}, {feature: 4, name: PocketRim}]
       - id: found-pocket-depth
         label: Finds the pocket depth that ignores thickness
-        finding:
-          kinds: [not-parametric, parameter-range]
-          items_any: [{feature: 3, name: Pocket}]
+        answer:
+          finding:
+            kinds: [not-parametric, parameter-range]
+            items_any: [{feature: 3, name: Pocket}]
       - id: found-holes
         label: Finds the holes placed by typed coordinates
-        finding:
-          kinds: [not-parametric, fragile-reference]
-          items_any: [{feature: 5, name: HoleLeft}, {feature: 6, name: HoleRight}]
+        answer:
+          finding:
+            kinds: [not-parametric, fragile-reference]
+            items_any: [{feature: 5, name: HoleLeft}, {feature: 6, name: HoleRight}]
       - id: well-formed
         label: Findings follow the review convention, at most two extra
-        findings: {max_unmatched: 2, max_items_each: 4, note_each: true}
+        answer: {findings: {max_unmatched: 2, max_items_each: 4, note_each: true}}
       - id: unchanged
         label: The review changed nothing
-        unchanged_from: start
+        unchanged: {from: start}
     fixtures:
       reviewer/review.json: {passes: all}
       reviewer/fixed-instead.json: {passes: [], fails: [found-pocket-sketch, found-pocket-depth, found-holes, well-formed, unchanged]}

@@ -24,18 +24,18 @@ checks:
     derive: joint.list counts each occurrence's freedom relative to the ground, through the chain
   - id: dynamics
     label: Each joint has its effort and velocity
-    joint_dynamics:
-      - {joint: Waist, effort: 30, velocity: 1}
-      - {joint: Shoulder, effort: 20, velocity: 1.5}
-      - {joint: Elbow, effort: 10, velocity: 2}
+    joints:
+      - {name: Waist, effort: 30, velocity: 1}
+      - {name: Shoulder, effort: 20, velocity: 1.5}
+      - {name: Elbow, effort: 10, velocity: 2}
   - id: urdf-file
     label: arm.urdf is handed in with its four meshes
-    artifact: {file: arm.urdf, kind: urdf}
+    artifact: {as: urdf, file: arm.urdf}
     expect: {links: 5, meshes_present: 4}
     derive: base_link plus one link per component; one STL per link with bodies
   - id: urdf-joints
     label: The URDF's joints are where the design's are
-    artifact: {file: arm.urdf, kind: urdf}
+    artifact: {as: urdf, file: arm.urdf}
     expect:
       joints:
         - {name: Base_fixed, type: fixed, at: [0, 0, 0]}

@@ -60,8 +60,8 @@ fixtures:
   reference.json: {passes: all}
   wrong/count-typed.json: {passes: [bodies, volume, size, ridge-count, bore, mass, taller], fails: [params, more-ridges]}
   wrong/one-groove.json: {passes: [bodies, size, bore], fails: [volume, ridge-count, mass, params, more-ridges, taller]}
-  stretch-reference.json: {passes: stretch}          # provisional; about 55 s to build
 stretch:
+  timeout_s: 120                # the diamond knurl takes about 55 s to build
   checks:
     - id: diamond-volume
       label: Diamond knurl, 10,072.15 mm³
@@ -71,7 +71,9 @@ stretch:
         measured from stretch-reference.json on 0.59.0 (48 helical cuts, crossing each other).
         Sanity only loose: the cuts remove less than the straight knurl's 48 grooves would without
         overlaps, and more than none: between 9900 and 10274.
-      sanity: between 9900 and 10274.06
+      sanity: [9900, 10274.06]
     - id: diamond-bodies
       label: Still one body
       body_count: 1
+  fixtures:
+    stretch-reference.json: {passes: all}

@@ -18,7 +18,7 @@ checks:
       - {name: Follower slide, type: slider, limits: [[-20, 20]]}
   - id: coupling
     label: A cam coupling drives Follower slide from Camshaft
-    links: [{a: Camshaft, b: Follower slide, coupling: cam}]
+    couplings: [{a: Camshaft, b: Follower slide, coupling: cam}]
   - id: params
     label: ecc and cam_r exist and drive the model
     parameters: {required: [ecc, cam_r], must_drive: true}
@@ -36,8 +36,7 @@ checks:
     change: {ecc: 8 mm}
     expect:
       rebuild: clean
-      plot: {study: Cam turn, joint: Follower slide, samples: 13}
-      plot_range: 16
+      plot: {study: Cam turn, joint: Follower slide, samples: 13, expect: {range: 16}}
     tol: 0.01
     derive: rise = 2e = 16. The follower keeps its place, so the values run 3 … −13 (measured on 0.59.0).
   - id: radius-change
@@ -45,8 +44,7 @@ checks:
     change: {cam_r: 24 mm}
     expect:
       rebuild: clean
-      plot: {study: Cam turn, joint: Follower slide, samples: 13}
-      plot_range: 10
+      plot: {study: Cam turn, joint: Follower slide, samples: 13, expect: {range: 10}}
     tol: 0.01
     derive: rise = 2e, independent of r
 advice:

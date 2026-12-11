@@ -1,32 +1,40 @@
 units: mm
 milestones:
-  meshes: [centre-distance, ratio, pitch-contact, housing]
+  meshes: [centre-distance, joints-apart, ratio, pitch-contact, housing-grounded, housing]
   turns-clear: [study, motion-clear]
   manual-and-change: [exploded, housing-change]
   review: [review-ratio, review-gap, review-selection]
 checks:
   - id: centre-distance
-    label: centre_distance = 48 mm, and the joints are that far apart
+    label: centre_distance = 48 mm
     parameters: {values: {centre_distance: 48 mm}}
-    joints_distance: {a: InputShaft, b: OutputShaft, equals: centre_distance, tol: 0.01}
+  - id: joints-apart
+    label: The shaft joints are centre_distance apart
+    joints: {distance: {a: InputShaft, b: OutputShaft, equals: centre_distance}}
+    tol: 0.01
   - id: ratio
     label: A gear coupling InputShaft → OutputShaft with ratio −1/3
-    gear_link: {a: InputShaft, b: OutputShaft, ratio: -0.333333, tol: 0.000001}
+    gear_ratio: {a: InputShaft, b: OutputShaft, ratio: -0.333333}
+    tol: 0.000001
     derive: −16/48 in the reference (joint.list ratio −0.3333333333333333)
   - id: pitch-contact
     label: Pitch diameters add up to 2 × centre_distance
-    pitch_contact: {a: InputShaft, b: OutputShaft, centre_distance: centre_distance, tol: 0.01}
+    gear_ratio: {a: InputShaft, b: OutputShaft, centre_distance: centre_distance}
+    tol: 0.01
     derive: reference 24 + 72 = 96 = 2 · 48 (module 1.5, 16 and 48 teeth)
-  - id: housing
-    label: A grounded housing that surrounds both gears
+  - id: housing-grounded
+    label: A grounded housing
     grounded: {component: any_not_gear, min: 1}
+  - id: housing
+    label: The grounded housing surrounds both gears
     contains: {outer: grounded, inner: gears, margin: 0, open: [+z], axes: [x, y]}
   - id: study
     label: A motion study Turn that turns InputShaft through 360°
-    motion_study: {name: Turn, joint: InputShaft, sweep: 360}
+    study: {name: Turn, joint: InputShaft, sweep: 360}
   - id: motion-clear
     label: Nothing collides through the whole study
-    motion_clear: {study: Turn, samples: 37, budget_s: 300, skip_within: occurrence}
+    motion_clear: {study: Turn, samples: 37, skip_within: occurrence}
+    budget_s: 300
     derive: reference clear in 37 samples (6.6 s); unphased teeth give 98.5 mm³ from step 0
   - id: exploded
     label: An exploded view moves every component
@@ -36,19 +44,20 @@ checks:
     change: {wall: 6 mm, gap: 3 mm}
     expect:
       rebuild: clean
-      motion_clear: {study: Turn, samples: 37, budget_s: 300, skip_within: occurrence}
+      motion_clear: {study: Turn, samples: 37, skip_within: occurrence}
+    budget_s: 300
     derive: reference at 6/3 rebuilds (case 103302 mm³) and stays clear
   - id: review-ratio
     label: The review's review_ratio matches the coupling
-    review_answer: {param: review_ratio, measure: {gear_link_ratio: [InputShaft, OutputShaft]}, tol: 0.001}
+    answer: {param: review_ratio, measure: {gear_ratio: [InputShaft, OutputShaft]}, tol: 0.001}
   - id: review-gap
     label: The review's review_gear_gap matches the checker's clearance
-    review_answer: {param: review_gear_gap, measure: {clearance: [grounded, gears]}, tol: 0.05}
+    answer: {param: review_gear_gap, measure: {clearance: [grounded, gears]}, tol: 0.05}
     derive: reference 2.0 mm (pinion tip r 13.5 to the inner wall at 15.5; floor at −2)
   - id: review-selection
     label: The review selected the study only if it collides
-    selection: {if: {fails: motion-clear}, then: {studies: [Turn]}, else: {nothing: true}}
+    answer: {selection: {if: {fails: motion-clear}, then: {studies: [Turn]}, else: {nothing: true}}}
 fixtures:
-  reference.json: {passes: [centre-distance, ratio, pitch-contact, housing, study, motion-clear, exploded, housing-change]}
-  wrong/unphased.json: {passes: [centre-distance, ratio, pitch-contact, housing, study, exploded], fails: [motion-clear, housing-change]}
-  wrong/ratio-two.json: {passes: [centre-distance, pitch-contact, study, exploded], fails: [ratio, housing, motion-clear, housing-change]}   # its Ø36 pinion pokes through the housing sized for module 1.5
+  reference.json: {passes: [centre-distance, joints-apart, ratio, pitch-contact, housing-grounded, housing, study, motion-clear, exploded, housing-change]}
+  wrong/unphased.json: {passes: [centre-distance, joints-apart, ratio, pitch-contact, housing-grounded, housing, study, exploded], fails: [motion-clear, housing-change]}
+  wrong/ratio-two.json: {passes: [centre-distance, joints-apart, pitch-contact, housing-grounded, study, exploded], fails: [ratio, housing, motion-clear, housing-change]}   # its Ø36 pinion pokes through the housing sized for module 1.5

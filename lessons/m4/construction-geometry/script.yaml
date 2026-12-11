@@ -56,7 +56,7 @@ scenes:
           - click: {sketch: [-11, 5]}
           - type: height - slot_depth
           - key: Enter
-          - expect: {sketch_dof: 0}
+          - expect: {sketch: {dof: 0}}
           - click: toolbar:sketch.finish
       - id: slot-cut
         caption: "Extrude, Cut, direction Symmetric, distance slot_w: half each side of the midplane."

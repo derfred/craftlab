@@ -83,7 +83,7 @@ This lesson is the Assistant variant: the prompts are in steps 3 and 4.
     each session. `document.inspect`'s `revision` counts changes and only grows (24 for the
     sample, 28 after the edit, chamfer and two undos).
   - `timeline.export_script` (no `path`: it only returns the script) gives the same 12 commands for
-    the undone design as for the sample. That is `same_as_start: {script: true}`: the start
+    the undone design as for the sample. That is `unchanged: {from: start, compare: [script]}`: the start
     design's exported script, made at build time, against the learner's. Compare
     `script.commands` only: `script.about.design` is the design's name (the file's stem for a
     saved design), so two identical designs saved under different names differ there.
@@ -91,8 +91,8 @@ This lesson is the Assistant variant: the prompts are in steps 3 and 4.
     volume to the hundredth. Checked on all four fixtures by running `timeline.export_script` on
     each saved design: the reference matches the sample, the three wrong ones don't.
   - `document.inspect` shows `redo: 2` after the undo and `redo: 0` for a design rebuilt by hand,
-    and `assistant.read` lists each turn's `changes` with `undone`. Both are used below; neither
-    exists as a v0 kind.
+    and `assistant.read` lists each turn's `changes` with `undone`. Both are used below: `history:
+    {redo: 0}` as an advice condition, `assistant_transcript` for the changes.
 - The explanation itself is not graded (no model as judge); `self_check` asks the learner whether
   it matched the History.
 - Fixtures can only be command scripts, so the transcript checks (`agent-changed`, `undone`)

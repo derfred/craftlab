@@ -1,5 +1,4 @@
 units: mm
-on: open_design                 # provisional: read the design open in the desktop app
 checks:
   - id: hello
     label: A body named Hello
@@ -13,15 +12,18 @@ checks:
     label: Hello's corner is at the origin
     bbox: {body: Hello, min: [0, 0, 0], max: [20, 20, 20]}
     tol: 0.01
-self_assessment:
   - id: setup-done
     label: "`solidcraft-cli mcp setup` registered the server with my agent"
+    self_check: true
   - id: both-modes
     label: I saw the agent report "connected to the SolidCraft app" with the app running, and "headless" without it
+    self_check: true
   - id: skills
     label: The agent read solidcraft-modeling (from ~/.claude/skills or skill_reference) before modelling
+    self_check: true
   - id: compact
     label: I compared an inspect_design reply with Compact output off and on
+    self_check: true
 fixtures:
   reference.json: {passes: all}
   wrong/wrong-place.json: {passes: [hello, hello-volume], fails: [hello-place]}

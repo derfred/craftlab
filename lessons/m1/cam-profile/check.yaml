@@ -13,7 +13,7 @@ checks:
       (measured 10535.78 on 0.59.0, −0.011%: the curve is fitted within 0.01 mm)
   - id: size
     label: From −28 to +20 mm along X
-    bbox: {min_x: -28, max_x: 20, min_z: 0, max_z: 6}     # provisional: some axes only
+    bbox: {min: [-28, null, 0], max: [20, null, 6]}
     tol: 0.02
     derive: r(0) = base_r = 20 on +X; r(180°) = base_r + lift = 28 on −X
   - id: profile

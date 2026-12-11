@@ -26,7 +26,7 @@ checks:
       footprint, measured from reference.json on 0.59.0 (38.629, near the (10, 38) fit point)
   - id: shape
     label: Matches the reference shell within 0.3 mm
-    compare: {reference: reference.json, body: Mouse, max_deviation: 0.3}
+    compare: {with: reference, body: Mouse, max_deviation: 0.3}
   - id: params
     label: L, W, edge_r and wall exist and drive the model
     parameters: {required: [L, W, edge_r, wall], must_drive: true}
@@ -38,8 +38,11 @@ checks:
       closed: Mouse
       volume: 27893.65
       tol: 0.5%
-      compare: {reference: reference.json, body: Mouse, max_deviation: 0.3}
-    derive: measured from reference.json with L = 120 mm on 0.59.0; larger, as it must be
+      compare: {with: reference, body: Mouse, max_deviation: 0.3}
+    derive: measured from reference.json with L = 120 mm on 0.59.0
+    sanity: >-
+      between 26,392 (L 110) and 26,392 · 120/110 = 28,791: a 2 mm wall grows with the surface,
+      which grows less than in proportion to one of its three sizes
 advice:
   - id: surfaces-used
     when: {feature_absent: [TrimFeature, PatchFeature]}

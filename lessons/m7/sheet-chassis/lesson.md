@@ -9,6 +9,10 @@ requires: [m3.l-bracket]
 runs_in: [web, desktop]
 start: blank
 variants: [by-hand, assistant]
+hand_in:
+  kind: file
+  accept: [chassis.dxf]
+  runs_learner_code: false
 ---
 
 ## Goal
@@ -98,10 +102,10 @@ flat size by hand before you look.
 
 ## Format notes
 
-- `flat_pattern: {body, size, bends, perforations, hardware}` (provisional kind): answered by
+- `flat_pattern: {body, size, bends, perforations, hardware}`: answered by
   `sheet.flat_pattern {body, summary: true}`, read-only. `bends` can be a count or a list of
   `{angle, direction, allowance, length}`.
-- `artifact` (from the format doc) for the hand-in. What is checked inside a DXF needs keys:
+- `artifact: {as: dxf}` for the hand-in. What is checked inside a DXF needs keys:
   provisional `dxf: {layers: {OUTLINE: {extent: [w, h]}, BEND_UP: {lines: 4}, PERFORATION:
   {circles: 35}, CUT: {circles: 4}}}`. The checker can also make the same DXF itself, headless
   and read-only, with `sheet.export_dxf` without a path (it returns the DXF text), and compare

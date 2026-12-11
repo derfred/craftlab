@@ -109,14 +109,15 @@ Ask the agent for m3.l-bracket's stretch: two more gussets at X = ±(`width`/2 �
 
 ## Format notes
 
-- **Spec and checks from M3.** `spec_from: m3.l-bracket` (provisional front-matter key) renders
-  M3's Spec; this page repeats only a summary and the parameter table, since the prompt needs
-  them. check.yaml uses `checks_from: m3.l-bracket` for the nine identical items and keeps two
-  A3 items locally. reference.json is a copy of M3's (a `reference_from` key would remove the
+- **Spec and checks from M3.** `spec_from: m3.l-bracket` renders M3's Spec; this page repeats
+  only a summary and the parameter table, since the prompt needs them. check.yaml uses
+  `checks_from: {lesson: m3.l-bracket, only: […]}` for the nine identical items and keeps two A3
+  items locally. M3's own fixtures (e.g. `wrong/holes-typed.json`) are tested in M3. reference.json is a copy of M3's (a `reference_from` key would remove the
   copy; the nightly run should assert they are identical).
 - **Why `taller` is local.** M3 changes `width` and `thickness` only. An agent that types the
   upright holes' Z as 28 passes all of M3's checks (`wrong/upright-hole-pinned.json`, verified);
-  the `height` change test catches it. Worth proposing to M3 too, which would make it shared.
+  the `height` change test catches it. M3 now has its own `taller` (by hole centres); this one
+  compares the whole shape with the reference, so it stays local and M3's is left out of `only`.
 - `variants: [assistant]` only, with the task in `## Steps`. The format assumes a by-hand body
   with an optional Assistant section; in the agent track the Assistant task is the lesson.
   Proposal: `mode: agent` in front matter, which makes `## Steps` and the prompt the main body

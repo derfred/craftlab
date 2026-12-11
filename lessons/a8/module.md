@@ -15,7 +15,7 @@ computed. This module checks whether it did.
 
 Both lessons are graded by outcome, with the M8 four-bar's checks: the loop closes, one degree of
 freedom per link, and the traced coupler path matches the hand-computed curve. The second lesson
-adds a structured answer kept in the design: which joints were wrong.
+adds findings kept in the design in A4's review convention: which joints and grounding were wrong.
 
 ## Coming from another CAD tool
 

@@ -19,7 +19,7 @@ checks:
     face_types: {cylinder: 4}
   - id: shape
     label: The slots are where the spec puts them
-    matches_reference: {tol: 0.01}                     # provisional kind
+    compare: {with: reference, max_deviation: 0.01}
   - id: constrained
     label: The sketch is fully constrained
     sketch: {of: features, dof: 0}
@@ -29,12 +29,12 @@ checks:
   - id: longer-slot
     label: "Change test: slot_len 30 → 40 mm, both slots growing both ways"
     change: {slot_len: 40 mm}
-    expect: {volume: 32106.06, matches_reference: {tol: 0.01}, tol: 0.05%, rebuild: clean}
+    expect: {volume: 32106.06, compare: {with: reference, max_deviation: 0.01}, tol: 0.05%, rebuild: clean}
     derive: one slot 31.5·8.5 + 56.75 = 324.50; (6000 − 649.00)·6 = 32106.06
   - id: wider-pitch
     label: "Change test: slot_pitch 60 → 70 mm"
     change: {slot_pitch: 70 mm}
-    expect: {volume: 33126.06, matches_reference: {tol: 0.01}, tol: 0.05%, rebuild: clean}
+    expect: {volume: 33126.06, compare: {with: reference, max_deviation: 0.01}, tol: 0.05%, rebuild: clean}
     derive: the slots move apart; the volume doesn't change
 advice:
   - id: one-way

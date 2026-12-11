@@ -15,6 +15,7 @@ Two shells carry the same lessons:
 How they work, and what a lesson provides: [docs/shell.md](docs/shell.md).
 
 ```sh
+node tools/build-lessons.mjs       # the lessons as the shells carry them (Ruby, solidcraft-cli)
 cargo test --workspace
 docker build -t craftlab-web . && docker run --rm -p 8080:8080 craftlab-web
 cargo run -p craftlab-desktop      # needs WebKitGTK 4.1 on Linux

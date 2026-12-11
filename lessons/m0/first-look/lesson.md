@@ -9,8 +9,8 @@ requires: []
 runs_in: [web, desktop]
 start: blank
 variants: [by-hand]
-actions:                  # provisional: named page actions a guided lesson offers
-  - {id: open-sample, label: Open the sample, start: "sample:Sample Plate", runs_in: [web]}
+actions:
+  - {id: open-sample, sample: Sample Plate, label: Open the Sample Plate, runs_in: [web]}
 ---
 
 ## Goal
@@ -79,10 +79,9 @@ the axis view; they are different houses.
 ## Format notes
 
 - `start: blank` here means the start page, not an empty design: the first step opens the
-  sample. On the web the embed has no start page (`?embed=editor`), so step 2 needs a page action
-  "Open the sample" that loads `sample:Sample Plate`. I used a provisional front-matter key
-  `actions:` (id, label, what it opens, where it shows). `start:` alone can't say "start on the
-  start page, offer this sample as a button".
+  sample. On the web the embed has no start page (`?embed=editor`), so the lesson offers the page
+  action `open-sample` (front matter `actions:`), shown only on the web. Settled in v1 of the
+  format.
 - Navigation (orbit, pan, zoom, Home) changes no design state, so no read-only check sees it. I
   used a `self_check` item: items the learner ticks, stored with progress, never
   failing anything else.

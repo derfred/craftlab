@@ -38,6 +38,12 @@ A lesson's **id** is `<module>.<slug>`, e.g. `m3.l-bracket`; capstones are `cap.
 and check ids never change once published: progress (browser storage on the web, a local file on
 the desktop) is keyed by them. Reordering happens in `curriculum.yaml` only.
 
+The shells don't read these folders: `node tools/build-lessons.mjs` builds them into
+`build/lessons/<id>/` (a `lesson.json`, the page, `check.json`, the built start and reference
+designs, the media), which the shells carry. What it makes is in [shell.md](shell.md), "The
+lesson contract". The build fails on what the linter would call an error in the front matter,
+and lists what it couldn't build (a design the CLI refused) in the lesson's `problems`.
+
 ## `curriculum.yaml`
 
 ```yaml
@@ -94,8 +100,8 @@ variants: [by-hand, reviewer]
 | `variants` | Any non-empty subset of `by-hand`, `assistant`, `reviewer`. Lessons in the AI track often have no `by-hand`. Each variant has its section in the page. |
 | `start` | One start for all variants, or a map per variant: `start: {by-hand: blank, reviewer: wrong/holes-typed.json}`. |
 | `spec_from` | Another lesson whose Spec this one reuses, e.g. `spec_from: m3.l-bracket` in A3 and M9. The renderer includes that lesson's Spec; check.yaml usually says `checks_from` too. One part, one source of truth. |
-| `assets` | Files from `assets/` the page offers for download (web) or opens through the host (desktop). |
-| `actions` | Named page actions beyond "open the start file", from a fixed list the host implements: `open-sample: <name>`, `open-asset: <file>`, `send-prompt: <id>`. A new action is a host change and a review. |
+| `assets` | Files the page offers for download (web) or puts on disk and opens (desktop), as paths in the lesson folder (`bracket.dxf`, `assets/fan40.sc`). An `.sc` kept as its command script (`assets/fan40.json`) is built. |
+| `actions` | Named page actions beyond "open the start", from the fixed list the shells implement, each `{id, label, runs_in?, <argument>}`: `open-sample` (`sample: <name>`), `open-asset` (`asset: <file>`), `send-prompt` (`prompt: <id>`), `open-start` (`variant`, optional). Shown as buttons, or in the text as an `action:<id>` link. A new action is a shell change and a review. |
 | `hand_in` | For lessons graded on files, not the open design: see "Hand-ins". |
 
 ### Starts
@@ -103,10 +109,10 @@ variants: [by-hand, reviewer]
 | `start:` | Means |
 |---|---|
 | `blank` | A new empty design. |
-| `start.json` (or any `.json` in the lesson) | A command script, built into a `.sc` at build time. |
-| `sample:<name>` | One of SolidCraft's built-in samples, opened through the start page (desktop) or the `open-sample` action (web, where the embed has no start page). |
-| `file:assets/<file>` | A foreign file (`.step`, `.FCStd`, `.stl`, `.xyz`, `.dxf`) imported as the learner would. |
-| `folder:assets/<dir>` | Several files, e.g. a design plus the design it links (`m4.linked-parts`). The folder has a `build.yaml` listing how each `.sc` is made. |
+| `start.json` (or any `.json` in the lesson) | A command script, built at build time into a design the shells put into a new tab. |
+| `sample:<name>` | One of SolidCraft's built-in samples (the linter knows their names), opened from the start page on the desktop. The web app opens only the Sample Plate, through a hidden frame of its own. Checks that compare with the start use the sample as this release builds it. |
+| `file:<path>` | A foreign file in the lesson folder (`.step`, `.FCStd`, `.stl`, `.xyz`) opened as a design, built at build time. A design only an `.sc` can carry (point clouds) opens on the desktop only. |
+| `folder:<dir>` | Several files, e.g. a design plus the design it links (`m4.linked-parts`), put on disk by the desktop shell. With a `build.yaml` (`{build, save}` and `{move, to}` steps, `open`: the design to open) the designs are built first; without one the folder is handed out as it is (`a9.plugin-check`'s plugin). Desktop only. |
 
 A start file that is itself a fixture (the reviewer variant starting from a wrong solution) is
 named directly: `start: {reviewer: wrong/holes-typed.json}`.
@@ -135,6 +141,7 @@ Markdown extensions, kept few:
   (`prompt:first`). Rendered with "Send to Assistant" on the desktop and "Copy" on the web.
 - `script:<scene>` link: plays that scene of `script.yaml` in place.
 - `check:<id>` link: names a check item; renders its label and live status.
+- `action:<id>` link: a page action of the front matter's `actions`, as a button in the text.
 
 ## `check.yaml`
 

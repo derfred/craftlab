@@ -7,7 +7,7 @@ minutes: 15
 skills: [linked components, Update Links, Relink Source, reading a link's state]
 requires: [m4.dependents]
 runs_in: [desktop]
-start: start/build.yaml
+start: folder:start
 variants: [by-hand, assistant]
 ---
 
@@ -69,7 +69,7 @@ Look for `changed: false` and `found: true` on every link in its last listing.
 
 ## Format notes
 
-- **Multi-file start** (provisional): `start: start/build.yaml`. The start is a folder built from
+- **Multi-file start**: `start: folder:start` (settled in v1: a folder with a `build.yaml`). The start is a folder built from
   several command scripts in order, with a file move at the end, because a broken link needs a
   file that is not where the design expects it. The build steps are `{build, save}` and
   `{move, to}`; `open` names the design "open the start file" opens. Desktop only: the web app has

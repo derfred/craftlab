@@ -354,6 +354,62 @@ def lint_script(rel, d)
   end
 end
 
+# ── front matter values the build and the shell read ───────────────────────────────────────
+VARIANTS = %w[by-hand assistant reviewer]
+RUNS_IN = %w[web desktop terminal]
+# Page actions the shells implement, and the argument each takes.
+ACTIONS = { 'open-sample' => 'sample', 'open-asset' => 'asset', 'send-prompt' => 'prompt', 'open-start' => 'variant' }
+SAMPLES = ['Sample Plate', 'Sheet Metal Bracket', 'Hinge Assembly', 'Plastic Enclosure', 'Bolted Flange', 'Vent Plate']
+
+def lint_start(where, dir, value)
+  s = value.to_s
+  case s
+  when 'blank' then nil
+  when /\Asample:(.+)\z/
+    err(where, "start #{s}: no built-in sample #{$1.inspect} (#{SAMPLES.join(', ')})") unless SAMPLES.include?($1)
+  when /\Afile:(.+)\z/
+    err(where, "start #{s}: no file #{$1} in the lesson") unless File.file?(File.join(dir, $1))
+  when /\Afolder:(.+)\z/
+    err(where, "start #{s}: no folder #{$1} in the lesson") unless File.directory?(File.join(dir, $1))
+  when /\.json\z/
+    err(where, "start #{s}: no command script #{s} in the lesson") unless File.file?(File.join(dir, s))
+  else
+    err(where, "start #{s.inspect} isn't blank, sample:<name>, file:<path>, folder:<dir> or a command script")
+  end
+end
+
+def lint_front_matter(where, dir, fm)
+  variants = Array(fm['variants'])
+  err(where, 'variants must be a non-empty list') if variants.empty?
+  (variants - VARIANTS).each { |v| err(where, "variant #{v} isn't one of #{VARIANTS.join(', ')}") }
+  runs = Array(fm['runs_in'])
+  err(where, 'runs_in must be a non-empty list') if runs.empty?
+  (runs - RUNS_IN).each { |r| err(where, "runs_in #{r} isn't one of #{RUNS_IN.join(', ')}") }
+  err(where, 'the assistant variant runs only on the desktop: runs_in needs desktop') if variants.include?('assistant') && !runs.include?('desktop')
+  start = fm['start']
+  if start.is_a?(Hash)
+    (start.keys - variants).each { |k| err(where, "start names variant #{k}, which the lesson doesn't have") }
+    start.each_value { |v| lint_start(where, dir, v) }
+  elsif start.nil?
+    err(where, 'no start (blank for an empty design)')
+  else
+    lint_start(where, dir, start)
+  end
+  Array(fm['assets']).each { |a| err(where, "asset #{a} isn't a file in the lesson") unless File.file?(File.join(dir, a.to_s)) || File.file?(File.join(dir, a.to_s.sub(/\.sc\z/, '.json'))) }
+  Array(fm['actions']).each_with_index do |a, n|
+    w = "#{where} actions[#{n}]"
+    next err(w, 'must be a mapping') unless a.is_a?(Hash)
+    arg = ACTIONS[a['id']]
+    next err(w, "id #{a['id'].inspect} isn't one of #{ACTIONS.keys.join(', ')}") unless arg
+    bad = a.keys - ['id', 'label', 'runs_in', arg]
+    err(w, "unknown key(s) #{bad.join(', ')}") unless bad.empty?
+    err(w, 'no label') unless a['label']
+    err(w, "#{a['id']} needs #{arg}") unless a[arg] || arg == 'variant'
+    err(w, "no built-in sample #{a['sample'].inspect}") if arg == 'sample' && !SAMPLES.include?(a['sample'])
+    (Array(a['runs_in']) - RUNS_IN).each { |r| err(w, "runs_in #{r} isn't one of #{RUNS_IN.join(', ')}") }
+  end
+end
+
 curriculum = load_yaml(File.join(ROOT, 'curriculum.yaml')) || {}
 lessons = {}
 Dir[File.join(ROOT, '*', '*', 'lesson.md')].sort.each do |lp|
@@ -372,6 +428,7 @@ Dir[File.join(ROOT, '*', '*', 'lesson.md')].sort.each do |lp|
   want = "#{mod == 'capstones' ? 'cap' : mod}.#{slug}"
   err("#{rel}/lesson.md", "id #{fm['id']} should be #{want}") unless fm['id'] == want
   lessons[fm['id']] = { dir: dir, rel: rel, fm: fm }
+  lint_front_matter("#{rel}/lesson.md", dir, fm)
 
   cp = File.join(dir, 'check.yaml')
   if File.exist?(cp)

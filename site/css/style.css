@@ -108,3 +108,36 @@ details.hint summary { cursor: pointer; font-weight: 600; }
 .check .fail { color: var(--bad); }
 .error { color: var(--bad); white-space: pre-wrap; }
 code { font-size: .92em; }
+
+/* The lesson page (lessons/_shared/lesson-page.js). */
+.lesson-meta { margin: 0 0 4px; font-size: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.chip { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--panel); border: 1px solid var(--rule); }
+.variants { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.variants button[aria-selected="true"] { border-color: var(--sky); font-weight: 600; opacity: 1; }
+.start-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 12px 0; padding: 10px 12px; border-radius: var(--radius); background: var(--panel); font-size: 14px; }
+.action { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.action-note { font-size: 13px; }
+.lesson-section { margin-top: 18px; }
+.lesson-root .table { overflow-x: auto; }
+.lesson-root table { border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+.lesson-root th, .lesson-root td { border: 1px solid var(--rule); padding: 4px 8px; text-align: left; vertical-align: top; }
+.lesson-root blockquote { margin: 8px 0; padding: 2px 12px; border-left: 3px solid var(--rule); color: var(--muted); }
+.lesson-root pre { overflow-x: auto; padding: 10px 12px; border-radius: 8px; background: var(--panel); font-size: 13px; white-space: pre-wrap; }
+.prompt { margin: 10px 0; border: 1px solid var(--sky); border-radius: 8px; }
+.prompt pre { margin: 0; border-radius: 8px 8px 0 0; }
+.prompt-tools { display: flex; gap: 8px; flex-wrap: wrap; padding: 6px 8px; }
+.scene { margin: 8px 0; }
+details.demo { margin: 10px 0; }
+details.demo summary { cursor: pointer; font-weight: 600; }
+.spec-from { border-left: 3px solid var(--rule); padding-left: 12px; }
+.check-items { list-style: none; padding: 0; margin: 8px 0; font-size: 14px; }
+.check-item { display: flex; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--rule); }
+.check-item .icon { width: 1.2em; text-align: center; font-weight: 700; flex: none; }
+.check-item .detail { font-size: 13px; }
+.status-pass .icon, .check-ref.status-pass { color: var(--ok); }
+.status-fail .icon, .check-ref.status-fail { color: var(--bad); }
+.status-error .icon { color: var(--accent); }
+.check-ref { font-weight: 600; }
+.advice { font-size: 14px; }
+.stretch-check { margin-top: 10px; }

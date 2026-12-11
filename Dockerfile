@@ -14,12 +14,27 @@
 ARG RUST_VERSION=1.100
 ARG SOLIDCRAFT_VERSION=0.60.2
 
+# The lessons as the shell carries them: built with solidcraft-cli of the same release as the web
+# app (tools/build-lessons.mjs; it needs Node and Ruby).
+FROM debian:trixie-slim AS lessons
+ARG SOLIDCRAFT_VERSION
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates nodejs ruby pipx \
+ && rm -rf /var/lib/apt/lists/*
+ENV PIPX_BIN_DIR=/usr/local/bin
+RUN pipx install "solidcraft==${SOLIDCRAFT_VERSION}"
+WORKDIR /src
+COPY tools tools
+COPY checker checker
+COPY lessons lessons
+RUN SOLIDCRAFT_CLI=solidcraft node tools/build-lessons.mjs
+
 FROM rust:${RUST_VERSION}-slim-trixie AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY crates crates
 COPY site site
-COPY lessons lessons
+COPY --from=lessons /src/build/lessons build/lessons
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
     cargo build --release --locked -p craftlab-web \

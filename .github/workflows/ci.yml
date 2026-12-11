@@ -55,7 +55,36 @@ jobs:
           name: craftlab-${{ matrix.target }}
           path: target/${{ matrix.target }}/release/${{ matrix.exe }}
 
+  # Pull requests: build the image and smoke-test it, without pushing.
   image:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: craftlab-web:smoke
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test
+        run: |
+          docker run -d --name web -p 8080:8080 craftlab-web:smoke
+          for i in $(seq 1 30); do curl -fs localhost:8080/healthz && break; sleep 1; done
+          curl -fs localhost:8080/api/platform | grep -q '"kind":"web"'
+          curl -fs localhost:8080/api/lessons | grep -q '"lessons"'
+          curl -fsI -H 'Accept-Encoding: gzip' "localhost:8080/app/build.json" | grep -qi '^content-encoding: gzip'
+          curl -fs "localhost:8080/app/?embed=editor" | grep -qi '<html'
+          docker logs web
+
+  # main and version tags: build and push to ghcr.io. main is tagged latest and
+  # main-<short sha>; a v1.2.3 tag is pushed as 1.2.3.
+  publish:
+    if: github.event_name == 'push'
+    needs: test
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -68,12 +97,10 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository_owner }}/craftlab-web
           tags: |
-            type=ref,event=pr
-            type=sha,enable=${{ github.ref == 'refs/heads/main' }}
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=sha,prefix=main-,format=short,enable={{is_default_branch}}
+            type=raw,value=latest,enable={{is_default_branch}}
             type=semver,pattern={{version}}
       - uses: docker/login-action@v4
-        if: github.event_name != 'pull_request'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -82,19 +109,27 @@ jobs:
         with:
           context: .
           platforms: linux/amd64
-          load: ${{ github.event_name == 'pull_request' }}
-          push: ${{ github.event_name != 'pull_request' }}
+          push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: Smoke test
-        if: github.event_name == 'pull_request'
-        run: |
-          docker run -d --name web -p 8080:8080 "$(echo '${{ steps.meta.outputs.tags }}' | head -n1)"
-          for i in $(seq 1 30); do curl -fs localhost:8080/healthz && break; sleep 1; done
-          curl -fs localhost:8080/api/platform | grep -q '"kind":"web"'
-          curl -fs localhost:8080/api/lessons | grep -q '"lessons"'
-          curl -fsI -H 'Accept-Encoding: gzip' "localhost:8080/app/build.json" | grep -qi '^content-encoding: gzip'
-          curl -fs "localhost:8080/app/?embed=editor" | grep -qi '<html'
-          docker logs web
+
+  # After a push from main: keep latest, release versions and the 10 newest
+  # main-<sha> images; delete the rest and anything left untagged.
+  cleanup:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: publish
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: ghcr-cleanup
+    permissions:
+      packages: write
+    steps:
+      - uses: dataaxiom/ghcr-cleanup-action@v1
+        with:
+          package: craftlab-web
+          exclude-tags: latest,*.*.*
+          keep-n-tagged: 10
+          delete-untagged: true
+          delete-orphaned-images: true

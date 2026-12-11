@@ -70,7 +70,9 @@ docker run --rm -p 8080:8080 craftlab-web
 
 Saving to browser storage needs HTTPS (or localhost), so put it behind a TLS ingress
 (`deploy/k8s/craftlab-web.yaml` uses the cluster's Tailscale ingress). CI pushes
-`ghcr.io/derfred/craftlab-web:latest` from `main`.
+`ghcr.io/derfred/craftlab-web` from `main` as `latest` and `main-<short sha>`, and a `v1.2.3` tag
+as `1.2.3`. After each push from `main` it deletes all but the 10 newest `main-*` images, and
+untagged ones; `latest` and versions are kept. Pull requests only build the image and smoke-test it.
 
 ## The desktop shell
 

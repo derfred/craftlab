@@ -390,6 +390,7 @@ mod tests {
                 "start Find your way around",
                 r#"assistant.send {"prompt":"hi"}"#,
                 r#"assistant.read {"limit":100,"since":7}"#,
+                "execute inspect.parameter_variants",
             ]
         );
         let _ = std::fs::remove_dir_all(&dir);

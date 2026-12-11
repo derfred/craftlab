@@ -188,6 +188,12 @@ impl Backend for Desktop {
         self.request(method, params, retry)
     }
 
+    fn control(&mut self, method: &str, params: Value) -> Result<Value> {
+        // document.import replaces the active design: never twice for one request.
+        let retry = method != "document.import" && method != "ui.home";
+        self.request(method, params, retry)
+    }
+
     fn start_design(&mut self, name: &str) -> Result<Value> {
         self.request(
             "engine.execute",

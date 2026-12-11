@@ -6,7 +6,8 @@ use std::path::{Component, Path, PathBuf};
 use include_dir::{include_dir, Dir};
 
 static SITE: Dir<'static> = include_dir!("$CARGO_MANIFEST_DIR/../../site");
-static LESSONS: Dir<'static> = include_dir!("$CARGO_MANIFEST_DIR/../../lessons");
+// The lessons as `node tools/build-lessons.mjs` builds them (build.rs says so when they're missing).
+static LESSONS: Dir<'static> = include_dir!("$CARGO_MANIFEST_DIR/../../build/lessons");
 
 /// One tree of files.
 #[derive(Clone, Debug)]

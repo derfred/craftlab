@@ -1,19 +1,23 @@
-// The lesson workspace. The shell loads the lesson's own module (lesson.json's `entry`) and
-// hands it a context; the lesson renders its instructions, hints, demo and check into the
-// panel. Contract: docs/shell.md.
+// The lesson workspace. The shell loads the lesson's own module (lesson.json's `entry`; for the
+// built lessons, the shared renderer lesson-page/lesson-page.js) and hands it a context; the
+// lesson renders its page, hints, demo and check into the panel. Contract: docs/shell.md.
+//
+// A lesson has variants (by hand, with the Assistant, the Assistant as reviewer), chosen with
+// ?variant=; each has its own start and, on the web, its own kept design.
 //
 //   web       the instructions beside the SolidCraft web app, framed from /app/. They can pop
 //             out into a window of their own (?popout=1), which drives the app in this window.
 //   desktop   the instructions fill this window; SolidCraft is the desktop app's own window.
 
 import { platform, lessons, blocker, el } from "./platform.js";
-import { webApp, desktopApp } from "./app.js";
+import { webApp, desktopApp, setReadOnly } from "./app.js";
 import { storage } from "./storage.js";
 import { createCheck } from "./checker.js";
 
 const params = new URLSearchParams(location.search);
 const id = params.get("id") ?? "";
 const popout = params.has("popout");
+const wantedVariant = params.get("variant");
 const POLL_MS = 2000;
 
 const $ = (sel) => document.querySelector(sel);
@@ -23,8 +27,20 @@ function fail(message) {
   root.replaceChildren(el("p", { class: "error" }, message), el("p", {}, el("a", { href: "./" }, "All lessons")));
 }
 
+/** The variants that can run here: the Assistant's need the desktop app. */
+export function runnableVariants(info, plat) {
+  const all = info.variants?.length ? info.variants : ["by-hand"];
+  return all.filter((v) => v === "by-hand" || (plat.kind === "desktop" && plat.assistant));
+}
+
+/** Where the web page keeps a variant's design: the first variant under the lesson's id (as
+ *  before variants existed), the others beside it. */
+const designKey = (lesson, info, variant) => (variant === (info.variants?.[0] ?? "by-hand") ? lesson.id : `${lesson.id}#${variant}`);
+
 async function main() {
   const plat = await platform();
+  setReadOnly(plat.read_only);
+  desktopApp.copyAvailable = !!plat.copy;
   const catalog = await lessons();
   const lesson = catalog.lessons.find((l) => l.id === id);
   if (!lesson) return fail(`There is no lesson "${id}".`);
@@ -33,24 +49,46 @@ async function main() {
   const why = blocker(lesson, plat);
   if (why) return fail(why);
 
+  const base = new URL(`/lessons/${encodeURIComponent(lesson.id)}/`, location.href).href;
+  // The whole lesson.json: the catalog carries only what the shell lists.
+  const info = await fetch(new URL("lesson.json", base)).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const variants = runnableVariants(info, plat);
+  if (!variants.length) return fail("This lesson needs the Assistant, which is in the SolidCraft desktop app: use craftlab desktop.");
+  const variant = variants.includes(wantedVariant) ? wantedVariant : variants[0];
+  const start = info.starts?.[variant] ?? { kind: "blank" };
+
   const store = storage(plat);
-  const app = plat.kind === "desktop" ? desktopApp : setUpWebApp(plat, lesson, store);
+  const app = plat.kind === "desktop" ? desktopApp : setUpWebApp(plat, lesson, store, { info, variant, start, base });
   const watcher = watchApp(app, plat);
 
-  if (plat.kind === "desktop") desktopTools(lesson);
+  if (plat.kind === "desktop") desktopTools(lesson, variant);
 
   if (!popout) {
     const status = (await store.lesson(lesson.id).catch(() => null))?.status ?? "started";
     store.updateLesson(lesson.id, { status }).catch((e) => console.warn("craftlab:", e));
   }
 
-  const base = new URL(`/lessons/${encodeURIComponent(lesson.id)}/`, location.href).href;
-  const check = createCheck(lesson, app);
+  /** The start design's text, for checks that compare with it (`unchanged`). */
+  const startText = async (v) => {
+    const s = info.starts?.[v];
+    if (s?.kind === "sample" && app.sampleText) return app.sampleText(s.index).catch(() => null);
+    return null;
+  };
+  const check = createCheck({ lesson, base, app, platform: plat, startText });
   const ctx = {
     lesson,
+    info,
     base,
     asset: (path) => new URL(path, base).href,
     platform: { kind: plat.kind, assistant: !!plat.assistant },
+    variant,
+    variants,
+    /** Shows another variant (the page reloads with it). */
+    setVariant(v) {
+      const u = new URL(location.href);
+      u.searchParams.set("variant", v);
+      location.href = u.href;
+    },
     app: {
       exec: (command, p) => app.exec(command, p),
       revision: () => app.revision(),
@@ -58,7 +96,25 @@ async function main() {
       onChange: (cb) => watcher.listen(cb),
     },
     actions: {
-      startDesign: () => app.startDesign(plat.kind === "desktop" ? lesson.id : lesson.title),
+      /** A design for this variant from its start: on the desktop a new tab; on the web the
+       *  framed design is replaced (after asking), as "Start over" does. */
+      async startDesign() {
+        if (plat.kind === "desktop") return app.startDesign(lesson.id, variant);
+        return webStartOver(store, designKey(lesson, info, variant));
+      },
+      async openSample(index) {
+        if (plat.kind === "desktop") return app.openSample(index);
+        return app.openSample(index, lesson.title);
+      },
+      /** A file the lesson hands out: put on disk and opened (desktop), downloaded (web). */
+      async openAsset(path) {
+        if (plat.kind === "desktop") return app.openAsset(lesson.id, path);
+        const a = el("a", { href: new URL(path, base).href, download: path.split("/").pop() });
+        document.body.append(a);
+        a.click();
+        a.remove();
+        return { downloaded: true };
+      },
     },
     assistant: plat.kind === "desktop" && plat.assistant ? desktopApp.assistant : null,
     progress: {
@@ -68,10 +124,33 @@ async function main() {
     },
     check: {
       available: check.available,
-      async run() {
-        const result = await check.run();
-        if (result.status === "pass") await store.updateLesson(lesson.id, { status: "done" });
+      spec: () => check.spec(),
+      /** Runs the variant's checks (or the stretch's) and records the result. */
+      async run({ stretch = false } = {}) {
+        const rec = (await store.lesson(lesson.id).catch(() => null)) ?? {};
+        const key = stretch ? `${variant}:stretch` : variant;
+        const result = await check.run({ variant, stretch, ticks: rec.ticks?.[variant] ?? {} });
+        const checks = { ...(rec.checks ?? {}) };
+        checks[key] = {
+          status: result.status,
+          at: new Date().toISOString(),
+          passed: (result.items ?? []).filter((i) => i.status === "pass").map((i) => i.id),
+          ...(result.milestones ? { milestones: result.milestones.filter((m) => m.passed).map((m) => m.name) } : {}),
+        };
+        const patch = { checks };
+        if (result.status === "pass" && !stretch) patch.status = "done";
+        await store.updateLesson(lesson.id, patch).catch((e) => console.warn("craftlab:", e));
         return result;
+      },
+      /** Self-check items: the learner ticks them; they count as passed when ticked. */
+      async tick(itemId, on) {
+        const rec = (await store.lesson(lesson.id).catch(() => null)) ?? {};
+        const ticks = { ...(rec.ticks ?? {}) };
+        ticks[variant] = { ...(ticks[variant] ?? {}), [itemId]: !!on };
+        await store.updateLesson(lesson.id, { ticks });
+      },
+      async ticks() {
+        return (await store.lesson(lesson.id).catch(() => null))?.ticks?.[variant] ?? {};
       },
     },
   };
@@ -88,9 +167,20 @@ async function main() {
   addEventListener("pagehide", () => { if (typeof cleanup === "function") cleanup(); watcher.stop(); });
 }
 
+/** Throws the kept design away and reloads: the variant's start is put back. */
+let keeperOfPage = null;
+async function webStartOver(store, key, ask = true) {
+  if (ask && !confirm("Throw away your design for this lesson and start again?")) return { started: false };
+  // Stop saving first: a save still under way would put the design back.
+  await keeperOfPage?.stop();
+  await store.designs.remove(key);
+  location.reload();
+  return { started: true };
+}
+
 /** Frames the web app (or, in a popped-out window, finds the frame in the main window) and
  *  keeps the lesson's design in the browser. */
-function setUpWebApp(plat, lesson, store) {
+function setUpWebApp(plat, lesson, store, page) {
   if (popout) {
     document.body.classList.add("popout");
     // Tell the main window at once: its own check runs on a timer, slowed while it's in the background.
@@ -99,7 +189,7 @@ function setUpWebApp(plat, lesson, store) {
     });
     return webApp(() => {
       try { return window.opener?.document.getElementById("app-frame") ?? null; } catch { return null; }
-    });
+    }, { appUrl: plat.app.url });
   }
   const split = $("#split");
   const pane = $("#app-pane");
@@ -107,9 +197,10 @@ function setUpWebApp(plat, lesson, store) {
   pane.hidden = false;
   const frame = el("iframe", { id: "app-frame", title: "SolidCraft", src: plat.app.url, allow: "fullscreen; clipboard-read; clipboard-write" });
   pane.append(frame);
-  const app = webApp(() => frame);
-  const keeper = keepDesign(app, lesson, store);
-  webTools(lesson, store, keeper);
+  const app = webApp(() => frame, { appUrl: plat.app.url });
+  const key = designKey(lesson, page.info, page.variant);
+  keeperOfPage = keepDesign(app, lesson, store, { ...page, key });
+  webTools(lesson, store, key);
   return app;
 }
 
@@ -125,20 +216,25 @@ function designWarning(message, detail) {
 }
 
 /** In embed mode the app keeps nothing: put the lesson's design back when it starts (the saved
- *  one, else the lesson's start file), and save it whenever it changes. Returns {stop}, which
- *  ends the loop and waits for a save in progress. */
-function keepDesign(app, lesson, store) {
+ *  one, else the variant's start: a built design or the Sample Plate), and save it whenever it
+ *  changes. Returns {stop}, which ends the loop and waits for a save in progress. */
+function keepDesign(app, lesson, store, { key, start, base }) {
   let stopped = false;
   let saving = Promise.resolve();
   const run = async () => {
     await app.ready();
     if (stopped) return;
-    const kept = await store.designs.load(lesson.id);
+    const kept = await store.designs.load(key);
     let text = kept?.text;
-    if (!text && lesson.start) {
-      const r = await fetch(new URL(lesson.start, new URL(`/lessons/${encodeURIComponent(lesson.id)}/`, location.href)));
-      if (r.ok) text = await r.text();
-      else designWarning("Lesson design missing", `${lesson.start}: HTTP ${r.status}`);
+    if (!text && start.kind === "design") {
+      if (!start.design) designWarning("Lesson design missing", start.problem ?? "this start isn't built for the web");
+      else {
+        const r = await fetch(new URL(start.design, base));
+        if (r.ok) text = await r.text();
+        else designWarning("Lesson design missing", `${start.design}: HTTP ${r.status}`);
+      }
+    } else if (!text && start.kind === "sample") {
+      text = await app.sampleText(start.index).catch((e) => { designWarning("Sample not opened", e.message); return null; });
     }
     // The revision that is already kept: the one just put back. Otherwise none, so the first
     // look saves whatever the learner did while the design was being loaded.
@@ -160,7 +256,7 @@ function keepDesign(app, lesson, store) {
       saving = (async () => {
         const doc = await app.exportDesign();
         if (stopped) return;
-        await store.designs.save(lesson.id, { text: doc.text, name: doc.name, revision: doc.revision, saved: new Date().toISOString() });
+        await store.designs.save(key, { text: doc.text, name: doc.name, revision: doc.revision, saved: new Date().toISOString() });
         await app.markSaved(doc.revision);
         last = doc.revision;
         $("#design-warning")?.remove();
@@ -174,7 +270,7 @@ function keepDesign(app, lesson, store) {
   };
 }
 
-function webTools(lesson, store, keeper) {
+function webTools(lesson, store, key) {
   const tools = $("#tools");
   const split = $("#split");
   let win = null;
@@ -208,27 +304,21 @@ function webTools(lesson, store, keeper) {
 
   const reset = el("button", {
     type: "button", title: "Throw away this lesson's design and start again",
-    async onclick() {
-      if (!confirm("Throw away your design for this lesson and start again?")) return;
-      // Stop saving first: a save still under way would put the design back.
-      await keeper.stop();
-      await store.designs.remove(lesson.id);
-      location.reload();
-    },
+    onclick: () => webStartOver(store, key),
   }, "Start over");
   tools.append(popBtn, reset);
 }
 
-function desktopTools(lesson) {
+function desktopTools(lesson, variant) {
   const tools = $("#tools");
   if (popout) return;
   const start = el("button", {
-    type: "button", title: "Open a new design for this lesson in SolidCraft",
+    type: "button", title: "Open this lesson's start in a new tab in SolidCraft",
     async onclick() {
       start.disabled = true;
-      try { await desktopApp.startDesign(lesson.id); } catch (e) { alert(e.message); } finally { start.disabled = false; }
+      try { await desktopApp.startDesign(lesson.id, variant); } catch (e) { alert(e.message); } finally { start.disabled = false; }
     },
-  }, "New design in SolidCraft");
+  }, "Open the start in SolidCraft");
   let onTop = false;
   const top = el("button", {
     type: "button", "aria-pressed": "false", title: "Keep this window above SolidCraft",

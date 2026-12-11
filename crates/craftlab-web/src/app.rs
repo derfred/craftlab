@@ -83,6 +83,10 @@ async fn platform(Extract(state): Extract<State>) -> Json<Value> {
         "assistant": false,
         // Progress and designs are kept in the learner's browser.
         "storage": "browser",
+        // What the page may run on the learner's design; the checker's copy is a second,
+        // hidden frame of the app, which the page makes itself.
+        "read_only": craftlab_core::commands::READ_ONLY,
+        "copy": true,
         "downloads": state.downloads,
     }))
 }
@@ -306,6 +310,9 @@ mod tests {
         let v: Value = serde_json::from_slice(&body).unwrap_or_default();
         assert_eq!(v["kind"], "web");
         assert_eq!(v["app"]["version"], "9.9.9-test");
+        assert!(v["read_only"]
+            .as_array()
+            .is_some_and(|a| a.iter().any(|c| c == "inspect.measure")));
 
         let (s, _, body) = get(&r, "/api/lessons", &[]).await;
         assert_eq!(s, 200);

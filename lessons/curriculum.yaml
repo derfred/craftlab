@@ -1,0 +1,23 @@
+# The order of modules and lessons. Lesson order within a module is module.md's `lessons` list;
+# this file orders modules and names the MVP. See docs/lesson-format.md.
+tracks:
+  - id: core
+    title: Modelling
+    modules: [m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10]
+  - id: ai
+    title: AI and agents
+    modules: [a1, a2, a3, a4, a5, a6, a7, a8, a9]
+  - id: capstones
+    title: Capstones
+    modules: [capstones]
+
+# The MVP: M0–M3 plus A1–A3 (docs/curriculum.md), 21 lessons. Lessons of those modules not
+# listed here come after the MVP: m1.hex-flange, m1.tray-pocket, m2.config-rules, m3.wall-hook.
+mvp:
+  - m0.first-look
+  - m0.change-and-rewind
+  - m1.gasket
+  - m1.slotted-plate
+  - m1.dxf-trace
+  - m2.parametric-plate
+  - m3.l-bracket

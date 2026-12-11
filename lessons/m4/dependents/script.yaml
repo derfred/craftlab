@@ -1,0 +1,75 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: take the boss off this plate and keep the hole that was drilled from its top."
+    steps:
+      - id: ask
+        caption: "Before deleting: right-click Boss, Feature Dependents."
+        still: true
+        do:
+          - view: iso
+          - menu: {at: {timeline: Boss}, pick: Feature Dependents}
+          - wait: {for: dialog}
+          - pause: 2500
+      - id: read
+        caption: The round goes with it, and BoreSketch and Bore would fail. The sketch sits on the boss's top face.
+        do:
+          - callout: {target: {timeline: BoreSketch}, text: "on the boss's face", ms: 2500}
+          - ok
+      - id: redefine
+        caption: "Right-click BoreSketch, Redefine Sketch Plane, and pick the plate's top face."
+        still: true
+        do:
+          - menu: {at: {timeline: BoreSketch}, pick: Redefine Sketch Plane}
+          - pick: {face: {body: Plate, normal: +Z, at: [20, 10, 6]}}
+          - ok
+          - wait: {for: idle}
+      - id: delete
+        caption: Now delete Boss and BossFillet. Nothing else depends on them.
+        do:
+          - click: {timeline: Boss}
+          - click: {timeline: BossFillet, with: [shift]}
+          - key: Delete
+          - wait: {for: idle}
+          - expect: {rebuild: clean}
+      - id: result
+        caption: A flat plate, and the hole is still 20 mm from the right end.
+        still: true
+        do:
+          - view: top
+          - callout: {target: {face: {body: Plate, type: cylinder}}, text: "kept", ms: 2000}
+      - id: test
+        caption: "The test: length 80 → 100 mm. The hole follows the end."
+        do:
+          - open: parameters.change
+          - fill: {param:length: 100 mm}
+          - ok
+          - wait: {for: idle}
+          - pause: 1500
+          - shortcut: Ctrl+Z
+    end:
+      expect: {check: pass}
+
+  hint-dependents:
+    start: start
+    steps:
+      - id: menu
+        caption: Feature Dependents is on the feature's right-click menu.
+        do:
+          - menu: {at: {timeline: Boss}, pick: Feature Dependents}
+          - wait: {for: dialog}
+          - pause: 3000
+
+  hint-redefine:
+    start: start
+    steps:
+      - id: move
+        caption: Redefine Sketch Plane keeps the sketch's curves and dimensions and moves it to another face.
+        do:
+          - menu: {at: {timeline: BoreSketch}, pick: Redefine Sketch Plane}
+          - pick: {face: {body: Plate, normal: +Z, at: [20, 10, 6]}}
+          - ok

@@ -1,0 +1,30 @@
+units: mm
+checks:
+  - id: sample-open
+    label: The Sample Plate is open, with its nine History steps
+    history:                       # the feature list by name, in order
+      names: [Base, Extrude1, Fillet1, Holes, Holes, Boss, Boss, Bore, Bore]
+      rolled_back: none
+  - id: one-body
+    label: One body
+    body_count: 1
+  - id: plate-name
+    label: The body is called Plate
+    body_names: [Plate]
+  - id: unchanged
+    label: Still as it was opened (34,793.84 mm³)
+    volume: 34793.84
+    tol: 0.01%
+    derive: >-
+      plate 80·50·8 − 4 corners (6² − π·6²/4)·8 = 32000 − 247.22 = 31752.78;
+      holes 2·π·4²·8 = 804.25; boss ring π·(12² − 6²)·14 = 4750.09; bore through the plate π·6²·8 = 904.78;
+      31752.78 − 804.25 + 4750.09 − 904.78 = 34793.84
+  - id: navigated
+    label: I orbited, panned and zoomed, and went back to Home
+    self_check: true               # the learner ticks it
+  - id: found-areas
+    label: I found the Browser, the History and command search
+    self_check: true
+fixtures:
+  reference.json: {passes: [sample-open, one-body, plate-name, unchanged]}
+  wrong/empty-design.json: {fails: [sample-open, one-body, plate-name, unchanged]}

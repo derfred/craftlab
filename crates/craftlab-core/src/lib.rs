@@ -1,14 +1,17 @@
 //! What both craftlab shells share.
 //!
-//! craftlab comes in two shells that carry the same content (`site/` and `lessons/`):
+//! craftlab comes in two shells that carry the same content (`site/` and the lessons as
+//! `tools/build-lessons.mjs` builds them into `build/lessons/`):
 //! - `craftlab-web`, a server for a container: the site, the lessons and the SolidCraft web app
 //!   (wasm) on one origin, so the page can drive the app through its browser API;
 //! - `craftlab-desktop`, a window with a built-in HTML viewer that shows the same site and
 //!   bridges it to the SolidCraft desktop app.
 //!
 //! This crate holds the parts that don't care which shell runs them: where the content comes
-//! from ([`content`]), the lesson catalog ([`lessons`]) and answering a GET for a file ([`files`]).
+//! from ([`content`]), the lesson catalog ([`lessons`]), answering a GET for a file ([`files`])
+//! and the commands a page may run on the learner's design ([`commands`]).
 
+pub mod commands;
 pub mod content;
 pub mod files;
 pub mod lessons;

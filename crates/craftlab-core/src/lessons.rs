@@ -30,6 +30,10 @@ pub struct Lesson {
     /// The module that renders the lesson, relative to its folder.
     #[serde(default = "default_entry")]
     pub entry: String,
+    /// A design to start from (as `document.export` writes it), relative to the lesson's
+    /// folder. The web shell loads it into the app the first time the lesson is opened.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start: Option<String>,
     /// What the lesson can't run without: `assistant` (the desktop app's Assistant) or
     /// `desktop`. The web shell lists such lessons but doesn't open them.
     #[serde(default)]
@@ -69,6 +73,12 @@ pub fn catalog(source: &Source) -> Catalog {
             Ok(lesson) if safe(&lesson.entry).is_none() => out.problems.push(format!(
                 "{dir}: entry {:?} isn't a path inside the lesson",
                 lesson.entry
+            )),
+            Ok(Lesson {
+                start: Some(ref start),
+                ..
+            }) if safe(start).is_none() => out.problems.push(format!(
+                "{dir}: start {start:?} isn't a path inside the lesson"
             )),
             Ok(lesson) => out.lessons.push(lesson),
             Err(e) => out.problems.push(format!("{dir}/lesson.json: {e}")),
@@ -121,6 +131,14 @@ mod tests {
                 "escape",
                 r#"{"id":"escape","title":"X","module":"M0","entry":"../x.js"}"#,
             ),
+            (
+                "escape-start",
+                r#"{"id":"escape-start","title":"X","module":"M0","start":"/etc/passwd"}"#,
+            ),
+            (
+                "c-start",
+                r#"{"id":"c-start","title":"C","module":"M1","order":3,"start":"start.json"}"#,
+            ),
             ("broken", "{"),
             ("_shared", "{"),
         ] {
@@ -130,8 +148,9 @@ mod tests {
         }
         let c = catalog(&Source::Disk(dir.clone()));
         let ids: Vec<&str> = c.lessons.iter().map(|l| l.id.as_str()).collect();
-        assert_eq!(ids, ["a-good", "b-good"]);
-        assert_eq!(c.problems.len(), 3, "{:?}", c.problems);
+        assert_eq!(ids, ["a-good", "b-good", "c-start"]);
+        assert_eq!(c.lessons[2].start.as_deref(), Some("start.json"));
+        assert_eq!(c.problems.len(), 4, "{:?}", c.problems);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

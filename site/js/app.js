@@ -39,8 +39,9 @@ export function webApp(getFrame) {
       if (!READ_ONLY.includes(command)) throw refuse(command);
       return api().execute(command, params);
     },
-    /** Resolves once the app answers, or rejects after `ms`. */
-    async ready(ms = 120000) {
+    /** Resolves once the app answers, or rejects after `ms` (default: wait as long as it takes;
+     *  the app is a large download). */
+    async ready(ms = Infinity) {
       const until = Date.now() + ms;
       for (;;) {
         try { return await api().request("document.revision"); } catch (e) {

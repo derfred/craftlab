@@ -89,10 +89,10 @@ The page reaches SolidCraft through the program, which speaks the desktop app's 
 |---|---|
 | `GET /api/status` | `{connected, document?, assistant, error?}` |
 | `GET /api/revision` | `{document_id, revision}` of the open design |
-| `POST /api/execute {command, params}` | `{ok, result\|error}`; only the read-only commands, else 403 |
+| `POST /api/execute {command, params}` | `{ok, result\|error}`: `ok:false` is the engine refusing; 502 if SolidCraft can't be reached; 403 for anything but the read-only commands |
 | `POST /api/actions/start-design {lesson}` | a new design named after the lesson, in a new tab |
 | `POST /api/assistant/send {prompt}`, `GET /api/assistant/read?since=N` | the Assistant |
-| `GET`/`PUT /api/progress` | the progress file (`<data folder>/craftlab/progress.json`) |
+| `GET`/`PUT /api/progress` | the progress file (`<data folder>/craftlab/progress.json`); a damaged file is moved aside (`progress.json.broken-<time>`), never written over |
 | `POST /api/window {on_top}` | keep the window above SolidCraft |
 
 SolidCraft's control channel must be on (Preferences › Assistant › Agents through MCP › Let AI

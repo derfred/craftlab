@@ -1,8 +1,10 @@
 //! Answering a GET for one file, the same way in both shells.
 
 use std::borrow::Cow;
+use std::io::{Read, Seek, SeekFrom};
+use std::path::Path;
 
-use crate::content::Source;
+use crate::content::{Located, Source};
 
 /// A reply, independent of the HTTP library: the web server and the desktop shell's protocol
 /// handler each turn it into their own response type.
@@ -39,10 +41,13 @@ pub fn get(source: &Source, rel: &str, range: Option<&str>) -> Reply {
     } else {
         Cow::Borrowed(rel)
     };
-    let Some(bytes) = source.get(&rel) else {
+    let Some(found) = source.locate(&rel) else {
         return Reply::error(404, "not found");
     };
-    let total = bytes.len();
+    let total = match &found {
+        Located::Embedded(b) => b.len(),
+        Located::File(_, len) => usize::try_from(*len).unwrap_or(usize::MAX),
+    };
     let mut headers = vec![
         ("Content-Type", content_type(&rel).to_string()),
         ("Accept-Ranges", "bytes".to_string()),
@@ -50,33 +55,61 @@ pub fn get(source: &Source, rel: &str, range: Option<&str>) -> Reply {
         ("Cache-Control", "no-cache".to_string()),
         ("X-Content-Type-Options", "nosniff".to_string()),
     ];
-    match range.map(|r| byte_range(r, total)) {
-        None => Reply {
-            status: 200,
-            headers,
-            body: bytes,
-        },
-        Some(Some((start, end))) => {
-            headers.push(("Content-Range", format!("bytes {start}-{end}/{total}")));
-            let part = match bytes {
-                Cow::Borrowed(b) => Cow::Borrowed(b.get(start..=end).unwrap_or_default()),
-                Cow::Owned(b) => Cow::Owned(b.get(start..=end).unwrap_or_default().to_vec()),
-            };
-            Reply {
-                status: 206,
-                headers,
-                body: part,
-            }
+    let (status, start, end) = match range.map(|r| byte_range(r, total)) {
+        None => (200, 0, total),
+        Some(Some((start, last))) => {
+            headers.push(("Content-Range", format!("bytes {start}-{last}/{total}")));
+            (206, start, last + 1)
         }
         Some(None) => {
             headers.push(("Content-Range", format!("bytes */{total}")));
-            Reply {
+            return Reply {
                 status: 416,
                 headers,
                 body: Cow::Borrowed(&[]),
-            }
+            };
+        }
+    };
+    // Only the bytes asked for: a range of a long video is read without the rest of it.
+    let body = match found {
+        Located::Embedded(b) => Cow::Borrowed(b.get(start..end).unwrap_or_default()),
+        Located::File(path, _) => match read_part(&path, start, end - start) {
+            Ok(b) => Cow::Owned(b),
+            Err(_) => return Reply::error(500, "can't read the file"),
+        },
+    };
+    Reply {
+        status,
+        headers,
+        body,
+    }
+}
+
+fn read_part(path: &Path, start: usize, len: usize) -> std::io::Result<Vec<u8>> {
+    let mut f = std::fs::File::open(path)?;
+    f.seek(SeekFrom::Start(start as u64))?;
+    let mut buf = Vec::with_capacity(len);
+    f.take(len as u64).read_to_end(&mut buf)?;
+    Ok(buf)
+}
+
+/// A URL path with its `%XX` escapes decoded; None if an escape is malformed or the result
+/// isn't UTF-8. Paths reach the shells still encoded: `demo%20video.mp4`.
+pub fn decode_path(raw: &str) -> Option<String> {
+    let bytes = raw.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while let Some(&b) = bytes.get(i) {
+        if b == b'%' {
+            let hex = std::str::from_utf8(bytes.get(i + 1..i + 3)?).ok()?;
+            out.push(u8::from_str_radix(hex, 16).ok()?);
+            i += 3;
+        } else {
+            out.push(b);
+            i += 1;
         }
     }
+    String::from_utf8(out).ok()
 }
 
 /// One range of `bytes=START-END`, `bytes=START-` or `bytes=-SUFFIX`, clamped to the file;
@@ -158,5 +191,29 @@ mod tests {
         assert_eq!(r.status, 206);
         assert_eq!(r.body.len(), 5);
         assert_eq!(get(&c.site, "../Cargo.toml", None).status, 404);
+    }
+
+    #[test]
+    fn reads_only_the_range_from_disk() {
+        let dir = std::env::temp_dir().join(format!("craftlab-files-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap_or_default();
+        std::fs::write(dir.join("demo video.mp4"), b"0123456789").unwrap_or_default();
+        let src = Source::Disk(dir.clone());
+        let r = get(&src, "demo video.mp4", Some("bytes=2-4"));
+        assert_eq!(r.status, 206);
+        assert_eq!(&*r.body, b"234");
+        let r = get(&src, "demo video.mp4", None);
+        assert_eq!(&*r.body, b"0123456789");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn decodes_paths() {
+        assert_eq!(decode_path("a%20b.mp4").as_deref(), Some("a b.mp4"));
+        assert_eq!(decode_path("%C3%BC.png").as_deref(), Some("\u{fc}.png"));
+        assert_eq!(decode_path("plain/x.js").as_deref(), Some("plain/x.js"));
+        assert_eq!(decode_path("bad%2"), None);
+        assert_eq!(decode_path("bad%zz"), None);
+        assert_eq!(decode_path("%FF"), None);
     }
 }

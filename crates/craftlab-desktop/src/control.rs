@@ -99,7 +99,7 @@ impl Desktop {
         let mut last = String::new();
         for _ in 0..attempts {
             if self.conn.is_none() {
-                self.conn = Some(self.connect().map_err(BackendError::Failed)?);
+                self.conn = Some(self.connect().map_err(BackendError::Unreachable)?);
             }
             let id = self.next_id;
             self.next_id += 1;
@@ -123,7 +123,7 @@ impl Desktop {
                     } else {
                         conn.authed = true;
                     }
-                    return Err(BackendError::Failed(error));
+                    return Err(BackendError::Refused(error));
                 }
                 Err(e) => {
                     self.conn = None;
@@ -131,7 +131,7 @@ impl Desktop {
                 }
             }
         }
-        Err(BackendError::Failed(format!(
+        Err(BackendError::Unreachable(format!(
             "lost the connection to SolidCraft: {last}"
         )))
     }

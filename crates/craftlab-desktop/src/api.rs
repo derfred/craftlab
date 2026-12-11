@@ -13,7 +13,7 @@ use craftlab_core::lessons;
 use serde_json::{json, Value};
 
 use crate::backend::{Backend, BackendError};
-use crate::progress::Progress;
+use crate::progress::{self, Progress};
 
 /// Read-only engine commands the page may run: what a check needs, nothing that edits.
 pub const READ_ONLY: &[&str] = &[
@@ -135,10 +135,12 @@ impl Api {
                     .unwrap_or_else(|| json!({}));
                 match lock(&self.backend).execute(command, params) {
                     Ok(result) => Reply::json(200, &json!({ "ok": true, "result": result })),
-                    // The engine refused: an answer, not a transport failure.
-                    Err(BackendError::Failed(e)) => {
+                    // The engine refused: an answer about the design, so 200. Not reaching the
+                    // app at all is a 502, so a check can say "can't check" rather than "fail".
+                    Err(BackendError::Refused(e)) => {
                         Reply::json(200, &json!({ "ok": false, "error": e }))
                     }
+                    Err(e @ BackendError::Unreachable(_)) => backend_error(e),
                 }
             }
             ("POST", "actions/start-design") => {
@@ -181,12 +183,16 @@ impl Api {
                     Err(e) => backend_error(e),
                 }
             }
-            ("GET", "progress") => Reply::json(200, &lock(&self.progress).load()),
+            ("GET", "progress") => match lock(&self.progress).load() {
+                Ok(v) => Reply::json(200, &v),
+                Err(e) => Reply::error(500, &e),
+            },
             ("PUT", "progress") => {
                 let body = body_json(req.body)?;
                 match lock(&self.progress).save(&body) {
                     Ok(()) => Reply::json(200, &json!({ "saved": true })),
-                    Err(e) => Reply::error(400, &e),
+                    Err(progress::SaveError::Invalid(e)) => Reply::error(400, &e),
+                    Err(progress::SaveError::Io(e)) => Reply::error(500, &e),
                 }
             }
             ("POST", "window") => {
@@ -221,8 +227,10 @@ mod tests {
             lock(&self.log).push(format!("execute {command}"));
             if command == "inspect.measure" {
                 Ok(json!({ "total": { "volume_mm3": 6000.0 } }))
+            } else if command == "inspect.parameter_variants" {
+                Err(BackendError::Unreachable("can't reach SolidCraft".into()))
             } else {
-                Err(BackendError::Failed("engine said no".into()))
+                Err(BackendError::Refused("engine said no".into()))
             }
         }
         fn revision(&mut self) -> BResult<Value> {
@@ -343,6 +351,18 @@ mod tests {
             200
         );
         assert_eq!(call(&api, "GET", "/api/assistant/read?since=7", "").0, 200);
+
+        // Not reaching the app is not an answer from the engine.
+        assert_eq!(
+            call(
+                &api,
+                "POST",
+                "/api/execute",
+                r#"{"command":"inspect.parameter_variants"}"#
+            )
+            .0,
+            502
+        );
 
         let (_, v) = call(&api, "GET", "/api/progress", "");
         assert_eq!(v, json!({ "lessons": {} }));

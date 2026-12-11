@@ -175,13 +175,18 @@ fn run() -> Result<(), String> {
             // Requests to SolidCraft can take a while: answer each on its own thread.
             std::thread::spawn(move || {
                 let uri = request.uri();
+                // Paths arrive percent-encoded (`demo%20video.mp4`).
+                let Some(path) = craftlab_core::files::decode_path(uri.path()) else {
+                    responder.respond(respond(craftlab_core::files::Reply::error(400, "bad path")));
+                    return;
+                };
                 let range = request
                     .headers()
                     .get(header::RANGE)
                     .and_then(|v| v.to_str().ok());
                 let reply = api.handle(&api::Request {
                     method: request.method().as_str(),
-                    path: uri.path(),
+                    path: &path,
                     query: uri.query(),
                     range,
                     body: request.body(),

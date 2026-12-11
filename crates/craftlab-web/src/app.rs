@@ -33,6 +33,10 @@ pub struct State {
     pub app_version: Option<String>,
     downloads: Option<String>,
     app_files: ServeDir,
+    /// The site and lessons when they come from folders: streamed from disk, so a long lesson
+    /// video isn't read into memory. The built-in copies are served from the binary.
+    site_files: Option<ServeDir>,
+    lesson_files: Option<ServeDir>,
 }
 
 impl State {
@@ -49,6 +53,8 @@ impl State {
             app_files: ServeDir::new(&config.app_dir)
                 .precompressed_gzip()
                 .append_index_html_on_directories(true),
+            site_files: config.site_dir.as_ref().map(ServeDir::new),
+            lesson_files: config.lessons_dir.as_ref().map(ServeDir::new),
         }
     }
 }
@@ -89,7 +95,7 @@ async fn lesson_catalog(Extract(state): Extract<State>) -> Response {
 }
 
 fn reply(r: Reply) -> Response {
-    let mut resp = Response::new(Body::from(r.body.into_owned()));
+    let mut resp = Response::new(Body::from(r.body));
     *resp.status_mut() =
         StatusCode::from_u16(r.status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
     for (k, v) in r.headers {
@@ -133,12 +139,24 @@ async fn files_or_app(
     } else if let Some(rest) = path.strip_prefix("/app/") {
         app(&state, rest, req).await
     } else {
-        let range = headers.get(header::RANGE).and_then(|v| v.to_str().ok());
-        let (source, rel) = match path.strip_prefix("/lessons/") {
-            Some(rest) => (&state.content.lessons, rest),
-            None => (&state.content.site, path.trim_start_matches('/')),
+        let (source, folder, rel) = match path.strip_prefix("/lessons/") {
+            Some(rest) => (&state.content.lessons, &state.lesson_files, rest),
+            None => (
+                &state.content.site,
+                &state.site_files,
+                path.trim_start_matches('/'),
+            ),
         };
-        reply(files::get(source, rel, range))
+        match folder {
+            Some(dir) => from_folder(dir, rel, req).await,
+            None => {
+                let range = headers.get(header::RANGE).and_then(|v| v.to_str().ok());
+                match files::decode_path(rel) {
+                    Some(rel) => reply(files::get(source, &rel, range)),
+                    None => reply(Reply::error(400, "bad path")),
+                }
+            }
+        }
     };
     let h = resp.headers_mut();
     h.insert(
@@ -157,22 +175,36 @@ async fn app(state: &State, rest: &str, req: Request) -> Response {
         // index.html, sw.js, build.json: the app's update check needs them fresh.
         "no-cache"
     };
-    let (mut parts, body) = req.into_parts();
-    let inner = match uri_with_path(&parts.uri, &format!("/{rest}")) {
-        Some(u) => u,
-        None => return reply(Reply::error(400, "bad path")),
-    };
-    parts.uri = inner;
-    let req = Request::from_parts(parts, body);
-    let mut resp = match state.app_files.clone().oneshot(req).await {
-        Ok(r) => r.map(Body::new),
-        Err(e) => match e {},
-    };
+    let mut resp = serve(&state.app_files, rest, req).await;
     if resp.status().is_success() || resp.status() == StatusCode::NOT_MODIFIED {
         resp.headers_mut()
             .insert(header::CACHE_CONTROL, HeaderValue::from_static(cache));
     }
     resp
+}
+
+/// A file from a mounted folder, streamed by ServeDir (which decodes the path, answers ranges
+/// and refuses `..`).
+async fn from_folder(dir: &ServeDir, rel: &str, req: Request) -> Response {
+    let mut resp = serve(dir, rel, req).await;
+    if resp.status().is_success() || resp.status() == StatusCode::NOT_MODIFIED {
+        resp.headers_mut()
+            .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
+    }
+    resp
+}
+
+/// `req` passed to `dir` as a request for `/{rel}` (`rel` still percent-encoded).
+async fn serve(dir: &ServeDir, rel: &str, req: Request) -> Response {
+    let (mut parts, body) = req.into_parts();
+    parts.uri = match uri_with_path(&parts.uri, &format!("/{rel}")) {
+        Some(u) => u,
+        None => return reply(Reply::error(400, "bad path")),
+    };
+    match dir.clone().oneshot(Request::from_parts(parts, body)).await {
+        Ok(r) => r.map(Body::new),
+        Err(e) => match e {},
+    }
 }
 
 fn uri_with_path(uri: &Uri, path: &str) -> Option<Uri> {
@@ -219,10 +251,14 @@ mod tests {
     }
 
     fn router_for(app_dir: PathBuf) -> Router {
+        router_with(app_dir, None)
+    }
+
+    fn router_with(app_dir: PathBuf, lessons_dir: Option<PathBuf>) -> Router {
         let config = Config {
             listen: SocketAddr::from(([127, 0, 0, 1], 0)),
             app_dir,
-            lessons_dir: None,
+            lessons_dir,
             site_dir: None,
             downloads: None,
         };
@@ -323,5 +359,33 @@ mod tests {
         assert!(!hashed("sw.js"));
         assert!(!hashed("compute-worker.js"));
         assert!(!hashed("index.html"));
+    }
+
+    #[tokio::test]
+    async fn serves_mounted_lessons_and_encoded_names() {
+        let lessons = std::env::temp_dir().join(format!("craftlab-lessons-{}", rand_suffix()));
+        let _ = std::fs::create_dir_all(lessons.join("x"));
+        let _ = std::fs::write(lessons.join("x/demo video.mp4"), b"0123456789");
+        let r = router_with(temp_app(), Some(lessons.clone()));
+
+        let (s, h, body) = get(&r, "/lessons/x/demo%20video.mp4", &[("range", "bytes=2-4")]).await;
+        assert_eq!(s, 206);
+        assert_eq!(h[header::CACHE_CONTROL], "no-cache");
+        assert_eq!(h["x-frame-options"], "SAMEORIGIN");
+        assert_eq!(body, b"234");
+        assert_eq!(
+            get(&r, "/lessons/x/demo%20video.mp4", &[]).await.2,
+            b"0123456789"
+        );
+        assert_eq!(get(&r, "/lessons/x/nope.mp4", &[]).await.0, 404);
+        assert_ne!(
+            get(&r, "/lessons/%2e%2e/%2e%2e/etc/passwd", &[]).await.0,
+            200
+        );
+
+        // The built-in site decodes too.
+        assert_eq!(get(&r, "/%69ndex.html", &[]).await.0, 200);
+        assert_eq!(get(&r, "/bad%zz", &[]).await.0, 400);
+        let _ = std::fs::remove_dir_all(&lessons);
     }
 }

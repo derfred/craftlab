@@ -53,7 +53,27 @@ pub fn safe(rel: &str) -> Option<&Path> {
         .then_some(p)
 }
 
+/// Where a file's bytes are: in the binary, or a file on disk and its length.
+pub enum Located {
+    Embedded(&'static [u8]),
+    File(PathBuf, u64),
+}
+
 impl Source {
+    /// Where the file at `rel` is, without reading it; None if there is none or the path isn't
+    /// [`safe`].
+    pub fn locate(&self, rel: &str) -> Option<Located> {
+        let path = safe(rel)?;
+        match self {
+            Source::Embedded(dir) => dir.get_file(path).map(|f| Located::Embedded(f.contents())),
+            Source::Disk(root) => {
+                let full = root.join(path);
+                let meta = std::fs::metadata(&full).ok()?;
+                meta.is_file().then_some(Located::File(full, meta.len()))
+            }
+        }
+    }
+
     /// The file at `rel`, or None if there is none or the path isn't [`safe`].
     pub fn get(&self, rel: &str) -> Option<Cow<'static, [u8]>> {
         let path = safe(rel)?;

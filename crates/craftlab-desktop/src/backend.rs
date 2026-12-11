@@ -5,14 +5,16 @@ use serde_json::Value;
 
 #[derive(Debug)]
 pub enum BackendError {
-    /// It tried and failed: not connected, the engine refused, the app went away.
-    Failed(String),
+    /// The app answered no: the engine refused the command, or the request was unauthorized.
+    Refused(String),
+    /// The app couldn't be asked: not running, the control channel is off, or it went away.
+    Unreachable(String),
 }
 
 impl std::fmt::Display for BackendError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            BackendError::Failed(s) => f.write_str(s),
+            BackendError::Refused(s) | BackendError::Unreachable(s) => f.write_str(s),
         }
     }
 }

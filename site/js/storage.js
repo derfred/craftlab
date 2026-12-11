@@ -6,16 +6,23 @@
 // Progress: {lessons: {<id>: {status: "started" | "done", updated: ISO time, ...lesson's own}}}
 
 const PROGRESS_KEY = "craftlab.progress.v1";
+const valid = (v) => v && typeof v.lessons === "object" && !Array.isArray(v.lessons);
 
 function emptyProgress() { return { lessons: {} }; }
 
 function webProgress() {
   return {
     async load() {
-      try {
-        const v = JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? "null");
-        return v && typeof v.lessons === "object" ? v : emptyProgress();
-      } catch { return emptyProgress(); }
+      let raw;
+      try { raw = localStorage.getItem(PROGRESS_KEY); } catch { return emptyProgress(); /* storage off */ }
+      if (raw == null) return emptyProgress();
+      let v = null;
+      try { v = JSON.parse(raw); } catch { /* damaged */ }
+      if (valid(v)) return v;
+      // Damaged: keep a copy before anything writes over it.
+      try { localStorage.setItem(`${PROGRESS_KEY}.broken-${Date.now()}`, raw); } catch { /* full */ }
+      console.warn("craftlab: saved progress was damaged; a copy is kept in localStorage");
+      return emptyProgress();
     },
     async save(p) {
       try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch { /* private window: not kept */ }
@@ -26,10 +33,12 @@ function webProgress() {
 function fileProgress() {
   return {
     async load() {
+      // A failure is an error, never an empty record: saving that would replace the file.
       const r = await fetch("/api/progress");
-      if (!r.ok) return emptyProgress();
       const v = await r.json().catch(() => null);
-      return v && typeof v.lessons === "object" ? v : emptyProgress();
+      if (!r.ok) throw new Error(`couldn't read progress: ${v?.error ?? `HTTP ${r.status}`}`);
+      if (!valid(v)) throw new Error("couldn't read progress: not a progress record");
+      return v;
     },
     async save(p) {
       const r = await fetch("/api/progress", {
@@ -71,16 +80,19 @@ export function storage(plat) {
   // Serialise writes so two quick updates don't lose each other.
   let queue = Promise.resolve();
   return {
-    progress: () => progress.load(),
+    /** For display: an empty record if progress can't be read. */
+    progress: () => progress.load().catch((e) => { console.warn("craftlab:", e); return emptyProgress(); }),
     async lesson(id) { return (await progress.load()).lessons[id] ?? null; },
     updateLesson(id, patch) {
-      queue = queue.then(async () => {
+      const next = queue.then(async () => {
         const p = await progress.load();
         p.lessons[id] = { ...(p.lessons[id] ?? {}), ...patch, updated: new Date().toISOString() };
         await progress.save(p);
         return p.lessons[id];
       });
-      return queue;
+      // The caller sees this update's failure; the next update still runs.
+      queue = next.catch(() => {});
+      return next;
     },
     designs,
   };

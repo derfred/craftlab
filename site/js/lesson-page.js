@@ -39,7 +39,10 @@ async function main() {
 
   if (plat.kind === "desktop") desktopTools(lesson);
 
-  if (!popout) store.updateLesson(lesson.id, { status: (await store.lesson(lesson.id))?.status ?? "started" });
+  if (!popout) {
+    const status = (await store.lesson(lesson.id).catch(() => null))?.status ?? "started";
+    store.updateLesson(lesson.id, { status }).catch((e) => console.warn("craftlab:", e));
+  }
 
   const base = new URL(`/lessons/${encodeURIComponent(lesson.id)}/`, location.href).href;
   const check = createCheck(lesson, app);
@@ -105,45 +108,73 @@ function setUpWebApp(plat, lesson, store) {
   const frame = el("iframe", { id: "app-frame", title: "SolidCraft", src: plat.app.url, allow: "fullscreen; clipboard-read; clipboard-write" });
   pane.append(frame);
   const app = webApp(() => frame);
-  keepDesign(app, lesson, store).catch((e) => console.warn("craftlab: design keeping stopped:", e));
-  webTools(lesson, store);
+  const keeper = keepDesign(app, lesson, store);
+  webTools(lesson, store, keeper);
   return app;
 }
 
-/** In embed mode the app keeps nothing: put the lesson's design back when it starts (the saved
- *  one, else the lesson's start file), and save it whenever it changes. */
-async function keepDesign(app, lesson, store) {
-  await app.ready();
-  const kept = await store.designs.load(lesson.id);
-  let text = kept?.text;
-  if (!text && lesson.start) {
-    const r = await fetch(new URL(lesson.start, new URL(`/lessons/${encodeURIComponent(lesson.id)}/`, location.href)));
-    if (r.ok) text = await r.text();
+/** Shown in the header when the learner's design isn't being kept. */
+function designWarning(message, detail) {
+  let w = $("#design-warning");
+  if (!w) {
+    w = el("span", { id: "design-warning", class: "pill bad" });
+    $("#tools").prepend(w);
   }
-  // The revision that is already kept: the one just put back. Otherwise none, so the first
-  // look saves whatever the learner did while the design was being loaded.
-  let last;
-  if (text) {
-    await app.importDesign(text, kept?.name ?? lesson.title);
-    if (kept?.text) last = (await app.revision())?.revision;
-  }
-  for (;;) {
-    await new Promise((r) => setTimeout(r, POLL_MS));
-    let rev;
-    try { rev = (await app.revision())?.revision; } catch { continue; }
-    if (rev === last) continue;
-    try {
-      const doc = await app.exportDesign();
-      await store.designs.save(lesson.id, { text: doc.text, name: doc.name, revision: doc.revision, saved: new Date().toISOString() });
-      await app.markSaved(doc.revision);
-      last = doc.revision;
-    } catch (e) {
-      console.warn("craftlab: couldn't keep the design:", e);
-    }
-  }
+  w.textContent = message;
+  w.title = detail ?? "";
 }
 
-function webTools(lesson, store) {
+/** In embed mode the app keeps nothing: put the lesson's design back when it starts (the saved
+ *  one, else the lesson's start file), and save it whenever it changes. Returns {stop}, which
+ *  ends the loop and waits for a save in progress. */
+function keepDesign(app, lesson, store) {
+  let stopped = false;
+  let saving = Promise.resolve();
+  const run = async () => {
+    await app.ready();
+    if (stopped) return;
+    const kept = await store.designs.load(lesson.id);
+    let text = kept?.text;
+    if (!text && lesson.start) {
+      const r = await fetch(new URL(lesson.start, new URL(`/lessons/${encodeURIComponent(lesson.id)}/`, location.href)));
+      if (r.ok) text = await r.text();
+      else designWarning("Lesson design missing", `${lesson.start}: HTTP ${r.status}`);
+    }
+    // The revision that is already kept: the one just put back. Otherwise none, so the first
+    // look saves whatever the learner did while the design was being loaded.
+    let last;
+    if (text) {
+      try {
+        await app.importDesign(text, kept?.name ?? lesson.title);
+        if (kept?.text) last = (await app.revision())?.revision;
+      } catch (e) {
+        designWarning("Design not restored", e.message);
+      }
+    }
+    while (!stopped) {
+      await new Promise((r) => setTimeout(r, POLL_MS));
+      if (stopped) break;
+      let rev;
+      try { rev = (await app.revision())?.revision; } catch { continue; }
+      if (rev === last) continue;
+      saving = (async () => {
+        const doc = await app.exportDesign();
+        if (stopped) return;
+        await store.designs.save(lesson.id, { text: doc.text, name: doc.name, revision: doc.revision, saved: new Date().toISOString() });
+        await app.markSaved(doc.revision);
+        last = doc.revision;
+        $("#design-warning")?.remove();
+      })().catch((e) => designWarning("Design not saved", e.message));
+      await saving;
+    }
+  };
+  run().catch((e) => designWarning("Design not being kept", e.message));
+  return {
+    async stop() { stopped = true; await saving; },
+  };
+}
+
+function webTools(lesson, store, keeper) {
   const tools = $("#tools");
   const split = $("#split");
   let win = null;
@@ -179,6 +210,8 @@ function webTools(lesson, store) {
     type: "button", title: "Throw away this lesson's design and start again",
     async onclick() {
       if (!confirm("Throw away your design for this lesson and start again?")) return;
+      // Stop saving first: a save still under way would put the design back.
+      await keeper.stop();
       await store.designs.remove(lesson.id);
       location.reload();
     },
@@ -214,6 +247,7 @@ function watchApp(app, plat) {
   const pill = $("#app-state");
   const listeners = new Set();
   let last;
+  let lastRev;
   let stopped = false;
   const tick = async () => {
     if (stopped) return;
@@ -224,6 +258,7 @@ function watchApp(app, plat) {
       const key = `${rev?.document_id}:${rev?.revision}`;
       if (key !== last) {
         last = key;
+        lastRev = rev;
         for (const cb of listeners) { try { cb(rev); } catch (e) { console.error(e); } }
       }
     } catch (e) {
@@ -235,7 +270,13 @@ function watchApp(app, plat) {
   };
   tick();
   return {
-    listen(cb) { listeners.add(cb); return () => listeners.delete(cb); },
+    /** cb(rev) on every change, and at once with the current revision if it is known: a lesson
+     *  mounted after the app connected still sees the design as it is. */
+    listen(cb) {
+      listeners.add(cb);
+      if (last !== undefined) queueMicrotask(() => { if (listeners.has(cb)) { try { cb(lastRev); } catch (e) { console.error(e); } } });
+      return () => listeners.delete(cb);
+    },
     stop() { stopped = true; },
   };
 }

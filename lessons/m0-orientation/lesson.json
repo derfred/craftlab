@@ -1,0 +1,15 @@
+{
+  "id": "m0-orientation",
+  "title": "Find your way around",
+  "module": "M0",
+  "level": "L1",
+  "track": "core",
+  "order": 1,
+  "summary": "Open a design, change a parameter and step through its history.",
+  "entry": "lesson.js",
+  "instructions": "instructions.md",
+  "hints": [
+    { "title": "Where the parameters are", "text": "The **Parameters** panel lists the design's user parameters. Change a value and the design rebuilds." },
+    { "title": "The history marker", "text": "Drag the marker at the end of the timeline to the left to roll the design back to an earlier step." }
+  ]
+}

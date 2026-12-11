@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>craftlab lesson</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/lesson-page.js"></script>
+</head>
+<body class="workspace">
+<header class="bar">
+  <a class="brand" href="./" title="All lessons"><img src="favicon.svg" alt="" width="24" height="24"> craftlab</a>
+  <span id="lesson-title" class="title"></span>
+  <span class="grow"></span>
+  <span id="app-state" class="pill" role="status"></span>
+  <span id="tools" class="tools"></span>
+</header>
+<div id="split" class="split">
+  <aside id="instructions" class="instructions">
+    <div id="lesson-root" class="lesson-root"><p class="muted">Loading the lesson…</p></div>
+  </aside>
+  <div id="app-pane" class="app-pane" hidden>
+    <div id="popped" class="popped" hidden>
+      <span>The instructions are in their own window.</span>
+      <button type="button" id="bring-back">Bring them back</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

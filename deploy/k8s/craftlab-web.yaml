@@ -1,0 +1,61 @@
+# craftlab's web shell. A starting point: check the image and the ingress.
+# The page keeps designs in browser storage, which needs HTTPS: serve it through the ingress.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: craftlab-web
+  labels: { app.kubernetes.io/name: craftlab-web }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: craftlab-web }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: craftlab-web }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: craftlab-web
+          image: ghcr.io/derfred/craftlab-web:latest
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            # Linked from the catalog: where learners get craftlab desktop.
+            - { name: CRAFTLAB_DOWNLOADS_URL, value: "https://github.com/derfred/craftlab/releases/latest" }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 30
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { memory: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: craftlab-web
+  labels: { app.kubernetes.io/name: craftlab-web }
+spec:
+  selector: { app.kubernetes.io/name: craftlab-web }
+  ports:
+    - { name: http, port: 80, targetPort: http }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: craftlab-web
+spec:
+  # Tailscale's ingress serves https://craftlab.<tailnet>.ts.net with a certificate of its own.
+  # With another controller, set its class, a host and a TLS secret.
+  ingressClassName: tailscale
+  defaultBackend:
+    service: { name: craftlab-web, port: { name: http } }
+  tls:
+    - hosts: [craftlab]

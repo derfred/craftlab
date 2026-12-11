@@ -35,7 +35,6 @@ jobs:
         include:
           - { os: ubuntu-24.04, target: x86_64-unknown-linux-gnu, exe: craftlab }
           - { os: macos-15, target: aarch64-apple-darwin, exe: craftlab }
-          - { os: macos-15, target: x86_64-apple-darwin, exe: craftlab }
           - { os: windows-2022, target: x86_64-pc-windows-msvc, exe: craftlab.exe }
     runs-on: ${{ matrix.os }}
     steps:

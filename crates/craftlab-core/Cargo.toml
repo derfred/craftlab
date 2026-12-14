@@ -1,6 +1,6 @@
 [package]
 name = "craftlab-core"
-description = "What both craftlab shells share: the built-in site and lessons, the lesson catalog, file serving"
+description = "What both craftlab shells share: the built-in site (the engine), content from a URL or folder, the lesson catalog, file serving"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,6 +9,7 @@ rust-version.workspace = true
 
 [dependencies]
 include_dir = "0.7"
+ureq = "3"
 serde.workspace = true
 serde_json.workspace = true
 

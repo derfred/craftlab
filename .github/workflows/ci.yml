@@ -13,8 +13,11 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # The shell on its own: no lessons are built here. The tests run on the test bundle
+  # (tests/content/), the desktop shell against a stand-in for the SolidCraft app.
   test:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - name: WebKitGTK for the desktop shell
@@ -29,6 +32,7 @@ jobs:
 
   desktop:
     # craftlab desktop for each system. Unsigned for now (docs/shell.md, "Signing").
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -59,6 +63,7 @@ jobs:
   image:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
@@ -72,10 +77,18 @@ jobs:
           cache-to: type=gha,mode=max
       - name: Smoke test
         run: |
-          docker run -d --name web -p 8080:8080 craftlab-web:smoke
+          # The test bundle published the way the pipeline does it (docs/contract.md), served
+          # over HTTP; the image fetches its lessons from there.
+          mkdir -p /tmp/published && cp -r tests/content /tmp/published/test-1
+          echo '{"version":"test-1"}' > /tmp/published/latest.json
+          (cd /tmp/published && python3 -m http.server 8090 >/dev/null 2>&1 &)
+          docker run -d --name web --network host -e CRAFTLAB_CONTENT_URL=http://127.0.0.1:8090 craftlab-web:smoke
           for i in $(seq 1 30); do curl -fs localhost:8080/healthz && break; sleep 1; done
           curl -fs localhost:8080/api/platform | grep -q '"kind":"web"'
-          curl -fs localhost:8080/api/lessons | grep -q '"lessons"'
+          curl -fs localhost:8080/api/lessons | tee /tmp/lessons.json | grep -q '"version":"test-1"'
+          python3 -c 'import json; c = json.load(open("/tmp/lessons.json")); assert len(c["lessons"]) == 6 and not c["problems"], c'
+          curl -fs localhost:8080/lessons/m1.slotted-plate/lesson.md | grep -q '##'
+          curl -fs localhost:8080/engine/lesson-page.js | grep -q 'export'
           curl -fsI -H 'Accept-Encoding: gzip' "localhost:8080/app/build.json" | grep -qi '^content-encoding: gzip'
           curl -fs "localhost:8080/app/?embed=editor" | grep -qi '<html'
           docker logs web

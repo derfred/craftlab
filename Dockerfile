@@ -1,9 +1,12 @@
 # syntax=docker/dockerfile:1
-# craftlab's web shell as a container: the shell's site, the lessons and SolidCraft's web app
-# (wasm) on one origin, served by craftlab-web on port 8080 as an unprivileged user.
+# craftlab's web shell as a container: the shell's site (the engine) and SolidCraft's web app
+# (wasm) on one origin, served by craftlab-web on port 8080 as an unprivileged user. The image
+# carries no lessons: it fetches them from $CRAFTLAB_CONTENT_URL, where the content pipeline
+# publishes them, into $CRAFTLAB_CACHE_DIR (docs/contract.md).
 #
 #   docker build -t craftlab-web .
-#   docker run --rm -p 8080:8080 craftlab-web           then open http://localhost:8080/
+#   docker run --rm -p 8080:8080 -e CRAFTLAB_CONTENT_URL=https://craftlab.derfred.com/content craftlab-web
+#   docker run --rm -p 8080:8080 -v $PWD/tests/content:/content -e CRAFTLAB_LESSONS_DIR=/content craftlab-web
 #
 # SolidCraft is taken from its release zip (solidcraft-web-<version>.zip), pinned below; set
 # SOLIDCRAFT_SHA256 to check the download. Its big files are gzipped here once, so the server
@@ -19,7 +22,6 @@ WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY crates crates
 COPY site site
-COPY lessons lessons
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
     cargo build --release --locked -p craftlab-web \
@@ -47,7 +49,8 @@ FROM gcr.io/distroless/cc-debian13:nonroot
 COPY --from=build /craftlab-web /usr/local/bin/craftlab-web
 COPY --from=solidcraft /srv/solidcraft /srv/solidcraft
 ENV CRAFTLAB_LISTEN=0.0.0.0:8080 \
-    CRAFTLAB_APP_DIR=/srv/solidcraft
+    CRAFTLAB_APP_DIR=/srv/solidcraft \
+    CRAFTLAB_CACHE_DIR=/tmp/craftlab-content
 EXPOSE 8080
 USER nonroot
 ENTRYPOINT ["/usr/local/bin/craftlab-web"]

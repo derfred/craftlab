@@ -1,0 +1,95 @@
+{
+ "id": "m1.dxf-trace",
+ "title": "Make an imported DXF parametric",
+ "module": "M1",
+ "module_title": "Sketching",
+ "level": "L1",
+ "track": "core",
+ "order": 102,
+ "summary": "Bring a supplier's 2D outline in from DXF and turn it into a sketch you can change: constrained, with the dimensions where the design needs them. Extruded, it must match the drawing exactly and follow a change of length the way the spec says.",
+ "minutes": 30,
+ "needs": [],
+ "format": 1,
+ "mvp": true,
+ "skills": [
+  "DXF insert",
+  "auto-constrain",
+  "dimensioning for design intent",
+  "Inspect Sketch"
+ ],
+ "requires": [
+  "m1.gasket"
+ ],
+ "runs_in": [
+  "web",
+  "desktop"
+ ],
+ "variants": [
+  "by-hand",
+  "assistant"
+ ],
+ "starts": {
+  "by-hand": {
+   "kind": "blank"
+  },
+  "assistant": {
+   "kind": "blank"
+  }
+ },
+ "spec_from": null,
+ "actions": [],
+ "assets": [
+  "bracket.dxf"
+ ],
+ "hand_in": null,
+ "pages": {
+  "en": "lesson.md"
+ },
+ "media": {
+  "demo": {
+   "video": null,
+   "intro": "Goal: an imported DXF made into a constrained, parametric sketch.",
+   "steps": [
+    {
+     "id": "insert",
+     "caption": "Sketch on XY, then INSERT \u203a DXF and pick bracket.dxf. It lands at the origin."
+    },
+    {
+     "id": "inspect",
+     "caption": "Inspect Sketch. Every point is free."
+    },
+    {
+     "id": "auto",
+     "caption": "Auto Constrain with Add dimensions off. Lines become horizontal and vertical, the arc tangent."
+    },
+    {
+     "id": "dims",
+     "caption": "Your dimensions: length = 80 on the bottom edge, the arms, the round, hole_d = 8."
+    },
+    {
+     "id": "holes",
+     "caption": "The right hole from the right edge, not from the origin."
+    },
+    {
+     "id": "extrude",
+     "caption": "Fully constrained. Finish Sketch, Extrude 5 mm."
+    }
+   ]
+  },
+  "hint-constrain": {
+   "video": null,
+   "intro": null,
+   "steps": [
+    {
+     "id": "auto",
+     "caption": "Edit the sketch, Auto Constrain, and untick Add dimensions."
+    },
+    {
+     "id": "left",
+     "caption": "What is left are sizes and positions, and those you choose."
+    }
+   ]
+  }
+ },
+ "problems": []
+}

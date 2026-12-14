@@ -24,6 +24,9 @@ spec:
           env:
             # Linked from the catalog: where learners get craftlab desktop.
             - { name: CRAFTLAB_DOWNLOADS_URL, value: "https://github.com/derfred/craftlab/releases/latest" }
+            # Where the content pipeline publishes the lessons (docs/contract.md).
+            - { name: CRAFTLAB_CONTENT_URL, value: "https://craftlab.derfred.com/content" }
+            - { name: CRAFTLAB_CACHE_DIR, value: /cache }
           readinessProbe:
             httpGet: { path: /healthz, port: http }
           livenessProbe:
@@ -36,6 +39,12 @@ spec:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities: { drop: [ALL] }
+          # The lessons fetched from the content URL, by version.
+          volumeMounts:
+            - { name: cache, mountPath: /cache }
+      volumes:
+        - name: cache
+          emptyDir: { sizeLimit: 2Gi }
 ---
 apiVersion: v1
 kind: Service

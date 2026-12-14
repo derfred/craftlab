@@ -190,7 +190,7 @@ For every lesson, against the latest SolidCraft build, headless:
 
 A failure opens an issue naming the lesson, the fixture, the check and the measured value.
 
-**Status.** `checker/checker.mjs` is the v1 checker: one function, `runCheck(checks, env)`, over
+**Status.** `site/engine/checker.mjs` (was `checker/checker.mjs`) is the v1 checker: one function, `runCheck(checks, env)`, over
 an `exec` for read-only commands and an env that can make scratch copies and open other designs.
 Kinds it can't check yet (artifacts, links, study, ranges, …) return *skip* with a reason, never
 a pass. `tools/run-fixtures.mjs [ids…] [--mvp] [--json out]` is steps 1–2: it builds every

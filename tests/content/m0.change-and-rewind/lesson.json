@@ -1,0 +1,86 @@
+{
+ "id": "m0.change-and-rewind",
+ "title": "Change a parameter, rewind the History",
+ "module": "M0",
+ "module_title": "Orientation",
+ "level": "L1",
+ "track": "core",
+ "order": 1,
+ "summary": "Change the Sample Plate's width, then roll the History back and step through it to see how the part is built, one feature at a time. You leave the marker part-way back, and the check reads where it is.",
+ "minutes": 15,
+ "needs": [],
+ "format": 1,
+ "mvp": true,
+ "skills": [
+  "Change Parameters",
+  "the rollback marker",
+  "stepping through the History"
+ ],
+ "requires": [
+  "m0.first-look"
+ ],
+ "runs_in": [
+  "web",
+  "desktop"
+ ],
+ "variants": [
+  "by-hand"
+ ],
+ "starts": {
+  "by-hand": {
+   "kind": "sample",
+   "sample": "Sample Plate",
+   "index": 0
+  }
+ },
+ "spec_from": null,
+ "actions": [],
+ "assets": [],
+ "hand_in": null,
+ "pages": {
+  "en": "lesson.md"
+ },
+ "media": {
+  "demo": {
+   "video": null,
+   "intro": "Change width to 100 mm, then roll the History back to before the boss.",
+   "steps": [
+    {
+     "id": "params",
+     "caption": "MANAGE \u203a Parameters. Change width from 80 mm to 100 mm."
+    },
+    {
+     "id": "grown",
+     "caption": "OK. The plate grows; the holes and the boss stay where they were."
+    },
+    {
+     "id": "steps",
+     "caption": "The History has nine steps. A sketch is a step of its own."
+    },
+    {
+     "id": "back-bore",
+     "caption": "Step back twice. The bore goes, then its sketch."
+    },
+    {
+     "id": "back-boss",
+     "caption": "Twice more. The boss is rolled back too, not deleted."
+    },
+    {
+     "id": "forward",
+     "caption": "Step forward to see each step come back, then back to the Holes cut again."
+    }
+   ]
+  },
+  "hint-marker": {
+   "video": null,
+   "intro": null,
+   "steps": [
+    {
+     "id": "buttons",
+     "caption": "The step buttons sit under the History. Step back moves the marker one step."
+    }
+   ]
+  }
+ },
+ "problems": []
+}

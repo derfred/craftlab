@@ -1,0 +1,114 @@
+{
+ "id": "m0.first-look",
+ "title": "First look",
+ "module": "M0",
+ "module_title": "Orientation",
+ "level": "L1",
+ "track": "core",
+ "order": 0,
+ "summary": "Open SolidCraft, open the Sample Plate from the start page, and get around it: orbit, pan, zoom and back to Home. Every later lesson assumes you can do this without thinking.",
+ "minutes": 15,
+ "needs": [],
+ "format": 1,
+ "mvp": true,
+ "skills": [
+  "start page",
+  "samples",
+  "the window's areas",
+  "orbit pan and zoom",
+  "the Home view"
+ ],
+ "requires": [],
+ "runs_in": [
+  "web",
+  "desktop"
+ ],
+ "variants": [
+  "by-hand"
+ ],
+ "starts": {
+  "by-hand": {
+   "kind": "blank"
+  }
+ },
+ "spec_from": null,
+ "actions": [
+  {
+   "id": "open-sample",
+   "label": "Open the Sample Plate",
+   "runs_in": [
+    "web"
+   ],
+   "sample": "Sample Plate",
+   "index": 0
+  }
+ ],
+ "assets": [],
+ "hand_in": null,
+ "pages": {
+  "en": "lesson.md"
+ },
+ "media": {
+  "demo": {
+   "video": null,
+   "intro": "First look: open the Sample Plate and find your way round the window.",
+   "steps": [
+    {
+     "id": "start-page",
+     "caption": "The start page. New, Open and Import on the left, samples below."
+    },
+    {
+     "id": "open-sample",
+     "caption": "Click the Sample Plate tile. It opens as an ordinary design."
+    },
+    {
+     "id": "toolbar",
+     "caption": "The toolbar. Commands sit in tabs, MODEL first."
+    },
+    {
+     "id": "browser",
+     "caption": "The Browser lists what the design holds. One body, Plate."
+    },
+    {
+     "id": "history",
+     "caption": "The History along the bottom. Each sketch and each feature is a step."
+    },
+    {
+     "id": "search",
+     "caption": "Command search finds any command by name."
+    },
+    {
+     "id": "orbit",
+     "caption": "Right-drag orbits."
+    },
+    {
+     "id": "pan",
+     "caption": "Middle-drag pans."
+    },
+    {
+     "id": "zoom",
+     "caption": "The wheel zooms at the pointer. Point at the boss first."
+    },
+    {
+     "id": "home",
+     "caption": "The house above the axis view goes back to Home."
+    }
+   ]
+  },
+  "hint-navigate": {
+   "video": null,
+   "intro": null,
+   "steps": [
+    {
+     "id": "open",
+     "caption": "On the start page (the house on the title bar), click the Sample Plate tile."
+    },
+    {
+     "id": "turn",
+     "caption": "Right-drag to orbit, middle-drag to pan, wheel to zoom, the house for Home."
+    }
+   ]
+  }
+ },
+ "problems": []
+}

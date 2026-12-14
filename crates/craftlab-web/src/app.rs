@@ -10,7 +10,7 @@ use axum::http::{header, HeaderMap, HeaderValue, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
-use craftlab_core::content::Content;
+use craftlab_core::content::{Content, LessonsFrom, Source};
 use craftlab_core::files::{self, Reply};
 use craftlab_core::lessons;
 use serde_json::{json, Value};
@@ -20,7 +20,8 @@ use tower_http::services::ServeDir;
 pub struct Config {
     pub listen: SocketAddr,
     pub app_dir: PathBuf,
-    pub lessons_dir: Option<PathBuf>,
+    /// Where the lessons come from: a content URL (production) or a folder.
+    pub lessons: LessonsFrom,
     pub site_dir: Option<PathBuf>,
     /// Where craftlab desktop can be downloaded; the catalog links to it when set.
     pub downloads: Option<String>,
@@ -34,7 +35,8 @@ pub struct State {
     downloads: Option<String>,
     app_files: ServeDir,
     /// The site and lessons when they come from folders: streamed from disk, so a long lesson
-    /// video isn't read into memory. The built-in copies are served from the binary.
+    /// video isn't read into memory. The built-in site is served from the binary, lessons from a
+    /// content URL from the cache folder they are fetched into.
     site_files: Option<ServeDir>,
     lesson_files: Option<ServeDir>,
 }
@@ -42,9 +44,9 @@ pub struct State {
 impl State {
     pub fn new(config: &Config) -> Self {
         State {
-            content: Arc::new(Content::with_dirs(
+            content: Arc::new(Content::new(
                 config.site_dir.clone(),
-                config.lessons_dir.clone(),
+                config.lessons.clone(),
             )),
             app_version: app_version(&config.app_dir),
             downloads: config.downloads.clone(),
@@ -54,7 +56,10 @@ impl State {
                 .precompressed_gzip()
                 .append_index_html_on_directories(true),
             site_files: config.site_dir.as_ref().map(ServeDir::new),
-            lesson_files: config.lessons_dir.as_ref().map(ServeDir::new),
+            lesson_files: match &config.lessons {
+                LessonsFrom::Dir(d) => Some(ServeDir::new(d)),
+                _ => None,
+            },
         }
     }
 }
@@ -83,12 +88,22 @@ async fn platform(Extract(state): Extract<State>) -> Json<Value> {
         "assistant": false,
         // Progress and designs are kept in the learner's browser.
         "storage": "browser",
+        // What the page may run on the learner's design; the checker's copy is a second,
+        // hidden frame of the app, which the page makes itself.
+        "read_only": craftlab_core::commands::READ_ONLY,
+        "copy": true,
         "downloads": state.downloads,
     }))
 }
 
 async fn lesson_catalog(Extract(state): Extract<State>) -> Response {
-    let mut resp = Json(lessons::catalog(&state.content.lessons)).into_response();
+    // A content URL is read over the network: off the async threads.
+    let content = Arc::clone(&state.content);
+    let catalog = tokio::task::spawn_blocking(move || lessons::catalog(&content.lessons)).await;
+    let Ok(catalog) = catalog else {
+        return reply(Reply::error(500, "the catalog failed"));
+    };
+    let mut resp = Json(catalog).into_response();
     resp.headers_mut()
         .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
     resp
@@ -150,9 +165,21 @@ async fn files_or_app(
         match folder {
             Some(dir) => from_folder(dir, rel, req).await,
             None => {
-                let range = headers.get(header::RANGE).and_then(|v| v.to_str().ok());
+                let range = headers
+                    .get(header::RANGE)
+                    .and_then(|v| v.to_str().ok())
+                    .map(str::to_string);
                 match files::decode_path(rel) {
-                    Some(rel) => reply(files::get(source, &rel, range)),
+                    Some(rel) if matches!(source, Source::Remote(_)) => {
+                        // Fetched into the cache on first use: off the async threads.
+                        let source = source.clone();
+                        let got = tokio::task::spawn_blocking(move || {
+                            files::get(&source, &rel, range.as_deref())
+                        })
+                        .await;
+                        reply(got.unwrap_or_else(|_| Reply::error(500, "the fetch failed")))
+                    }
+                    Some(rel) => reply(files::get(source, &rel, range.as_deref())),
                     None => reply(Reply::error(400, "bad path")),
                 }
             }
@@ -250,15 +277,20 @@ mod tests {
             .unwrap_or(0)
     }
 
-    fn router_for(app_dir: PathBuf) -> Router {
-        router_with(app_dir, None)
+    /// The one-lesson bundle the tests run on (docs/contract.md).
+    fn fixture() -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/content")
     }
 
-    fn router_with(app_dir: PathBuf, lessons_dir: Option<PathBuf>) -> Router {
+    fn router_for(app_dir: PathBuf) -> Router {
+        router_with(app_dir, LessonsFrom::Dir(fixture()))
+    }
+
+    fn router_with(app_dir: PathBuf, lessons: LessonsFrom) -> Router {
         let config = Config {
             listen: SocketAddr::from(([127, 0, 0, 1], 0)),
             app_dir,
-            lessons_dir,
+            lessons,
             site_dir: None,
             downloads: None,
         };
@@ -306,6 +338,9 @@ mod tests {
         let v: Value = serde_json::from_slice(&body).unwrap_or_default();
         assert_eq!(v["kind"], "web");
         assert_eq!(v["app"]["version"], "9.9.9-test");
+        assert!(v["read_only"]
+            .as_array()
+            .is_some_and(|a| a.iter().any(|c| c == "inspect.measure")));
 
         let (s, _, body) = get(&r, "/api/lessons", &[]).await;
         assert_eq!(s, 200);
@@ -315,6 +350,10 @@ mod tests {
         let (s, h, _) = get(&r, &format!("/lessons/{first}/lesson.json"), &[]).await;
         assert_eq!(s, 200);
         assert_eq!(h[header::CONTENT_TYPE], "application/json");
+
+        assert_eq!(v["content"]["version"], "test-1");
+        assert_eq!(get(&r, "/engine/lesson-page.js", &[]).await.0, 200);
+        assert_eq!(get(&r, "/engine/checker.mjs", &[]).await.0, 200);
 
         assert_eq!(get(&r, "/healthz", &[]).await.0, 200);
         assert_eq!(get(&r, "/nope.html", &[]).await.0, 404);
@@ -366,7 +405,7 @@ mod tests {
         let lessons = std::env::temp_dir().join(format!("craftlab-lessons-{}", rand_suffix()));
         let _ = std::fs::create_dir_all(lessons.join("x"));
         let _ = std::fs::write(lessons.join("x/demo video.mp4"), b"0123456789");
-        let r = router_with(temp_app(), Some(lessons.clone()));
+        let r = router_with(temp_app(), LessonsFrom::Dir(lessons.clone()));
 
         let (s, h, body) = get(&r, "/lessons/x/demo%20video.mp4", &[("range", "bytes=2-4")]).await;
         assert_eq!(s, 206);
@@ -387,5 +426,95 @@ mod tests {
         assert_eq!(get(&r, "/%69ndex.html", &[]).await.0, 200);
         assert_eq!(get(&r, "/bad%zz", &[]).await.0, 400);
         let _ = std::fs::remove_dir_all(&lessons);
+    }
+
+    #[tokio::test]
+    async fn runs_without_content() {
+        let r = router_with(temp_app(), LessonsFrom::None);
+        let (s, _, body) = get(&r, "/api/lessons", &[]).await;
+        assert_eq!(s, 200);
+        let v: Value = serde_json::from_slice(&body).unwrap_or_default();
+        assert_eq!(v["lessons"].as_array().map(Vec::len), Some(0));
+        assert_eq!(v["problems"].as_array().map(Vec::len), Some(1));
+        assert_eq!(get(&r, "/", &[]).await.0, 200);
+        assert_eq!(get(&r, "/lessons/x/lesson.json", &[]).await.0, 404);
+    }
+
+    #[tokio::test]
+    async fn fetches_lessons_from_a_content_url() {
+        // The fixture bundle published the way the pipeline does it: <base>/latest.json and
+        // <base>/<version>/…, served by a second craftlab-web's lessons folder.
+        let published = std::env::temp_dir().join(format!("craftlab-published-{}", rand_suffix()));
+        let _ = std::fs::create_dir_all(published.join("test-1"));
+        let _ = std::fs::write(published.join("latest.json"), r#"{"version":"test-1"}"#);
+        copy_dir(&fixture(), &published.join("test-1"));
+        let origin = router_with(temp_app(), LessonsFrom::Dir(published.clone()));
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await;
+        let Ok(listener) = listener else { return };
+        let addr = listener
+            .local_addr()
+            .map(|a| a.to_string())
+            .unwrap_or_default();
+        tokio::spawn(async move { axum::serve(listener, origin).await });
+
+        let cache = std::env::temp_dir().join(format!("craftlab-cache-{}", rand_suffix()));
+        let r = router_with(
+            temp_app(),
+            LessonsFrom::Url {
+                base: format!("http://{addr}/lessons"),
+                cache: cache.clone(),
+            },
+        );
+        let (s, _, body) = get(&r, "/api/lessons", &[]).await;
+        assert_eq!(s, 200);
+        let v: Value = serde_json::from_slice(&body).unwrap_or_default();
+        assert_eq!(v["content"]["from"], "url", "{v}");
+        assert_eq!(v["lessons"].as_array().map(Vec::len), Some(6), "{v}");
+        let (s, _, body) = get(
+            &r,
+            "/lessons/m1.slotted-plate/lesson.md",
+            &[("range", "bytes=0-2")],
+        )
+        .await;
+        assert_eq!(s, 206);
+        assert_eq!(body.len(), 3);
+        assert!(cache.join("test-1/m1.slotted-plate/lesson.md").is_file());
+        let _ = std::fs::remove_dir_all(&published);
+        let _ = std::fs::remove_dir_all(&cache);
+    }
+
+    #[tokio::test]
+    async fn serves_a_one_lesson_bundle() {
+        let one = std::env::temp_dir().join(format!("craftlab-one-{}", rand_suffix()));
+        copy_dir(
+            &fixture().join("m1.slotted-plate"),
+            &one.join("m1.slotted-plate"),
+        );
+        let _ = std::fs::write(
+            one.join("content.json"),
+            r#"{"format":1,"version":"one","lessons":["m1.slotted-plate"]}"#,
+        );
+        let r = router_with(temp_app(), LessonsFrom::Dir(one.clone()));
+        let (_, _, body) = get(&r, "/api/lessons", &[]).await;
+        let v: Value = serde_json::from_slice(&body).unwrap_or_default();
+        assert_eq!(v["lessons"].as_array().map(Vec::len), Some(1), "{v}");
+        assert_eq!(v["problems"].as_array().map(Vec::len), Some(0), "{v}");
+        assert_eq!(
+            get(&r, "/lessons/m1.slotted-plate/check.json", &[]).await.0,
+            200
+        );
+        let _ = std::fs::remove_dir_all(&one);
+    }
+
+    fn copy_dir(from: &Path, to: &Path) {
+        let _ = std::fs::create_dir_all(to);
+        for e in std::fs::read_dir(from).into_iter().flatten().flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                copy_dir(&p, &to.join(e.file_name()));
+            } else {
+                let _ = std::fs::copy(&p, to.join(e.file_name()));
+            }
+        }
     }
 }

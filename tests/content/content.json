@@ -1,0 +1,14 @@
+{
+ "format": 1,
+ "version": "test-1",
+ "solidcraft": "0.59.0",
+ "built": "2026-12-14T00:00:00Z",
+ "lessons": [
+  "m0.change-and-rewind",
+  "m0.first-look",
+  "m1.dxf-trace",
+  "m1.slotted-plate",
+  "m3.l-bracket",
+  "m4.linked-parts"
+ ]
+}

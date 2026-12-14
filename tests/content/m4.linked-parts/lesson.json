@@ -1,0 +1,100 @@
+{
+ "id": "m4.linked-parts",
+ "title": "Update and repair linked parts",
+ "module": "M4",
+ "module_title": "References and timeline skill",
+ "level": "L3",
+ "track": "core",
+ "order": 401,
+ "summary": "Bring a mount design up to date with a bracket that changed after the mount was saved, and repair the link to a clip whose file was moved. You learn to read a link's state and fix each kind of stale or broken link.",
+ "minutes": 15,
+ "needs": [
+  "desktop"
+ ],
+ "format": 1,
+ "mvp": false,
+ "skills": [
+  "linked components",
+  "Update Links",
+  "Relink Source",
+  "reading a link's state"
+ ],
+ "requires": [
+  "m4.dependents"
+ ],
+ "runs_in": [
+  "desktop"
+ ],
+ "variants": [
+  "by-hand",
+  "assistant"
+ ],
+ "starts": {
+  "by-hand": {
+   "kind": "folder",
+   "folder": "files/start",
+   "open": "mount.sc",
+   "files": [
+    "bracket.sc",
+    "mount.sc",
+    "parts/clip.sc"
+   ]
+  },
+  "assistant": {
+   "kind": "folder",
+   "folder": "files/start",
+   "open": "mount.sc",
+   "files": [
+    "bracket.sc",
+    "mount.sc",
+    "parts/clip.sc"
+   ]
+  }
+ },
+ "spec_from": null,
+ "actions": [],
+ "assets": [],
+ "hand_in": null,
+ "pages": {
+  "en": "lesson.md"
+ },
+ "media": {
+  "demo": {
+   "video": null,
+   "intro": "Goal: bring this mount up to date with its parts, one of which has moved.",
+   "steps": [
+    {
+     "id": "marks",
+     "caption": "The mount still shows the old 60 mm bracket, and the clip's file is no longer where the mount looks for it."
+    },
+    {
+     "id": "update",
+     "caption": "Right-click Bracket, Update Links. It reads bracket.sc again."
+    },
+    {
+     "id": "relink",
+     "caption": "Right-click Clip, Relink Source, and choose parts/clip.sc."
+    },
+    {
+     "id": "clean",
+     "caption": "Both links are current. Save the mount."
+    }
+   ]
+  },
+  "hint-links": {
+   "video": null,
+   "intro": null,
+   "steps": [
+    {
+     "id": "update",
+     "caption": "Changed file \u2192 Update Links."
+    },
+    {
+     "id": "relink",
+     "caption": "Missing file \u2192 Relink Source."
+    }
+   ]
+  }
+ },
+ "problems": []
+}

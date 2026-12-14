@@ -27,6 +27,14 @@ async function main() {
     note.textContent = "Lessons open here; you model in the SolidCraft desktop app beside this window.";
   }
 
+  // Which content this is: the version the pipeline published, and the SolidCraft it was checked with.
+  const c = catalog.content;
+  const version = document.getElementById("content-version");
+  if (c && version) {
+    version.hidden = false;
+    version.textContent = `Lessons ${c.version}${c.solidcraft ? `, checked with SolidCraft ${c.solidcraft}` : ""}`;
+  }
+
   if (catalog.problems?.length) {
     const p = document.getElementById("problems");
     p.hidden = false;
@@ -43,7 +51,7 @@ async function main() {
   if (!catalog.lessons.length) root.append(el("p", { class: "muted" }, "No lessons yet."));
   for (const [module, list] of byModule) {
     root.append(el("section", { class: "module" },
-      el("h2", {}, module),
+      el("h2", {}, list[0].module_title && list[0].module_title !== module ? `${module} · ${list[0].module_title}` : module),
       el("div", { class: "cards" }, list.map((l) => card(l, plat, progress.lessons[l.id]))),
     ));
   }
@@ -54,6 +62,7 @@ function card(lesson, plat, prog) {
   const meta = el("span", { class: "meta" },
     lesson.level && el("span", {}, lesson.level),
     lesson.track === "ai" && el("span", {}, "AI track"),
+    lesson.minutes && el("span", {}, `${lesson.minutes} min`),
     prog?.status && el("span", { class: `status-${prog.status}` }, STATUS[prog.status] ?? prog.status),
   );
   const body = [

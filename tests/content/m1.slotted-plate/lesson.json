@@ -1,0 +1,97 @@
+{
+ "id": "m1.slotted-plate",
+ "title": "A slotted adjustment plate",
+ "module": "M1",
+ "module_title": "Sketching",
+ "level": "L1",
+ "track": "core",
+ "order": 101,
+ "summary": "Model a plate with two adjustment slots that stay centred and symmetric when their length or spacing changes. It teaches slots, mirroring sketch geometry, and where to put a slot's dimensions so it grows the way the design means.",
+ "minutes": 25,
+ "needs": [],
+ "format": 1,
+ "mvp": true,
+ "skills": [
+  "slots",
+  "sketch mirror",
+  "symmetry about an axis",
+  "named dimensions"
+ ],
+ "requires": [
+  "m1.gasket"
+ ],
+ "runs_in": [
+  "web",
+  "desktop"
+ ],
+ "variants": [
+  "by-hand",
+  "assistant"
+ ],
+ "starts": {
+  "by-hand": {
+   "kind": "blank"
+  },
+  "assistant": {
+   "kind": "blank"
+  }
+ },
+ "spec_from": null,
+ "actions": [],
+ "assets": [],
+ "hand_in": null,
+ "pages": {
+  "en": "lesson.md"
+ },
+ "media": {
+  "demo": {
+   "video": null,
+   "intro": "Goal: a 100 \u00d7 60 \u00d7 6 mm plate with two slots that stay centred when they change.",
+   "steps": [
+    {
+     "id": "plate",
+     "caption": "Sketch on XY. Center Rectangle, length = 100, width = 60."
+    },
+    {
+     "id": "slot",
+     "caption": "Overall Slot, end to end along Y. Name its length and width in the value boxes as you go."
+    },
+    {
+     "id": "centre",
+     "caption": "Symmetry, the slot's two arc centres about the horizontal axis."
+    },
+    {
+     "id": "mirror",
+     "caption": "Select the slot's four curves (Shift adds), then Mirror about the vertical axis. The copy is tied to it."
+    },
+    {
+     "id": "pitch",
+     "caption": "One dimension between the two slots: slot_pitch = 60. The sketch is fully constrained."
+    },
+    {
+     "id": "extrude",
+     "caption": "Finish Sketch, Extrude the plate around the slots 6 mm."
+    },
+    {
+     "id": "test",
+     "caption": "The test. slot_len = 40 mm, and both slots grow both ways."
+    }
+   ]
+  },
+  "hint-mirror": {
+   "video": null,
+   "intro": null,
+   "steps": [
+    {
+     "id": "centre",
+     "caption": "Symmetry keeps the slot centred on the horizontal axis."
+    },
+    {
+     "id": "mirror",
+     "caption": "Select the slot's curves, then Mirror copies them across the vertical axis, already constrained."
+    }
+   ]
+  }
+ },
+ "problems": []
+}

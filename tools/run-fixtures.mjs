@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The nightly runner's core: builds every lesson's fixtures (reference, wrong/, right/, the
 // stretch's and the variants') headless with solidcraft-cli, runs the lesson's checks on each
-// with checker/checker.mjs, and compares with what check.yaml's `fixtures` say must pass and
+// with site/engine/checker.mjs, and compares with what check.yaml's `fixtures` say must pass and
 // fail. A mismatch is a bug in the lesson, the checker or SolidCraft.
 //
 //   node tools/run-fixtures.mjs [lesson-id or folder …] [--mvp] [--json out.json] [--verbose]
@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { runCheck, kindOf } from '../checker/checker.mjs';
+import { runCheck, kindOf } from '../site/engine/checker.mjs';
 import { designBuilder } from './lib/designs.mjs';
 import { HeadlessSolidCraft } from './lib/headless.mjs';
 import { allLessons, loadLesson, loadYaml, lessonDir, resolveChecks, LESSONS } from './lib/lessons.mjs';

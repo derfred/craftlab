@@ -2,7 +2,8 @@
 //!
 //! It serves three things on one origin:
 //! - `/`          the shell's site (built in, or `--site-dir`);
-//! - `/lessons/`  the lessons (built in, or `--lessons-dir`, for a mounted folder);
+//! - `/lessons/`  the lessons: never built in, fetched from the content URL the pipeline
+//!   publishes to (`$CRAFTLAB_CONTENT_URL`), or a bundle in a folder (`--lessons-dir`);
 //! - `/app/`      SolidCraft's web app, the static wasm build from its release zip (`--app-dir`).
 //!
 //! One origin matters: the lesson page frames `/app/?embed=editor` and drives it through
@@ -15,12 +16,18 @@ use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-const USAGE: &str = "usage: craftlab-web [--listen ADDR] [--app-dir DIR] [--lessons-dir DIR] [--site-dir DIR]
+use craftlab_core::content::LessonsFrom;
+
+const USAGE: &str = "usage: craftlab-web [--listen ADDR] [--app-dir DIR] [--content-url URL | --lessons-dir DIR] [--site-dir DIR]
 
   --listen ADDR       where to listen (default $CRAFTLAB_LISTEN, else 0.0.0.0:8080)
   --app-dir DIR       SolidCraft's web build, served at /app/ (default $CRAFTLAB_APP_DIR,
                       else /srv/solidcraft)
-  --lessons-dir DIR   lessons from this folder instead of the built-in ones ($CRAFTLAB_LESSONS_DIR)
+  --content-url URL   where the lessons are published ($CRAFTLAB_CONTENT_URL): URL/latest.json
+                      names the version, URL/<version>/ holds it (docs/contract.md)
+  --cache-dir DIR     where files from the content URL are kept ($CRAFTLAB_CACHE_DIR, else a
+                      folder in the system's temp folder)
+  --lessons-dir DIR   a content bundle in a folder instead ($CRAFTLAB_LESSONS_DIR)
   --site-dir DIR      the shell's site from this folder instead of the built-in one ($CRAFTLAB_SITE_DIR)
 
   $CRAFTLAB_DOWNLOADS_URL  where craftlab desktop can be downloaded, linked from the catalog";
@@ -36,12 +43,17 @@ fn parse_args() -> Result<app::Config, String> {
     let mut config = app::Config {
         listen: SocketAddr::from(([0, 0, 0, 0], 8080)),
         app_dir: env_path("CRAFTLAB_APP_DIR").unwrap_or_else(|| PathBuf::from("/srv/solidcraft")),
-        lessons_dir: env_path("CRAFTLAB_LESSONS_DIR"),
+        lessons: LessonsFrom::None,
         site_dir: env_path("CRAFTLAB_SITE_DIR"),
         downloads: std::env::var("CRAFTLAB_DOWNLOADS_URL")
             .ok()
             .filter(|v| !v.is_empty()),
     };
+    let mut content_url = std::env::var("CRAFTLAB_CONTENT_URL")
+        .ok()
+        .filter(|v| !v.is_empty());
+    let mut cache_dir = env_path("CRAFTLAB_CACHE_DIR");
+    let mut lessons_dir = env_path("CRAFTLAB_LESSONS_DIR");
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
         let mut value = |name: &str| {
@@ -51,12 +63,22 @@ fn parse_args() -> Result<app::Config, String> {
         match a.as_str() {
             "--listen" => listen = value("--listen")?,
             "--app-dir" => config.app_dir = PathBuf::from(value("--app-dir")?),
-            "--lessons-dir" => config.lessons_dir = Some(PathBuf::from(value("--lessons-dir")?)),
+            "--content-url" => content_url = Some(value("--content-url")?),
+            "--cache-dir" => cache_dir = Some(PathBuf::from(value("--cache-dir")?)),
+            "--lessons-dir" => lessons_dir = Some(PathBuf::from(value("--lessons-dir")?)),
             "--site-dir" => config.site_dir = Some(PathBuf::from(value("--site-dir")?)),
             "-h" | "--help" => return Err(USAGE.to_string()),
             other => return Err(format!("unknown argument {other}\n\n{USAGE}")),
         }
     }
+    config.lessons = match (lessons_dir, content_url) {
+        (Some(d), _) => LessonsFrom::Dir(d),
+        (None, Some(base)) => LessonsFrom::Url {
+            base,
+            cache: cache_dir.unwrap_or_else(|| std::env::temp_dir().join("craftlab-content")),
+        },
+        (None, None) => LessonsFrom::None,
+    };
     config.listen = listen
         .parse()
         .map_err(|_| format!("--listen takes an address like 0.0.0.0:8080, not {listen}"))?;
@@ -104,8 +126,20 @@ async fn main() -> ExitCode {
             config.app_dir.display()
         ),
     }
-    let catalog = craftlab_core::lessons::catalog(&state.content.lessons);
-    eprintln!("craftlab-web: {} lessons", catalog.lessons.len());
+    let content = std::sync::Arc::clone(&state.content);
+    let catalog =
+        tokio::task::spawn_blocking(move || craftlab_core::lessons::catalog(&content.lessons))
+            .await
+            .unwrap_or_default();
+    match &catalog.content {
+        Some(c) => eprintln!(
+            "craftlab-web: content {} ({}), {} lessons",
+            c.version,
+            c.from,
+            catalog.lessons.len()
+        ),
+        None => eprintln!("craftlab-web: no content"),
+    }
     for p in &catalog.problems {
         eprintln!("craftlab-web: lesson problem: {p}");
     }

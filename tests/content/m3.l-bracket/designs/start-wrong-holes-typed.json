@@ -1,0 +1,427 @@
+{
+  "format": "solidcraft/84",
+  "name": "start-wrong-holes-typed",
+  "units": "mm",
+  "params": [
+    {
+      "name": "width",
+      "expr": "60 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "base",
+      "expr": "50 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "height",
+      "expr": "40 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "thickness",
+      "expr": "5 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "bend_r",
+      "expr": "5 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "hole_d",
+      "expr": "6.6 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "inset",
+      "expr": "12 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "rib",
+      "expr": "25 mm",
+      "unit": "mm",
+      "model": false
+    }
+  ],
+  "features": [
+    {
+      "id": 1,
+      "name": "Profile",
+      "suppressed": false,
+      "type": "sketch",
+      "plane": {
+        "type": "origin",
+        "name": "YZ"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "p1",
+            "pos": [50.0, 0.0],
+            "fixed": true,
+            "exprs": {
+              "x": "base"
+            }
+          },
+          {
+            "id": "p2",
+            "pos": [50.0, 5.0],
+            "fixed": true,
+            "exprs": {
+              "x": "base",
+              "y": "thickness"
+            }
+          },
+          {
+            "id": "p3",
+            "pos": [5.0, 5.0],
+            "fixed": true,
+            "exprs": {
+              "x": "thickness",
+              "y": "thickness"
+            }
+          },
+          {
+            "id": "p4",
+            "pos": [5.0, 40.0],
+            "fixed": true,
+            "exprs": {
+              "x": "thickness",
+              "y": "height"
+            }
+          },
+          {
+            "id": "p5",
+            "pos": [0.0, 40.0],
+            "fixed": true,
+            "exprs": {
+              "y": "height"
+            }
+          },
+          {
+            "id": "l1.start",
+            "pos": [0.0, 0.0],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "l1",
+            "type": "line",
+            "a": 6,
+            "b": 1,
+            "construction": false
+          },
+          {
+            "id": "l2",
+            "type": "line",
+            "a": 1,
+            "b": 2,
+            "construction": false
+          },
+          {
+            "id": "l3",
+            "type": "line",
+            "a": 2,
+            "b": 3,
+            "construction": false
+          },
+          {
+            "id": "l4",
+            "type": "line",
+            "a": 3,
+            "b": 4,
+            "construction": false
+          },
+          {
+            "id": "l5",
+            "type": "line",
+            "a": 4,
+            "b": 5,
+            "construction": false
+          },
+          {
+            "id": "l6",
+            "type": "line",
+            "a": 5,
+            "b": 6,
+            "construction": false
+          }
+        ],
+        "constraints": [
+          {
+            "id": "k1",
+            "type": "coincident",
+            "p": 0,
+            "q": 6
+          }
+        ],
+        "counters": {
+          "k": 1,
+          "l": 6,
+          "p": 5
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Bracket",
+      "suppressed": false,
+      "body_names": [
+        "Bracket"
+      ],
+      "requested_body_names": [
+        "Bracket"
+      ],
+      "param_names": [
+        "d1"
+      ],
+      "type": "extrude",
+      "sketch": 1,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "width",
+        "convention": "total_distance",
+        "direction": "symmetric"
+      },
+      "operation": "new_body"
+    },
+    {
+      "id": 3,
+      "name": "Bend inside",
+      "suppressed": false,
+      "param_names": [
+        "d2"
+      ],
+      "edge_refs": [
+        {
+          "dir": [1.0, 0.0, 0.0],
+          "min": [-30.0, 0.0, 0.0],
+          "max": [30.0, 50.0, 40.0]
+        }
+      ],
+      "edge_names": [
+        "F2:side:l3|F2:side:l4"
+      ],
+      "type": "fillet",
+      "edges": [
+        [0.0, 5.0, 5.0]
+      ],
+      "radius": "bend_r",
+      "turn": "auto"
+    },
+    {
+      "id": 4,
+      "name": "Bend outside",
+      "suppressed": false,
+      "param_names": [
+        "d3"
+      ],
+      "edge_refs": [
+        {
+          "dir": [1.0, 0.0, 0.0],
+          "min": [-30.000000000000004, 0.0, 0.0],
+          "max": [30.000000000000004, 50.0, 40.0]
+        }
+      ],
+      "edge_names": [
+        "F2:side:l1|F2:side:l6"
+      ],
+      "type": "fillet",
+      "edges": [
+        [0.0, 0.0, 0.0]
+      ],
+      "radius": "bend_r + thickness",
+      "turn": "auto"
+    },
+    {
+      "id": 5,
+      "name": "Gusset line",
+      "suppressed": false,
+      "type": "sketch",
+      "plane": {
+        "type": "origin",
+        "name": "YZ"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "p1",
+            "pos": [5.0, 30.0],
+            "fixed": true,
+            "exprs": {
+              "x": "thickness",
+              "y": "thickness + rib"
+            }
+          },
+          {
+            "id": "p2",
+            "pos": [30.0, 5.0],
+            "fixed": true,
+            "exprs": {
+              "x": "thickness + rib",
+              "y": "thickness"
+            }
+          }
+        ],
+        "curves": [
+          {
+            "id": "l1",
+            "type": "line",
+            "a": 1,
+            "b": 2,
+            "construction": false
+          }
+        ],
+        "constraints": [],
+        "counters": {
+          "l": 1,
+          "p": 2
+        }
+      }
+    },
+    {
+      "id": 6,
+      "name": "Gusset",
+      "suppressed": false,
+      "param_names": [
+        "d4"
+      ],
+      "type": "rib",
+      "sketch": 5,
+      "curves": [
+        "l1"
+      ],
+      "thickness": "thickness",
+      "whole_curves": true
+    },
+    {
+      "id": 7,
+      "name": "Base hole",
+      "suppressed": false,
+      "param_names": [
+        "d5"
+      ],
+      "face_names": [
+        "F2:side:l3"
+      ],
+      "type": "hole",
+      "position": [18.0, 38.0, 5.0],
+      "direction": [0.0, -0.0, -1.0],
+      "diameter": "6.6",
+      "hole": {
+        "type": "simple"
+      }
+    },
+    {
+      "id": 8,
+      "name": "Base hole 2",
+      "suppressed": false,
+      "param_names": [
+        "d6"
+      ],
+      "face_names": [
+        "F2:side:l3"
+      ],
+      "type": "hole",
+      "position": [-18.0, 38.0, 5.0],
+      "direction": [0.0, -0.0, -1.0],
+      "diameter": "6.6",
+      "hole": {
+        "type": "simple"
+      }
+    },
+    {
+      "id": 9,
+      "name": "Wall hole",
+      "suppressed": false,
+      "param_names": [
+        "d7"
+      ],
+      "face_names": [
+        "F2:side:l6"
+      ],
+      "type": "hole",
+      "position": [18.0, 0.0, 28.0],
+      "direction": [-0.0, 1.0, -0.0],
+      "diameter": "6.6",
+      "hole": {
+        "type": "simple"
+      }
+    },
+    {
+      "id": 10,
+      "name": "Wall hole 2",
+      "suppressed": false,
+      "param_names": [
+        "d8"
+      ],
+      "face_names": [
+        "F2:side:l6"
+      ],
+      "type": "hole",
+      "position": [-18.0, 0.0, 28.0],
+      "direction": [-0.0, 1.0, -0.0],
+      "diameter": "6.6",
+      "hole": {
+        "type": "simple"
+      }
+    },
+    {
+      "id": 11,
+      "name": "Corners",
+      "suppressed": false,
+      "param_names": [
+        "d9"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-30.000000000000004, -1.091688260253601e-16, 0.0],
+          "max": [30.000000000000004, 50.0, 40.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-30.000000000000004, -1.091688260253601e-16, 0.0],
+          "max": [30.000000000000004, 50.0, 40.0]
+        }
+      ],
+      "edge_names": [
+        "F2:side:l2|F2:top",
+        "F2:bottom|F2:side:l2"
+      ],
+      "type": "chamfer",
+      "edges": [
+        [30.0, 50.0, 2.5],
+        [-30.0, 50.0, 2.5]
+      ],
+      "distance": "8"
+    }
+  ],
+  "next_id": 12,
+  "next_component_color_index": 0,
+  "materials": {
+    "Bracket": "Aluminum"
+  }
+}

@@ -7,18 +7,28 @@ license.workspace = true
 publish.workspace = true
 rust-version.workspace = true
 
+[lib]
+name = "craftlab_desktop"
+path = "src/lib.rs"
+
 [[bin]]
 name = "craftlab"
 path = "src/main.rs"
+required-features = ["gui"]
+
+[features]
+# The window (tao + wry; WebKitGTK on Linux). Without it only the library builds, which is what
+# the tests need.
+default = ["gui"]
+gui = ["dep:tao", "dep:wry", "dep:dirs"]
 
 [dependencies]
 craftlab-core.workspace = true
 serde_json.workspace = true
-dirs = "6"
-tao = "0.38"
+dirs = { version = "6", optional = true }
+tao = { version = "0.38", optional = true }
 # linux-body: request bodies for the craftlab:// protocol on Linux (WebKitGTK 2.40 or later).
-wry = { version = "0.58", default-features = false, features = ["os-webview", "linux-body"] }
-
+wry = { version = "0.58", default-features = false, features = ["os-webview", "linux-body"], optional = true }
 
 [lints]
 workspace = true

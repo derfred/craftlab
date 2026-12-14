@@ -1,0 +1,575 @@
+{
+  "format": "solidcraft/84",
+  "name": "reference",
+  "units": "mm",
+  "params": [
+    {
+      "name": "width",
+      "expr": "60",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "d1",
+      "expr": "width",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "length",
+      "expr": "100",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "d2",
+      "expr": "length",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "slot_len",
+      "expr": "30",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "d3",
+      "expr": "slot_len",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "slot_w",
+      "expr": "8.5",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "d4",
+      "expr": "slot_w",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "slot_pitch",
+      "expr": "60",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "d5",
+      "expr": "slot_pitch",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "thickness",
+      "expr": "6",
+      "unit": "mm",
+      "model": false
+    }
+  ],
+  "features": [
+    {
+      "id": 1,
+      "name": "Plate",
+      "suppressed": false,
+      "type": "sketch",
+      "plane": {
+        "type": "origin",
+        "name": "XY"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "p1",
+            "pos": [-50.0, -30.0],
+            "fixed": false
+          },
+          {
+            "id": "p2",
+            "pos": [50.0, -30.0],
+            "fixed": false
+          },
+          {
+            "id": "p3",
+            "pos": [50.0, 30.0],
+            "fixed": false
+          },
+          {
+            "id": "p4",
+            "pos": [-50.0, 30.0],
+            "fixed": false
+          },
+          {
+            "id": "p5",
+            "pos": [0.0, 0.0],
+            "fixed": false
+          },
+          {
+            "id": "p6",
+            "pos": [34.25, -10.75],
+            "fixed": false
+          },
+          {
+            "id": "p7",
+            "pos": [34.25, 10.75],
+            "fixed": false
+          },
+          {
+            "id": "p8",
+            "pos": [25.75, 10.75],
+            "fixed": false
+          },
+          {
+            "id": "p9",
+            "pos": [25.75, -10.75],
+            "fixed": false
+          },
+          {
+            "id": "a1.center",
+            "pos": [30.0, 10.75],
+            "fixed": false
+          },
+          {
+            "id": "a2.center",
+            "pos": [30.0, -10.75],
+            "fixed": false
+          },
+          {
+            "id": "p10",
+            "pos": [30.0, 0.0],
+            "fixed": false
+          },
+          {
+            "id": "p11",
+            "pos": [-100.0, 0.0],
+            "fixed": true,
+            "link": "j1"
+          },
+          {
+            "id": "p12",
+            "pos": [100.0, 0.0],
+            "fixed": true,
+            "link": "j1"
+          },
+          {
+            "id": "p13",
+            "pos": [0.0, -100.0],
+            "fixed": true,
+            "link": "j2"
+          },
+          {
+            "id": "p14",
+            "pos": [0.0, 100.0],
+            "fixed": true,
+            "link": "j2"
+          },
+          {
+            "id": "p15",
+            "pos": [-34.25, -10.75],
+            "fixed": false
+          },
+          {
+            "id": "p16",
+            "pos": [-34.25, 10.75],
+            "fixed": false
+          },
+          {
+            "id": "p17",
+            "pos": [-30.0, 10.75],
+            "fixed": false
+          },
+          {
+            "id": "p18",
+            "pos": [-25.75, 10.75],
+            "fixed": false
+          },
+          {
+            "id": "p19",
+            "pos": [-25.75, -10.75],
+            "fixed": false
+          },
+          {
+            "id": "p20",
+            "pos": [-30.0, -10.75],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "l1",
+            "type": "line",
+            "a": 1,
+            "b": 2,
+            "construction": false
+          },
+          {
+            "id": "l2",
+            "type": "line",
+            "a": 2,
+            "b": 3,
+            "construction": false
+          },
+          {
+            "id": "l3",
+            "type": "line",
+            "a": 3,
+            "b": 4,
+            "construction": false
+          },
+          {
+            "id": "l4",
+            "type": "line",
+            "a": 4,
+            "b": 1,
+            "construction": false
+          },
+          {
+            "id": "l5",
+            "type": "line",
+            "a": 1,
+            "b": 3,
+            "construction": true
+          },
+          {
+            "id": "l6",
+            "type": "line",
+            "a": 2,
+            "b": 4,
+            "construction": true
+          },
+          {
+            "id": "l7",
+            "type": "line",
+            "a": 6,
+            "b": 7,
+            "construction": false
+          },
+          {
+            "id": "a1",
+            "type": "arc",
+            "c": 10,
+            "a": 7,
+            "b": 8,
+            "construction": false
+          },
+          {
+            "id": "l8",
+            "type": "line",
+            "a": 8,
+            "b": 9,
+            "construction": false
+          },
+          {
+            "id": "a2",
+            "type": "arc",
+            "c": 11,
+            "a": 9,
+            "b": 6,
+            "construction": false
+          },
+          {
+            "id": "l9",
+            "type": "line",
+            "a": 11,
+            "b": 10,
+            "construction": true
+          },
+          {
+            "id": "l10",
+            "type": "line",
+            "a": 13,
+            "b": 14,
+            "construction": true,
+            "link": "j1"
+          },
+          {
+            "id": "l11",
+            "type": "line",
+            "a": 15,
+            "b": 16,
+            "construction": true,
+            "link": "j2"
+          },
+          {
+            "id": "l12",
+            "type": "line",
+            "a": 17,
+            "b": 18,
+            "construction": false,
+            "reversed": true
+          },
+          {
+            "id": "a3",
+            "type": "arc",
+            "c": 19,
+            "a": 20,
+            "b": 18,
+            "construction": false,
+            "reversed": true
+          },
+          {
+            "id": "l13",
+            "type": "line",
+            "a": 20,
+            "b": 21,
+            "construction": false,
+            "reversed": true
+          },
+          {
+            "id": "a4",
+            "type": "arc",
+            "c": 22,
+            "a": 17,
+            "b": 21,
+            "construction": false,
+            "reversed": true
+          }
+        ],
+        "constraints": [
+          {
+            "id": "k1",
+            "type": "horizontal",
+            "l": 0
+          },
+          {
+            "id": "k2",
+            "type": "horizontal",
+            "l": 2
+          },
+          {
+            "id": "k3",
+            "type": "vertical",
+            "l": 1
+          },
+          {
+            "id": "k4",
+            "type": "vertical",
+            "l": 3
+          },
+          {
+            "id": "k5",
+            "type": "midpoint",
+            "p": 5,
+            "l": 4
+          },
+          {
+            "id": "k6",
+            "type": "coincident",
+            "p": 0,
+            "q": 5
+          },
+          {
+            "id": "k7",
+            "type": "length",
+            "l": 1,
+            "value": 60.0,
+            "param": "d1"
+          },
+          {
+            "id": "k8",
+            "type": "length",
+            "l": 0,
+            "value": 100.0,
+            "param": "d2"
+          },
+          {
+            "id": "k9",
+            "type": "tangent",
+            "a": 6,
+            "b": 7
+          },
+          {
+            "id": "k10",
+            "type": "tangent",
+            "a": 8,
+            "b": 7
+          },
+          {
+            "id": "k11",
+            "type": "tangent",
+            "a": 6,
+            "b": 9
+          },
+          {
+            "id": "k12",
+            "type": "tangent",
+            "a": 8,
+            "b": 9
+          },
+          {
+            "id": "k13",
+            "type": "equal",
+            "a": 9,
+            "b": 7
+          },
+          {
+            "id": "k14",
+            "type": "midpoint",
+            "p": 12,
+            "l": 10
+          },
+          {
+            "id": "k15",
+            "type": "slot_overall_length",
+            "a": 7,
+            "b": 9,
+            "value": 30.0,
+            "param": "d3"
+          },
+          {
+            "id": "k16",
+            "type": "diameter",
+            "c": 7,
+            "value": 8.5,
+            "param": "d4"
+          },
+          {
+            "id": "k17",
+            "type": "symmetric",
+            "p": 10,
+            "q": 11,
+            "l": 11
+          },
+          {
+            "id": "k18",
+            "type": "symmetric",
+            "p": 6,
+            "q": 17,
+            "l": 12
+          },
+          {
+            "id": "k19",
+            "type": "symmetric",
+            "p": 7,
+            "q": 18,
+            "l": 12
+          },
+          {
+            "id": "k20",
+            "type": "symmetric",
+            "p": 10,
+            "q": 19,
+            "l": 12
+          },
+          {
+            "id": "k21",
+            "type": "symmetric",
+            "p": 8,
+            "q": 20,
+            "l": 12
+          },
+          {
+            "id": "k22",
+            "type": "symmetric",
+            "p": 9,
+            "q": 21,
+            "l": 12
+          },
+          {
+            "id": "k23",
+            "type": "symmetric",
+            "p": 11,
+            "q": 22,
+            "l": 12
+          },
+          {
+            "id": "k24",
+            "type": "distance_x",
+            "p": 10,
+            "q": 19,
+            "value": 60.0,
+            "param": "d5"
+          }
+        ],
+        "links": [
+          {
+            "id": "j1",
+            "kind": "project",
+            "source": {
+              "type": "sketch_axis",
+              "name": "x"
+            }
+          },
+          {
+            "id": "j2",
+            "kind": "project",
+            "source": {
+              "type": "sketch_axis",
+              "name": "y"
+            }
+          }
+        ],
+        "counters": {
+          "a": 4,
+          "j": 2,
+          "k": 24,
+          "l": 13,
+          "p": 20
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Plate",
+      "suppressed": false,
+      "body_names": [
+        "Plate"
+      ],
+      "requested_body_names": [
+        "Plate"
+      ],
+      "param_names": [
+        "d6"
+      ],
+      "type": "extrude",
+      "sketch": 1,
+      "profiles": {
+        "type": "curves",
+        "loops": [
+          [
+            "l1",
+            "l2",
+            "l3",
+            "l4"
+          ]
+        ],
+        "sides": [
+          [
+            {
+              "curve": "l1",
+              "side": "left"
+            },
+            {
+              "curve": "l2",
+              "side": "left"
+            },
+            {
+              "curve": "l3",
+              "side": "left"
+            },
+            {
+              "curve": "l4",
+              "side": "left"
+            }
+          ]
+        ]
+      },
+      "extent": {
+        "distance": "thickness",
+        "convention": "total_distance",
+        "direction": "positive"
+      },
+      "operation": "new_body"
+    }
+  ],
+  "next_id": 3,
+  "next_component_color_index": 0
+}

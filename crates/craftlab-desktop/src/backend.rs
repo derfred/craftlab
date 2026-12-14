@@ -30,4 +30,8 @@ pub trait Backend: Send {
     fn assistant(&mut self, method: &str, params: Value) -> Result<Value>;
     /// Open a new, empty design named after a lesson, in a new tab.
     fn start_design(&mut self, name: &str) -> Result<Value>;
+    /// A control method that isn't an engine command: `document.export`, `document.import`
+    /// (both on the active design) and `ui.home` (a built-in sample). Never sent on the page's
+    /// behalf with a method the page chose.
+    fn control(&mut self, method: &str, params: Value) -> Result<Value>;
 }

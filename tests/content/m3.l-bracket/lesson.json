@@ -1,0 +1,141 @@
+{
+ "id": "m3.l-bracket",
+ "title": "An L-bracket with a gusset",
+ "module": "M3",
+ "module_title": "Solid features",
+ "level": "L2",
+ "track": "core",
+ "order": 300,
+ "summary": "Model a bent-plate angle bracket with a stiffening gusset and four mounting holes, driven by eight named parameters. It practises the everyday solid features, and holes that stay where the spec puts them when the bracket gets wider.",
+ "minutes": 35,
+ "needs": [],
+ "format": 1,
+ "mvp": true,
+ "skills": [
+  "extrude from a profile sketch",
+  "concentric bend fillets",
+  "rib",
+  "hole positions as expressions",
+  "mirror",
+  "chamfer"
+ ],
+ "requires": [
+  "m2.parametric-plate"
+ ],
+ "runs_in": [
+  "web",
+  "desktop"
+ ],
+ "variants": [
+  "by-hand",
+  "reviewer"
+ ],
+ "starts": {
+  "by-hand": {
+   "kind": "blank"
+  },
+  "reviewer": {
+   "kind": "design",
+   "from": "wrong/holes-typed.json",
+   "design": "designs/start-wrong-holes-typed.json"
+  }
+ },
+ "spec_from": null,
+ "actions": [],
+ "assets": [],
+ "hand_in": null,
+ "pages": {
+  "en": "lesson.md"
+ },
+ "media": {
+  "demo": {
+   "video": null,
+   "intro": "Goal: a 60 mm wide L-bracket with concentric bend radii, a gusset and four holes that follow width.",
+   "steps": [
+    {
+     "id": "profile",
+     "caption": "Sketch on the side plane (YZ): one closed L, 50 along, 40 up, 5 thick."
+    },
+    {
+     "id": "dims",
+     "caption": "Dimensions with parameter names: base, height, thickness."
+    },
+    {
+     "id": "extrude",
+     "caption": "Extrude, Symmetric, distance width: the plate sits centred on the origin."
+    },
+    {
+     "id": "bends",
+     "caption": "Turn round to the inside of the bend and round it with bend_r; then the outside with bend_r + thickness."
+    },
+    {
+     "id": "gusset",
+     "caption": "The gusset: one sloping line in the side plane, its ends dimensioned with thickness and rib, made into a Rib as thick as the plate."
+    },
+    {
+     "id": "holes",
+     "caption": "One hole in the base, one in the upright, placed by expressions: width/2 - inset \u2026"
+    },
+    {
+     "id": "mirror",
+     "caption": "\u2026 then Mirror the two hole features about the YZ plane."
+    },
+    {
+     "id": "chamfer",
+     "caption": "Chamfer the base's two free corners 8 mm, and set the material to aluminium."
+    },
+    {
+     "id": "change",
+     "caption": "The test: width 80 mm. The holes keep 12 mm from the sides."
+    },
+    {
+     "id": "back",
+     "caption": "Back to 60 mm."
+    }
+   ]
+  },
+  "hint-profile": {
+   "video": null,
+   "intro": null,
+   "steps": [
+    {
+     "id": "extrude",
+     "caption": "One closed L on YZ, extruded Symmetric by width."
+    },
+    {
+     "id": "bend",
+     "caption": "Inside bend: bend_r. Outside bend: bend_r + thickness. Same centre, even wall."
+    }
+   ]
+  },
+  "hint-rib": {
+   "video": null,
+   "intro": null,
+   "steps": [
+    {
+     "id": "line",
+     "caption": "A Rib needs only an open line: from rib up the upright to rib along the base, measured from the inside corner."
+    },
+    {
+     "id": "rib",
+     "caption": "Rib grows it to the faces on both sides. Thickness: thickness."
+    }
+   ]
+  },
+  "hint-holes": {
+   "video": null,
+   "intro": null,
+   "steps": [
+    {
+     "id": "base-hole",
+     "caption": "Hole on the base, 'inset' from the side edge and from the end edge."
+    },
+    {
+     "id": "mirror",
+     "caption": "Mirror copies the feature; edit the original and the copy follows."
+    }
+   ]
+  }
+ },
+ "problems": []
+}

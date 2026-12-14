@@ -1,0 +1,101 @@
+units: mm
+# k = 1 − π/4 = 0.2146018 (the area outside a quarter circle in its square, per r²)
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: volume
+    label: Volume 25,065.73 mm³
+    volume: 25065.73
+    tol: 0.05%
+    derive: >-
+      profile (50·5 + 35·5)·60 = 25500
+      + inside bend 5²·k·60 = 321.90
+      − outside bend 10²·k·60 = 1287.61
+      + gusset (½·25·25 − 5²·k)·5 = 1535.67 (the triangle less the corner the inside bend already filled)
+      − holes 4·π·3.3²·5 = 684.25
+      − chamfers 2·½·8²·5 = 320
+      = 25065.73
+  - id: size
+    label: Overall size 60 × 50 × 40 mm
+    bbox: {min: [-30, 0, 0], max: [30, 50, 40]}
+    tol: 0.01
+    derive: width centred on x = 0; base along +Y; upright up +Z, as the spec places it
+  - id: faces
+    label: 20 faces
+    faces: 20
+    derive: >-
+      8 faces of the extruded L + 2 bend faces + 3 gusset faces (two sides, the sloping top)
+      + 1 because the gusset splits the inside bend face in two + 4 hole walls + 2 chamfers = 20
+      (13 planes, 7 cylinders)
+  - id: holes
+    label: Four Ø6.6 through holes where the spec puts them
+    holes:
+      count: 4
+      diameter: 6.6
+      through: true
+      centres: [[18, ~, 28], [-18, ~, 28], [18, 38, ~], [-18, 38, ~]]   # ~: anywhere along the hole's axis
+    tol: 0.05
+    derive: x = ±(60/2 − 12) = ±18; base holes y = 50 − 12 = 38; upright holes z = 40 − 12 = 28
+  - id: mass
+    label: Aluminium, 67.68 g
+    mass: 67.68
+    material: Aluminum
+    tol: 0.1%
+    derive: 25065.73 mm³ · 2.70 g/cm³ = 67.68 g
+  - id: params
+    label: The eight parameters exist and drive the model
+    parameters: {required: [width, base, height, thickness, bend_r, hole_d, inset, rib], must_drive: true}
+  - id: wider
+    label: "Change test: width 60 → 80 mm, the holes stay 12 mm from the sides"
+    change: {width: 80 mm}
+    expect:
+      volume: 33243.82
+      tol: 0.05%
+      bbox: {min: [-40, 0, 0], max: [40, 50, 40]}
+      holes: {count: 4, diameter: 6.6, centres: [[28, ~, 28], [-28, ~, 28], [28, 38, ~], [-28, 38, ~]]}
+      rebuild: clean
+    derive: >-
+      (425 + 25·k − 100·k)·80 + 1535.67 − 684.25 − 320 = 34000 + 429.20 − 1716.81 + 531.42
+      = 33243.82; holes at ±(80/2 − 12) = ±28
+  - id: thicker
+    label: "Change test: thickness 5 → 6 mm, the outside bend and the gusset follow"
+    change: {thickness: 6 mm}
+    expect: {volume: 29641.62, tol: 0.05%, rebuild: clean}
+    derive: >-
+      profile (50·6 + 34·6)·60 = 30240; + 5²·k·60 = 321.90; − 11²·k·60 = 1558.00;
+      gusset + (312.5 − 5²·k)·6 = 1842.81; holes − 4·π·3.3²·6 = 821.10; chamfers − 2·½·8²·6 = 384;
+      total 29641.62
+  - id: taller
+    label: "Change test: height 40 → 60 mm, the upright's holes stay 12 mm below the top"
+    change: {height: 60 mm}
+    expect:
+      volume: 31065.73
+      tol: 0.05%
+      holes: {count: 4, diameter: 6.6, centres: [[18, ~, 48], [-18, ~, 48], [18, 38, ~], [-18, 38, ~]]}
+      rebuild: clean
+    derive: >-
+      25065.73 + 20·5·60 = 31065.73 (only the upright's flat part grows); upright holes at
+      z = 60 − 12 = 48. Holes typed at z = 28 give the same volume, so the hole centres are
+      what catches them (moved here from a3.spec-to-part).
+advice:
+  - id: outside-bend
+    when: {fails: volume, volume_near: 26353.34}
+    say: >-
+      The volume is 1287.61 mm³ too high: that is the outside of the bend left sharp. Round it with
+      bend_r + thickness so the bend has an even wall.
+  - id: holes-follow
+    when: {fails: wider, passes: volume}
+    say: >-
+      The bracket grew but the holes stayed at x = ±18. Give the hole position as width/2 - inset
+      and mirror the hole, instead of placing two holes by number.
+  - id: used-rib
+    when: {feature_absent: RibFeature}
+    say: The gusset is a Rib in the reference. An extruded triangle works too; try Rib next time.
+fixtures:
+  reference.json: {passes: all}
+  wrong/holes-typed.json: {passes: [bodies, volume, size, faces, holes, mass, thicker], fails: [params, wider, taller]}
+  wrong/sharp-outside-bend.json: {passes: [bodies, size, holes, params], fails: [volume, faces, mass, wider, thicker, taller]}
+variants:
+  reviewer:
+    checks: [bodies, volume, holes, params, wider]

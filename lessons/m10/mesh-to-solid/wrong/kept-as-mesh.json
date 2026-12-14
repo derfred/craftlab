@@ -1,0 +1,5 @@
+{"commands":[
+ {"command":"file.insert_mesh","params":{"path":"angle.stl"}},
+ {"command":"parameters.add","params":{"name":"hole_d","expression":"5 mm"}},
+ {"command":"parameters.add","params":{"name":"hole_x","expression":"31 mm"}}
+]}

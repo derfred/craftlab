@@ -1,0 +1,7 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":80,"width":50,"height":20,"center":[0,0,10],"body_name":"Cover"}},
+ {"command":"solid.fillet","params":{"edges":[[0,25,20],[0,-25,20]],"radius":6,"name":"Round"}},
+ {"command":"solid.hole","params":{"position":[0,0,20],"diameter":16,"name":"Bore"}},
+ {"command":"solid.hole","params":{"position":[25,0,20],"diameter":10,"name":"Stray"}},
+ {"command":"face.delete","params":{"faces":[[0,23.2426,18.2426],[30,0,10]],"body":"Cover","heal":false,"name":"Damage"}}
+]}

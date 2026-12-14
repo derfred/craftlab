@@ -1,0 +1,84 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: blank
+    intro: "Goal: a cam whose outline is a formula of base_r and lift."
+    steps:
+      - id: params
+        caption: Parameters first. base_r = 20 mm, lift = 8 mm.
+        do:
+          - open: parameters.change
+          - click: dialog:table:parameters:add
+          - type: base_r
+          - key: Tab
+          - type: 20 mm
+          - key: Enter
+          - type: lift
+          - key: Tab
+          - type: 8 mm
+          - key: Enter
+          - ok
+      - id: curve
+        caption: Sketch on XY. Equation Curve, parametric. Formulas for x(t) and y(t).
+        still: true
+        do:
+          - open: sketch.create
+          - click: {plane: XY}
+          - open: sketch.equation_curve
+          - choose: {Form: Parametric}
+          - fill: {"x(t)": "(base_r + lift/2 - lift/2*cos(t)) * cos(t)", "y(t)": "(base_r + lift/2 - lift/2*cos(t)) * sin(t)"}
+      - id: range
+        caption: "t from 0 to 360: plain numbers in sin and cos are degrees."
+        do:
+          - fill: {Start: "0", End: "360"}
+          - callout: {target: dialog:End, text: "360, not 2·pi", ms: 2500}
+          - ok
+      - id: bore
+        caption: The bore at the origin, bore_d = 10.
+        do:
+          - open: sketch.circle.center
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [5, 0]}
+          - key: Escape
+          - open: sketch.dimension
+          - click: {sketch: [5, 0]}
+          - click: {sketch: [8, 8]}
+          - type: bore_d = 10
+          - key: Enter
+          - key: Escape
+      - id: extrude
+        caption: Finish Sketch. Extrude the ring between the outline and the bore, 6 mm.
+        still: true
+        do:
+          - open: sketch.finish
+          - open: solid.extrude
+          - pick: {world: [14, 0, 0]}
+          - fill: {Distance: thickness = 6}
+          - ok
+          - view: iso
+      - id: test
+        caption: lift = 12 mm. The curve is redrawn from the formula.
+        do:
+          - open: parameters.change
+          - fill: {param:lift: 12 mm}
+          - ok
+          - pause: 1500
+          - open: parameters.change
+          - fill: {param:lift: 8 mm}
+          - ok
+    end:
+      expect: {check: pass}
+
+  hint-equation:
+    start: {reference_until: 3}        # the two parameters and the sketch
+    steps:
+      - id: enter
+        caption: Parametric form, the two formulas, and a range in degrees.
+        do:
+          - open: sketch.equation_curve
+          - choose: {Form: Parametric}
+          - fill: {"x(t)": "(base_r + lift/2 - lift/2*cos(t)) * cos(t)", "y(t)": "(base_r + lift/2 - lift/2*cos(t)) * sin(t)", Start: "0", End: "360"}
+          - ok

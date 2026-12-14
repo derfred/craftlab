@@ -1,0 +1,11 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"body_d","expression":"25 mm"}},
+ {"command":"parameters.add","params":{"name":"body_l","expression":"60 mm"}},
+ {"command":"parameters.add","params":{"name":"spline_l","expression":"25 mm"}},
+ {"command":"parameters.add","params":{"name":"journal_l","expression":"15 mm"}},
+ {"command":"solid.cylinder","params":{"diameter":"body_d","height":"body_l","operation":"new","body_name":"Shaft","name":"Body"}},
+ {"command":"solid.cylinder","params":{"diameter":"19 mm","height":"spline_l","base":[0,0,"body_l"],"operation":"join","name":"Spline journal"}},
+ {"command":"solid.cylinder","params":{"diameter":"8 mm","height":"journal_l","base":[0,0,"-journal_l"],"operation":"join","name":"Pulley journal"}},
+ {"command":"shaft_spline.insert","params":{"shaft_face":[9.5,0,72],"shaft_start":[0,0,85],"type":"involute","teeth":18,"module":1,"length":"spline_l","side_clearance":0.05,"tip_clearance":0.2,"name":"Spline"}},
+ {"command":"pulley.insert","params":{"profile":"gt2","teeth":20,"bore_diameter":8,"name":"Pulley"}}
+]}

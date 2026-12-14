@@ -1,0 +1,46 @@
+units: mm
+# In the start file:
+#   Block B's bore is a typed 9.8 mm: overlap with the shaft over the block's 20 mm,
+#     π·(5² − 4.9²)·20 = 62.20 mm³
+#   the pulley (Ø50, centre 30 above the bottom, 8 thick) dips 5 mm into the base (top at 10):
+#     circular segment of r 25, depth 5: (25²·acos(20/25) − 20·√(25² − 20²))·8 = (402.19 − 300)·8 = 817.51 mm³
+checks:
+  - id: no-interference
+    label: No two parts share volume
+    interference: {count: 0}
+  - id: pulley-gap
+    label: Pulley at least 2 mm above the base
+    clearance: {pair: [Pulley, Base], min: 2}
+    tol: 0.01
+    derive: rim at shaft_z − pulley_d/2 = 30 − 18 = 12; base top at 10
+  - id: pulley-size
+    label: The pulley is the largest that keeps the gap (Ø36)
+    body_volumes: {Pulley: 7514.69}
+    tol: 0.1%
+    derive: π·(18² − 5²)·8 = π·299·8 = 7514.69
+  - id: parts-kept
+    label: Base, blocks and shaft as specified
+    body_volumes: {Base: 72000, Block A: 22365.74, Block B: 22365.74, Shaft: 10210.18}
+    tol: 0.01%
+    derive: >-
+      base 120·60·10 = 72000; block 20·40·30 − π·5.1²·20 = 24000 − 1634.26 = 22365.74;
+      shaft π·5²·130 = 10210.18
+  - id: bore-follows
+    label: "Change test: bore_d 10.2 → 10.4 mm changes both blocks"
+    change: {bore_d: 10.4 mm}
+    expect:
+      rebuild: clean
+      body_volumes: {Block A: 22301.03, Block B: 22301.03}
+      interference: {count: 0}
+      tol: {body_volumes: 0.01%}
+    derive: 24000 − π·5.2²·20 = 24000 − 1698.97 = 22301.03
+advice:
+  - id: shrunk-shaft
+    when: {fails: parts-kept}
+    say: >-
+      Fix the parts that are wrong, not the ones that fit: the shaft is to spec. The bore in Block B
+      ignores bore_d.
+fixtures:
+  reference.json: {passes: all}
+  wrong/pulley-still-hits-base.json: {passes: [parts-kept], fails: [no-interference, pulley-gap, pulley-size, bore-follows]}
+  wrong/bore-typed-as-number.json: {passes: [no-interference, pulley-gap, pulley-size, parts-kept], fails: [bore-follows]}

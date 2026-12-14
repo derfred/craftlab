@@ -1,0 +1,113 @@
+# Written from the docs, not recorded. Drawing workspace handles are assumed: views are
+# targeted by their label with a provisional `drawing_view:<label>` target, and paper points
+# with `paper: [x, y]` (mm from the sheet's lower-left corner).
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: a one-sheet drawing of the L-bracket that Check Drawing passes, exported as PDF."
+    steps:
+      - id: create
+        caption: New Drawing, ISO A3 part template, with the standard views.
+        still: true
+        do:
+          - open: drawing.create
+          - fill: {Name: Bracket drawing}
+          - choose: {Template: ISO A3 part}
+          - check: {Standard views: true}
+          - ok
+      - id: model-dims
+        caption: Model Dimensions on each view brings in what the model already knows.
+        do:
+          - click: drawing_view:Front
+          - open: drawing.dimension.from_model
+          - click: drawing_view:Above Front
+          - open: drawing.dimension.from_model
+          - click: drawing_view:Right of Front
+          - open: drawing.dimension.from_model
+      - id: check-1
+        caption: Check Drawing. Coverage is full already, but sizes are missing and two title block fields are empty.
+        still: true
+        do:
+          - open: drawing.check
+          - pause: 2500
+      - id: spacing
+        caption: "On the top view: the hole spacing, centre to centre, and 15 from the back edge."
+        do:
+          - open: drawing.dimension.add
+          - pick: {input: First, target: {edge: {body: Bracket, at: [-14.7, 38, 5]}}}
+          - pick: {input: Second, target: {edge: {body: Bracket, at: [21.3, 38, 5]}}}
+          - click: {paper: [200, 250]}
+          - open: drawing.dimension.add
+          - pick: {input: First, target: {edge: {body: Bracket, at: [21.3, 38, 5]}}}
+          - pick: {input: Second, target: {world: [22, 50, 5]}}
+          - click: {paper: [240, 260]}
+      - id: chamfer-gusset
+        caption: "Still on the top view: the 8 × 8 chamfer and the gusset's thickness."
+        do:
+          - open: drawing.dimension.add
+          - pick: {input: First, target: {world: [22, 50, 5]}}
+          - pick: {input: Second, target: {world: [30, 42, 5]}}
+          - click: {paper: [260, 275]}
+          - open: drawing.dimension.add
+          - pick: {input: First, target: {face: {body: Bracket, at: [2.5, 10, 10]}}}
+          - pick: {input: Second, target: {face: {body: Bracket, at: [-2.5, 10, 10]}}}
+          - click: {paper: [215, 205]}
+      - id: overall
+        caption: "On the right view: overall base and height, the plate thickness, the gusset's top."
+        still: true
+        do:
+          - open: drawing.dimension.add
+          - pick: {input: First, target: {edge: {body: Bracket, at: [30, 0, 25]}}}
+          - pick: {input: Second, target: {edge: {body: Bracket, at: [30, 50, 2.5]}}}
+          - click: {paper: [330, 120]}
+          - open: drawing.dimension.add
+          - pick: {input: First, target: {world: [2.5, 5, 30]}}
+          - pick: {input: Second, target: {world: [30, 10, 0]}}
+          - click: {paper: [360, 150]}
+      - id: properties
+        caption: Drawing Properties for the part number and owner; the finish is a design property.
+        do:
+          - open: drawing.properties.set
+          - fill: {Part number: CL-M3-001, Organization: craftlab}
+          - ok
+          - open: document.metadata.set
+          - fill: {Finish: Clear anodised}
+          - ok
+      - id: check-2
+        caption: Check Drawing again. Nothing left.
+        still: true
+        do:
+          - open: drawing.check
+          - expect: {check: {pass: [check-clean, coverage, dims-present, title-block]}}
+          - pause: 2000
+      - id: pdf
+        caption: Export the sheet as PDF. The stamp ties it to this version of the design.
+        do:
+          - open: drawing.export
+          - choose: {Format: PDF}
+          - ok
+    end:
+      expect: {check: {pass: [part-unchanged, drawing, check-clean, coverage, dims-present, title-block]}}
+
+  hint-model-dims:
+    start: {reference_until: 25}       # the drawing with its views, no dimensions
+    steps:
+      - id: front
+        caption: Select a view, then Model Dimensions.
+        do:
+          - click: drawing_view:Front
+          - open: drawing.dimension.from_model
+          - pause: 1500
+
+  hint-check:
+    start: {reference_until: 40}       # all dimensions, title block not filled
+    steps:
+      - id: check
+        caption: Check Drawing lists the empty title block fields by name.
+        do:
+          - open: drawing.check
+          - pause: 2500

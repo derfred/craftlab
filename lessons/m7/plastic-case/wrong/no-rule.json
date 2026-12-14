@@ -1,0 +1,21 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"L","expression":"80 mm"}},
+ {"command":"parameters.add","params":{"name":"W","expression":"50 mm"}},
+ {"command":"parameters.add","params":{"name":"H","expression":"25 mm"}},
+ {"command":"parameters.add","params":{"name":"lid_h","expression":"8 mm"}},
+ {"command":"parameters.add","params":{"name":"wall","expression":"2 mm"}},
+ {"command":"solid.box","params":{"length":"L","width":"W","height":"H","center":[0,0,"H/2"],"body_name":"Base","name":"Base block"}},
+ {"command":"solid.shell","params":{"faces":[[0,0,25]],"thickness":"wall","name":"Base shell"}},
+ {"command":"plastic.lip","params":{"face":[0,-24,25],"width":"1 mm","height":"2 mm","type":"lip","side":"inside","name":"Lip"}},
+ {"command":"plastic.boss","params":{"position":[30,15,2],"diameter":"7 mm","height":"10 mm","hole_diameter":"2.5 mm","name":"Boss 1"}},
+ {"command":"plastic.boss","params":{"position":[-30,15,2],"diameter":"7 mm","height":"10 mm","hole_diameter":"2.5 mm","name":"Boss 2"}},
+ {"command":"plastic.boss","params":{"position":[30,-15,2],"diameter":"7 mm","height":"10 mm","hole_diameter":"2.5 mm","name":"Boss 3"}},
+ {"command":"plastic.boss","params":{"position":[-30,-15,2],"diameter":"7 mm","height":"10 mm","hole_diameter":"2.5 mm","name":"Boss 4"}},
+ {"command":"solid.box","params":{"length":"9 mm","width":"4 mm","height":"3 mm","center":[0,"W/2 - wall/2","20 mm"],"operation":"cut","targets":["Base"],"name":"Window 1"}},
+ {"command":"solid.box","params":{"length":"9 mm","width":"4 mm","height":"3 mm","center":[0,"-(W/2 - wall/2)","20 mm"],"operation":"cut","targets":["Base"],"name":"Window 2"}},
+ {"command":"solid.box","params":{"length":"L","width":"W","height":"lid_h","center":[0,0,"H + lid_h/2"],"body_name":"Lid","operation":"new","name":"Lid block"}},
+ {"command":"solid.shell","params":{"faces":[[0,0,25]],"thickness":"wall","body":"Lid","name":"Lid shell"}},
+ {"command":"plastic.lip","params":{"face":[0,-24,25],"width":"1 mm","height":"2 mm","type":"groove","side":"inside","body":"Lid","name":"Groove"}},
+ {"command":"plastic.snap_fit","params":{"position":[0,22.9,31],"direction":[0,0,-1],"hook":[0,1,0],"length":"12 mm","thickness":"1.5 mm","width":"8 mm","catch_depth":"1.5 mm","catch_length":"2 mm","body":"Lid","name":"Snap 1"}},
+ {"command":"plastic.snap_fit","params":{"position":[0,-22.9,31],"direction":[0,0,-1],"hook":[0,-1,0],"length":"12 mm","thickness":"1.5 mm","width":"8 mm","catch_depth":"1.5 mm","catch_length":"2 mm","body":"Lid","name":"Snap 2"}}
+]}

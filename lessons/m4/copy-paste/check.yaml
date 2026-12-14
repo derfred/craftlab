@@ -1,0 +1,47 @@
+units: mm
+# One slot, overall length s = slot_len and width 6.5: (s − 6.5)·6.5 + π·3.25².
+#   s = 20: 87.75 + 33.183 = 120.933 mm²; s = 30: 152.75 + 33.183 = 185.933 mm²
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: volume
+    label: Volume 26,865.07 mm³ (two slots)
+    volume: 26865.07
+    tol: 0.1%
+    derive: 120·30·8 − 2·120.933·8 = 28800 − 1934.93 = 26865.07
+  - id: slots
+    label: Two slots (four half-round faces)
+    face_types: {cylinder: 4}
+  - id: symmetric
+    label: The slots are 20 mm from each end
+    center_of_mass: {at: [60, 15, 4]}
+    tol: 0.01
+    derive: the two slots are symmetric about x = 60
+  - id: longer
+    label: "Change test: length 120 → 160 mm, the copy follows the right end"
+    change: {length: 160 mm}
+    expect:
+      rebuild: clean
+      volume: 36465.07
+      center_of_mass: {at: [80, 15, null]}
+      tol: {volume: 0.1%, center_of_mass: 0.01}
+    derive: 160·30·8 − 1934.93 = 36465.07; symmetric about x = 80
+  - id: longer-slots
+    label: "Change test: slot_len 20 → 30 mm changes both slots"
+    change: {slot_len: 30 mm}
+    expect:
+      rebuild: clean
+      volume: 25825.07
+      center_of_mass: {at: [60, 15, null]}
+      tol: {volume: 0.1%, center_of_mass: 0.01}
+    derive: 28800 − 2·185.933·8 = 28800 − 2974.93 = 25825.07
+advice:
+  - id: offset-paste
+    when: {fails: longer}
+    say: >-
+      The copy stayed where it was pasted. Edit its sketch and make the horizontal dimension
+      length - 20 mm.
+fixtures:
+  reference.json: {passes: all}
+  wrong/pasted-with-offset.json: {passes: [bodies, volume, slots, symmetric, longer-slots], fails: [longer]}

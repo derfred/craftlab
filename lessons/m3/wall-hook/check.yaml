@@ -1,0 +1,66 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body (rod joined to the plate)
+    body_count: 1
+  - id: volume
+    label: Volume 11,030.90 mm³
+    volume: 11030.90
+    tol: 0.05%
+    derive: >-
+      plate (a prismatoid): 6/6·(50·30 + 4·47·27 + 44·24) = 1500 + 5076 + 1056 = 7632;
+      rod π·4²·(30 + π·10 + 10) = 50.265·71.416 = 3589.76;
+      holes 2·π·2.25²·6 = 190.85; 7632 + 3589.76 − 190.85 = 11030.90
+  - id: size
+    label: 50 × 39 × 50 mm, placed as specified
+    bbox: {min: [-25, -15, 0], max: [25, 24, 50]}
+    tol: 0.01
+    derive: >-
+      plate x ±25, y −15; rod y up to 2·10 + 4 = 24; z up to 6 + 30 + 10 + 4 = 50
+  - id: faces
+    label: 12 faces
+    faces: 12
+    derive: >-
+      plate 6 (back, front, four tapered sides) + 2 hole walls + rod: 2 straight cylinders, 1 torus
+      for the bend, 1 flat tip (its start merges into the plate) = 12
+  - id: holes
+    label: Two Ø4.5 screw holes at x = ±17
+    holes: {diameter: 4.5, count: 2, through: true, centres: [[17, 0, ~], [-17, 0, ~]]}
+    tol: 0.05
+  - id: mass
+    label: PLA, 13.68 g
+    mass: 13.68
+    material: PLA
+    tol: 0.1%
+    derive: 11030.90 mm³ · 1.24 g/cm³ = 13.68 g
+  - id: params
+    label: The four parameters exist and drive the rod
+    parameters: {required: [reach, hook_r, tip, rod_d], must_drive: true}
+  - id: longer-reach
+    label: "Change test: reach 30 → 40 mm"
+    change: {reach: 40 mm}
+    expect:
+      volume: 11533.56
+      tol: 0.05%
+      bbox: {min: [-25, -15, 0], max: [25, 24, 60]}
+      body_count: 1
+      rebuild: clean
+    derive: 10 mm more rod, 50.265·10 = 502.65; 11030.90 + 502.65 = 11533.56 (to rounding)
+  - id: bigger-bend
+    label: "Change test: hook_r 10 → 12 mm"
+    change: {hook_r: 12 mm}
+    expect:
+      volume: 11346.73
+      tol: 0.05%
+      bbox: {min: [-25, -15, 0], max: [25, 28, 52]}
+      body_count: 1
+      rebuild: clean
+    derive: arc π·12 instead of π·10, 50.265·2π = 315.83 more; y to 24 + 4 = 28; z to 6 + 30 + 12 + 4 = 52
+advice:
+  - id: not-joined
+    when: {fails: bodies}
+    say: The rod is still a body of its own. Combine it into the plate with Join.
+fixtures:
+  reference.json: {passes: all}
+  wrong/arm-not-joined.json: {passes: [volume, size, holes, mass, params], fails: [bodies, faces, longer-reach, bigger-bend]}   # bbox and faces are of the whole design
+  wrong/path-typed.json: {passes: [bodies, volume, size, faces, holes, mass], fails: [params, longer-reach, bigger-bend]}

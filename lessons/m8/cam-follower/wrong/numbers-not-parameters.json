@@ -1,0 +1,18 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"ecc","expression":"5 mm"}},
+ {"command":"parameters.add","params":{"name":"cam_r","expression":"20 mm"}},
+ {"command":"solid.box","params":{"length":80,"width":10,"height":100,"corner":[-40,-15,-40],"operation":"new","body_name":"Plate"}},
+ {"command":"solid.cylinder","params":{"radius":20,"height":8,"base":[0,0,5],"axis":[0,1,0],"operation":"new","body_name":"Cam disc"}},
+ {"command":"solid.cylinder","params":{"radius":3,"height":40,"base":[0,4,25],"axis":[0,0,1],"operation":"new","body_name":"Rod"}},
+ {"command":"component.create","params":{"name":"Frame","parent":"root","activate":false}},
+ {"command":"component.move_bodies","params":{"bodies":["Plate"],"component":"Frame"}},
+ {"command":"component.create","params":{"name":"Cam","parent":"root","activate":false}},
+ {"command":"component.move_bodies","params":{"bodies":["Cam disc"],"component":"Cam"}},
+ {"command":"component.create","params":{"name":"Follower","parent":"root","activate":false}},
+ {"command":"component.move_bodies","params":{"bodies":["Rod"],"component":"Follower"}},
+ {"command":"occurrence.ground","params":{"occurrence":"Frame:1","grounded":true}},
+ {"command":"joint.create","params":{"type":"revolute","name":"Camshaft","flip":true,"a":{"occurrence":"Frame","point":[0,-5,0],"z":[0,1,0]},"b":{"occurrence":"Cam","point":[0,-5,0],"z":[0,1,0]}}},
+ {"command":"joint.create","params":{"type":"slider","name":"Follower slide","flip":true,"limits":[[-20,20]],"a":{"occurrence":"Frame","point":[0,4,25],"z":[0,0,1]},"b":{"occurrence":"Follower","point":[0,4,25],"z":[0,0,1]}}},
+ {"command":"joint.cam","params":{"a":"Camshaft","b":"Follower slide","profile":{"edges":[[20,4,5]],"occurrence":"Cam"}}},
+ {"command":"motion.study","params":{"name":"Cam turn","steps":36,"keys":[{"joint":"Camshaft","points":[[0,0],[36,360]]}]}}
+]}

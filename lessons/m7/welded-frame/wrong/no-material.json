@@ -1,0 +1,18 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"L","expression":"600 mm"}},
+ {"command":"parameters.add","params":{"name":"W","expression":"400 mm"}},
+ {"command":"parameters.add","params":{"name":"bay","expression":"300 mm"}},
+ {"command":"sketch.create","params":{"plane":"XY","name":"Frame"}},
+ {"command":"sketch.draw.dimensioned","params":{"command":"sketch.rectangle.two_point","params":{"p0":[0,0],"p1":[600,400]},"dimensions":{"width":"L","height":"W"}}},
+ {"command":"sketch.line","params":{"points":[[300,0],[300,400]]}},
+ {"command":"sketch.constraint.coincident","params":{"a":"l5.start","b":"l1"}},
+ {"command":"sketch.constraint.coincident","params":{"a":"l5.end","b":"l3"}},
+ {"command":"sketch.constraint.vertical","params":{"line":"l5"}},
+ {"command":"sketch.dimension","params":{"entities":["origin","l5.start"],"type":"horizontal","value":"bay"}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"frame.member","params":{"sketch":"Frame","profile":{"kind":"rect_tube","width":40,"height":40,"wall":3,"outer_radius":0,"inner_radius":0},"corner":"mitre","anchor":"center","name":"Frame members"}},
+ {"command":"weld.create","params":{"weld_type":"fillet","size":{"a":"3 mm"},"picks":{"line":[{"body":"Rect Tube 40x40x3 (5)","face":[280,200,0],"index":7},{"body":"Rect Tube 40x40x3","face":[300,20,0],"index":6}]}}},
+ {"command":"weld.create","params":{"weld_type":"fillet","size":{"a":"3 mm"},"picks":{"line":[{"body":"Rect Tube 40x40x3 (5)","face":[320,200,0],"index":8},{"body":"Rect Tube 40x40x3","face":[300,20,0],"index":6}]}}},
+ {"command":"weld.create","params":{"weld_type":"fillet","size":{"a":"3 mm"},"picks":{"line":[{"body":"Rect Tube 40x40x3 (5)","face":[280,200,0],"index":7},{"body":"Rect Tube 40x40x3 (3)","face":[300,380,0],"index":6}]}}},
+ {"command":"weld.create","params":{"weld_type":"fillet","size":{"a":"3 mm"},"picks":{"line":[{"body":"Rect Tube 40x40x3 (5)","face":[320,200,0],"index":8},{"body":"Rect Tube 40x40x3 (3)","face":[300,380,0],"index":6}]}}}
+]}

@@ -1,0 +1,51 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: volume
+    label: Volume 8,964.75 mm³
+    volume: 8964.75
+    tol: 0.05%
+    derive: >-
+      hexagon (√3/2)·60² = 3117.69; bore π·15² = 706.86; holes 6·π·3² = 169.65;
+      3117.69 − 706.86 − 169.65 = 2241.19; × 4 mm = 8964.75
+  - id: size
+    label: 69.28 × 60 × 4 mm, flats top and bottom, centred
+    bbox: {min: [-34.641, -30, 0], max: [34.641, 30, 4]}
+    tol: 0.01
+    derive: across corners 60/cos 30° = 69.282
+  - id: holes
+    label: Seven holes
+    face_types: {cylinder: 7}
+  - id: constrained
+    label: The sketch is fully constrained
+    sketch: {of: features, dof: 0}
+  - id: params
+    label: flats, bore_d, pcd, hole_d and n_holes exist and drive the sketch
+    parameters: {required: [flats, bore_d, pcd, hole_d, n_holes], must_drive: true}
+  - id: fewer
+    label: "Change test: n_holes 6 → 3"
+    change: {n_holes: 3}
+    expect: {volume: 9304.04, face_types: {cylinder: 4}, tol: 0.05%, rebuild: clean}
+    derive: 8964.75 + 3·π·3²·4 = 8964.75 + 339.29 = 9304.04
+  - id: bigger
+    label: "Change test: flats 60 → 70 mm"
+    change: {flats: 70 mm}
+    expect: {volume: 13468.08, bbox: {min: [-40.415, -35, 0], max: [40.415, 35, 4]}, tol: 0.05%, rebuild: clean}
+    derive: (√3/2)·70² = 4243.52; (4243.52 − 706.86 − 169.65)·4 = 13468.08
+fixtures:
+  reference.json: {passes: all}
+  wrong/six-separate-holes.json:
+    passes: [bodies, volume, size, holes, bigger]
+    fails: [constrained, params, fewer]
+  wrong/sized-by-corners.json:
+    passes: [bodies, volume, size, holes, constrained, params, fewer]
+    fails: [bigger]
+stretch:
+  checks:
+    - id: stretch-count
+      label: "flats = 70 mm gives seven holes"
+      change: {flats: 70 mm}
+      expect: {face_types: {cylinder: 8}, volume: 13354.98, tol: 0.05%, rebuild: clean}
+      derive: 13468.08 − π·3²·4 = 13354.98

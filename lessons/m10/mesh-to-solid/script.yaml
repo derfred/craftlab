@@ -1,0 +1,77 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: blank
+    intro: "Goal: turn an STL into an exact solid and add a hole driven by hole_d and hole_x."
+    steps:
+      - id: insert
+        caption: Insert Mesh (Insert tab), angle.stl, in millimetres.
+        do:
+          - open: file.insert_mesh
+          - file_dialog: {path: angle.stl}         # provisional action
+          - wait: {for: idle, timeout_ms: 20000}
+          - view: iso
+      - id: facets
+        caption: A mesh is triangles. Measure shows thousands of faces, and features can't use them.
+        still: true
+        do:
+          - open: inspect.measure
+          - click: {face: {body: angle, normal: +Y, at: [30, 8, 10]}}
+          - pause: 2000
+          - key: Escape
+      - id: activate
+        caption: Activate the angle component in the Browser; Convert Mesh works inside it.
+        do:
+          - menu: {at: "row:angle", pick: Activate}
+      - id: convert
+        caption: Convert Mesh. The flat faces become planes, the hole a cylinder.
+        still: true
+        do:
+          - open: mesh.convert
+          - pick: {input: Body, target: {face: {body: angle, normal: +Y, at: [30, 8, 10]}}}
+          - ok
+          - wait: {for: idle, timeout_ms: 20000}
+          - expect: {face_types: {plane: 8, cylinder: 1}}
+      - id: params
+        caption: Two parameters for the new hole.
+        do:
+          - open: parameters.change
+          - click: dialog:table:parameters:add
+          - {type: hole_d}
+          - {key: Tab}
+          - {type: 5 mm}
+          - {key: Enter}
+          - {type: hole_x}
+          - {key: Tab}
+          - {type: 31 mm}
+          - {key: Enter}
+          - ok
+      - id: hole
+        caption: Hole on the flange's top face, at x = hole_x, z = 10.
+        still: true
+        do:
+          - open: solid.hole
+          - pick: {face: {body: angle, normal: +Y, at: [31, 8, 10]}}
+          - fill: {X: hole_x, Z: "10", Diameter: hole_d}
+          - choose: {Extent: Through all}
+          - ok
+          - expect: {check: {pass: [exact, volume, hole-place]}}
+    end:
+      expect: {check: pass}
+
+  hint-convert:
+    start: {reference_until: 1}    # the mesh inserted, offscreen
+    steps:
+      - id: activate
+        caption: First activate the component the mesh came into.
+        do:
+          - menu: {at: "row:angle", pick: Activate}
+      - id: convert
+        caption: Then Convert Mesh. Standard keeps planes and cylinders exact.
+        do:
+          - open: mesh.convert
+          - pick: {input: Body, target: {face: {body: angle, normal: +Y, at: [30, 8, 10]}}}
+          - ok

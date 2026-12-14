@@ -109,7 +109,7 @@ details.hint summary { cursor: pointer; font-weight: 600; }
 .error { color: var(--bad); white-space: pre-wrap; }
 code { font-size: .92em; }
 
-/* The lesson page (lesson-page/lesson-page.js). */
+/* The lesson page (engine/lesson-page.js). */
 .lesson-meta { margin: 0 0 4px; font-size: 14px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
 .chip { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--panel); border: 1px solid var(--rule); }

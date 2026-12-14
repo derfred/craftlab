@@ -1,0 +1,101 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: three numbers the outside of this block doesn't show, handed in as parameters."
+    steps:
+      - id: hide-a
+        caption: Two revisions in one place. Hide Rev A with its eye.
+        do:
+          - view: iso
+          - click: eye:Rev A
+      - id: section
+        caption: "Section Analysis (Inspect): the YZ plane, moved to x = 20, through the bore's axis."
+        still: true
+        do:
+          - open: inspect.section
+          - choose: {Plane: YZ}
+          - fill: {Offset: 20 mm}
+          - ok
+          - view: right
+      - id: depth
+        caption: "Measure: the front face, then the bore's end. 32 mm."
+        still: true
+        do:
+          - open: inspect.measure
+          - pick: {face: {body: Rev B, normal: -Y}}
+          - pick: {face: {body: Rev B, normal: -Y, at: [20, 32, 12]}}
+          - pause: 2000
+          - key: Escape
+      - id: wall
+        caption: "The bore and the bottom face: 4 mm, the thinnest wall."
+        do:
+          - open: inspect.measure
+          - pick: {face: {body: Rev B, type: cylinder, at: [20, 16, 4]}}
+          - pick: {face: {body: Rev B, normal: -Z}}
+          - pause: 2000
+          - key: Escape
+      - id: compare
+        caption: "Show Rev A again. Compare Bodies (Inspect), Rev A against Rev B: 804.248 mm³ only in Rev A."
+        still: true
+        do:
+          - click: eye:Rev A
+          - open: {command: inspect.compare, via: search}
+          - pick: {input: a, target: {row: Rev A}}
+          - pick: {input: b, target: {row: Rev B}}
+          - ok
+          - pause: 2500
+      - id: answers
+        caption: "Hand the answers in as parameters: answer_bore_depth, answer_min_wall, answer_diff_volume."
+        do:
+          - open: parameters.change
+          - click: dialog:table:parameters:add
+          - type: answer_bore_depth
+          - key: Tab
+          - type: 32 mm
+          - key: Enter
+          - type: answer_min_wall
+          - key: Tab
+          - type: 4 mm
+          - key: Enter
+          - type: answer_diff_volume
+          - key: Tab
+          - type: "804.25"
+          - key: Enter
+          - ok
+    end:
+      expect: {check: pass}
+
+  hint-section:
+    start: start
+    steps:
+      - id: cut
+        caption: A section plane through the bore's axis, Rev A hidden.
+        do:
+          - click: eye:Rev A
+          - open: inspect.section
+          - choose: {Plane: YZ}
+          - fill: {Offset: 20 mm}
+          - ok
+          - view: right
+      - id: measure
+        caption: Measure from face to face on the cut.
+        do:
+          - open: inspect.measure
+          - pick: {face: {body: Rev B, normal: -Y}}
+          - pick: {face: {body: Rev B, normal: -Y, at: [20, 32, 12]}}
+
+  hint-compare:
+    start: start
+    steps:
+      - id: compare
+        caption: Compare Bodies reports each region where only one body has material.
+        do:
+          - open: {command: inspect.compare, via: search}
+          - pick: {input: a, target: {row: Rev A}}
+          - pick: {input: b, target: {row: Rev B}}
+          - ok
+          - pause: 3000

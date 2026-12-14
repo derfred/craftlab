@@ -1,0 +1,10 @@
+{"commands":[
+ {"command":"parameters.rename","params":{"name":"d1","new_name":"length"}},
+ {"command":"parameters.rename","params":{"name":"d2","new_name":"width"}},
+ {"command":"parameters.rename","params":{"name":"d4","new_name":"bore_d"}},
+ {"command":"parameters.add","params":{"name":"height","expression":"10 mm"}},
+ {"command":"parameters.add","params":{"name":"inset","expression":"6 mm"}},
+ {"command":"timeline.edit","params":{"feature":"Pad","set":{"extent":{"distance":"height"}}}},
+ {"command":"solid.hole","params":{"position":["inset","width/2","height"],"diameter":3.4,"type":"counterbore","cb_diameter":6.5,"cb_depth":3.3,"name":"MountHole"}},
+ {"command":"solid.mirror","params":{"features":["MountHole"],"plane":{"origin":[20,0,0],"normal":[1,0,0]},"name":"MountHoles"}}
+]}

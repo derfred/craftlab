@@ -1,0 +1,20 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":135,"width":70,"height":5,"corner":[-20,-35,-5],"operation":"new","body_name":"Plate"}},
+ {"command":"component.create","params":{"name":"Frame","parent":"root","activate":false}},
+ {"command":"component.move_bodies","params":{"bodies":["Plate"],"component":"Frame"}},
+ {"command":"occurrence.ground","params":{"occurrence":"Frame:1","grounded":true}},
+ {"command":"gear.insert","params":{"module":1,"teeth":20,"face_width":6,"bore_diameter":5,"name":"Input gear"}},
+ {"command":"gear.insert","params":{"module":1,"teeth":60,"face_width":6,"bore_diameter":5,"name":"Big gear"}},
+ {"command":"gear.insert","params":{"module":1,"teeth":20,"face_width":6,"bore_diameter":5,"name":"Small gear"}},
+ {"command":"gear.insert","params":{"module":1,"teeth":60,"face_width":6,"bore_diameter":5,"name":"Output gear"}},
+ {"command":"occurrence.move","params":{"occurrence":"Big gear:1","translate":[40,0,0]}},
+ {"command":"occurrence.move","params":{"occurrence":"Small gear:1","translate":[40,0,6]}},
+ {"command":"occurrence.move","params":{"occurrence":"Output gear:1","translate":[80,0,6]}},
+ {"command":"joint.create","params":{"type":"revolute","name":"Input shaft","flip":true,"a":{"occurrence":"Frame","point":[0,0,0],"z":[0,0,1]},"b":{"occurrence":"Input gear","point":[0,0,0],"z":[0,0,1]}}},
+ {"command":"joint.create","params":{"type":"revolute","name":"Middle shaft","flip":true,"a":{"occurrence":"Frame","point":[40,0,0],"z":[0,0,1]},"b":{"occurrence":"Big gear","point":[40,0,0],"z":[0,0,1]},"angle":3}},
+ {"command":"joint.create","params":{"type":"rigid","name":"Compound","flip":true,"a":{"occurrence":"Big gear","point":[40,0,6],"z":[0,0,1]},"b":{"occurrence":"Small gear","point":[40,0,6],"z":[0,0,1]}}},
+ {"command":"joint.create","params":{"type":"revolute","name":"Output shaft","flip":true,"a":{"occurrence":"Frame","point":[80,0,6],"z":[0,0,1]},"b":{"occurrence":"Output gear","point":[80,0,6],"z":[0,0,1]},"angle":2}},
+ {"command":"joint.gear","params":{"a":"Input shaft","b":"Middle shaft","ra":20,"rb":60}},
+ {"command":"joint.gear","params":{"a":"Middle shaft","b":"Output shaft","ra":60,"rb":20}},
+ {"command":"motion.study","params":{"name":"Input turn","steps":36,"keys":[{"joint":"Input shaft","points":[[0,0],[36,360]]}]}}
+]}

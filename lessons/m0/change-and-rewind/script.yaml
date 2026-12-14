@@ -1,0 +1,66 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start                    # the sample, as start: sample:Sample Plate builds it
+    intro: "Change width to 100 mm, then roll the History back to before the boss."
+    steps:
+      - id: params
+        caption: MANAGE › Parameters. Change width from 80 mm to 100 mm.
+        do:
+          - open: parameters.change
+          - fill: {param:width: 100 mm}
+      - id: grown
+        caption: OK. The plate grows; the holes and the boss stay where they were.
+        still: true
+        do:
+          - ok
+          - view: fit
+          - expect: {params: {width: 100 mm}}
+      - id: steps
+        caption: The History has nine steps. A sketch is a step of its own.
+        do:
+          - callout: {target: {timeline: {step: 9}}, text: the ninth step, ms: 2000}
+      - id: back-bore
+        caption: Step back twice. The bore goes, then its sketch.
+        do:
+          - click: history:back
+          - pause: 800
+          - click: history:back
+      - id: back-boss
+        caption: Twice more. The boss is rolled back too, not deleted.
+        still: true
+        do:
+          - click: history:back
+          - pause: 800
+          - click: history:back
+          - expect: {check: {pass: [width, marker, volume]}}
+      - id: forward
+        caption: Step forward to see each step come back, then back to the Holes cut again.
+        do:
+          - click: history:forward
+          - click: history:forward
+          - click: history:forward
+          - click: history:forward
+          - pause: 1000
+          - click: history:back
+          - click: history:back
+          - click: history:back
+          - click: history:back
+    end:
+      expect: {check: pass}
+
+  hint-marker:
+    start: start
+    steps:
+      - id: buttons
+        caption: The step buttons sit under the History. Step back moves the marker one step.
+        do:
+          - hover: history:back
+          - click: history:back
+          - click: history:back
+          - click: history:back
+          - click: history:back
+          - callout: {target: {timeline: {step: 5}}, text: the marker sits after Holes, ms: 2500}

@@ -1,0 +1,21 @@
+checks:
+  - id: package-ok
+    label: plugin check reports ok
+    artifact: {folder: plate-maker, command: "solidcraft-cli plugin check {folder} --json", json: {ok: true}}
+  - id: tests-pass
+    label: plugin test passes
+    artifact: {folder: plate-maker, command: "solidcraft-cli plugin test {folder} --json", exit: 0}
+  - id: same-plugin
+    label: Same id, entry, commands and input fields as the start
+    artifact:
+      folder: plate-maker
+      json_equal_to_start:
+        file: plugin.json
+        paths: [id, runtime.entries, runtime.commands, runtime.module]
+  - id: no-net
+    label: No network permission asked for
+    artifact: {folder: plate-maker, json_absent: {file: plugin.json, path: runtime.permissions.net}}
+fixtures:
+  reference/: {passes: all}                       # needs the built plate-maker.wasm (see Format notes)
+  wrong/net-left/: {passes: [same-plugin], fails: [package-ok, tests-pass, no-net]}   # plugin test checks the package first
+  wrong/capability-missing/: {passes: [same-plugin, no-net], fails: [package-ok, tests-pass]}

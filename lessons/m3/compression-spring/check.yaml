@@ -1,0 +1,73 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: volume
+    label: Volume 1,565.17 mm³
+    volume: 1565.17
+    tol: 0.05%
+    derive: >-
+      plain coil by Pappus (the section turns about the axis): π·1²·π·20·8 = 1579.14 (eval: 1579.137);
+      the two ground ends then take off 13.965, measured from reference.json on 0.59.0.
+      Sanity for the ends: the wire reaches below z = 0 only for the first 1/6 turn (its centre
+      line climbs wire_d/2 = 1 mm in 1/6 of a turn at 6 mm per turn), so each cut removes less than half the
+      section along π·20/6 = 10.47 mm, under π·1²/2·10.47 = 16.45; the total lies between
+      1579.14 − 2·16.45 = 1546.2 and 1579.14.
+    sanity: between 1546.2 and 1579.14
+  - id: size
+    label: Ø22 × 48 mm, standing on z = 0
+    bbox: {min: [-11, -11, 0], max: [11, 11, 48]}
+    tol: 0.01
+    derive: 20 + 2 = 22 across; 8 · 6 = 48 long, cut flat at both ends
+  - id: flat-ends
+    label: Two flat ends
+    face_types: {plane: 4}
+    derive: >-
+      each cut leaves the wire's cut face on its end plane plus the plain end of the wire where it
+      starts above (below) the cut plane: 2 per end. Measured 4 planes on 0.59.0; an uncut coil
+      has 2 (the wire's two ends).
+  - id: mass
+    label: Steel, 12.29 g
+    mass: 12.29
+    material: Steel
+    tol: 0.1%
+    derive: 1565.17 mm³ · 7.85 g/cm³ = 12.29 g
+  - id: params
+    label: The four parameters exist and drive the model
+    parameters: {required: [mean_d, wire_d, pitch, coils], must_drive: true}
+  - id: more-coils
+    label: "Change test: coils 8 → 10, 60 mm long"
+    change: {coils: 10}
+    expect:
+      volume: 1959.96
+      tol: 0.05%
+      bbox: {min: [-11, -11, 0], max: [11, 11, 60]}
+      rebuild: clean
+    derive: >-
+      π·1²·π·20·10 = 1973.92 − the same 13.965 for the ends (measured 1959.956: the ends don't
+      depend on the turns) = 1959.96; 10 · 6 = 60 long
+  - id: wider
+    label: "Change test: mean_d 20 → 24 mm"
+    change: {mean_d: 24 mm}
+    expect:
+      volume: 1878.21
+      tol: 0.05%
+      bbox: {min: [-13, -13, 0], max: [13, 13, 48]}
+      rebuild: clean
+    derive: >-
+      π·1²·π·24·8 = 1894.96, ends measured −16.758 on 0.59.0 (they scale with the turn's length,
+      13.965·24/20 = 16.758) = 1878.21; 24 + 2 = 26 across
+advice:
+  - id: height-given
+    when: {fails: more-coils, passes: volume}
+    say: >-
+      With 10 coils the spring stayed 48 mm long: the Coil has a fixed Height. Give Revolutions
+      = coils and Pitch = pitch instead, and put the top cut's plane at coils * pitch.
+  - id: not-ground
+    when: {fails: size}
+    say: If the spring is 50 mm long and 1 mm below the floor, the ends are not ground yet.
+fixtures:
+  reference.json: {passes: all}
+  wrong/ends-not-ground.json: {passes: [bodies, params], fails: [volume, size, flat-ends, mass, more-coils, wider]}
+  wrong/numbers-not-parameters.json: {passes: [bodies, volume, size, flat-ends, mass, wider], fails: [params, more-coils]}

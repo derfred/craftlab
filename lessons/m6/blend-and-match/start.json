@@ -1,0 +1,14 @@
+{"commands":[
+ {"command":"sketch.create","params":{"plane":"XZ","name":"Low line"}},
+ {"command":"sketch.line","params":{"points":[[-60,0],[-15,0]]}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"surface.extrude","params":{"sketch":"Low line","curves":["l1"],"distance":"40 mm","direction":"symmetric","name":"Low","body_name":"Low"}},
+ {"command":"sketch.create","params":{"plane":"XZ","name":"High curve"}},
+ {"command":"sketch.spline.fit_point","params":{"points":[[15,-25],[35,-32],[60,-34]]}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"surface.extrude","params":{"sketch":"High curve","curves":["s1"],"distance":"40 mm","direction":"symmetric","name":"High","body_name":"High"}},
+ {"command":"sketch.create","params":{"plane":"XZ","name":"Lip curve"}},
+ {"command":"sketch.spline.fit_point","params":{"points":[[63,-36],[75,-36],[90,-31]]}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"surface.extrude","params":{"sketch":"Lip curve","curves":["s1"],"distance":"40 mm","direction":"symmetric","name":"Lip","body_name":"Lip"}}
+]}

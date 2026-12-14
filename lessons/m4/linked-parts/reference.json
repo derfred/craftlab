@@ -1,0 +1,4 @@
+{"commands":[
+ {"command":"component.update_links","params":{"component":"Bracket"}},
+ {"command":"component.relink","params":{"component":"Clip","path":"parts/clip.sc"}}
+]}

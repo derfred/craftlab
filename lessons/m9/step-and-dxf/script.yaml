@@ -1,0 +1,50 @@
+# Written from the docs, not recorded. Export dialog field names are assumed.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: a stamped STEP of the solid and a millimetre DXF of the profile."
+    steps:
+      - id: save
+        caption: Save first; the stamp records the saved design.
+        do:
+          - open: file.save
+          - ok
+      - id: step
+        caption: Export STEP with Stamp ticked.
+        still: true
+        do:
+          - open: file.export_step
+          - check: {Stamp: true}
+          - fill: {File name: L-bracket}
+          - ok
+      - id: dxf
+        caption: The DXF comes from the sketch, not the solid.
+        do:
+          - menu: {at: row:Profile, pick: Export DXF…}
+          - choose: {Units: mm}
+          - fill: {File name: profile}
+          - ok
+      - id: verify
+        caption: Verify Export reads the stamp and compares it with the saved design.
+        still: true
+        do:
+          - open: file.verify_export
+          - fill: {File: L-bracket.step}
+          - ok
+          - pause: 2500
+    end:
+      expect: {check: {pass: [part-unchanged]}}
+
+  hint-dxf:
+    start: start
+    steps:
+      - id: dxf
+        caption: Right-click the sketch in the browser, Export DXF, units mm.
+        do:
+          - menu: {at: row:Profile, pick: Export DXF…}
+          - choose: {Units: mm}
+          - ok

@@ -1,6 +1,6 @@
-// The lesson workspace. The shell loads the lesson's own module (lesson.json's `entry`; for the
-// built lessons, the shared renderer lesson-page/lesson-page.js) and hands it a context; the
-// lesson renders its page, hints, demo and check into the panel. Contract: docs/shell.md.
+// The lesson workspace. The shell loads the engine's lesson page (site/engine/lesson-page.js, or a
+// lesson's own module when lesson.json names an `entry`) and hands it a context; it renders the
+// page, hints, demo and check into the panel. Contract: docs/contract.md.
 //
 // A lesson has variants (by hand, with the Assistant, the Assistant as reviewer), chosen with
 // ?variant=; each has its own start and, on the web, its own kept design.

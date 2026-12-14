@@ -1,0 +1,154 @@
+# Written from the docs, not yet recorded. Loft, Pipe and Combine dialog field names follow their
+# command parameters (Sections, Path, Diameter, Target Body, Tool Bodies); confirm with ui.handles.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 4}        # the four parameters, made offscreen
+    intro: "Goal: a printed wall hook: a lofted plate, a piped J-shaped rod, joined into one body."
+    steps:
+      - id: back
+        caption: "The plate's back: a 50 × 30 rectangle on XY."
+        do:
+          - open: sketch.create
+          - click: {plane: XY}
+          - open: sketch.rectangle.center
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [25, 15]}
+          - open: sketch.finish
+      - id: front
+        caption: "Its front: 44 × 24 on a plane 6 mm out."
+        do:
+          - open: sketch.create
+          - click: {plane: XY}
+          - fill: {Offset: 6}
+          - open: sketch.rectangle.center
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [22, 12]}
+          - open: sketch.finish
+      - id: loft
+        caption: "Loft between them: a plate whose sides all taper 3 mm."
+        still: true
+        do:
+          - open: solid.loft
+          - pick: {sketch: [24, 0]}
+          - pick: {sketch: [21, 0]}
+          - fill: {ui.body_name: Hook}
+          - ok
+          - view: iso
+      - id: path
+        caption: "The rod's path on YZ: reach straight out, a tangent arc of hook_r, tip back."
+        still: true
+        do:
+          - open: sketch.create
+          - click: {plane: YZ}
+          - open: sketch.line
+          - click: {sketch: [0, 6]}
+          - click: {sketch: [0, 36]}
+          - key: Escape
+          - open: sketch.arc.tangent
+          - click: {sketch: [0, 36]}
+          - click: {sketch: [20, 36]}
+          - open: sketch.line
+          - click: {sketch: [20, 36]}
+          - click: {sketch: [20, 26]}
+          - key: Escape
+      - id: path-dims
+        caption: "Dimension them: reach, hook_r, tip."
+        do:
+          - open: sketch.dimension
+          - click: {sketch: [0, 20]}
+          - type: reach
+          - key: Enter
+          - click: {sketch: [10, 46]}
+          - type: hook_r
+          - key: Enter
+          - click: {sketch: [20, 31]}
+          - type: tip
+          - key: Enter
+          - open: sketch.finish
+      - id: pipe
+        caption: "Pipe along the three curves, Diameter rod_d, as a New Body."
+        do:
+          - open: solid.pipe
+          - pick: {sketch: [0, 20]}
+          - pick: {sketch: [10, 46]}
+          - pick: {sketch: [20, 31]}
+          - fill: {Diameter: rod_d}
+          - choose: {Operation: New Body}
+          - ok
+          - expect: {body_count: 2}
+      - id: combine
+        caption: "Combine, Join: the plate is the target, the rod the tool. One body."
+        still: true
+        do:
+          - open: solid.combine
+          - pick: {input: Target Body, target: {face: {body: Hook, normal: -Z}}}
+          - pick: {input: Tool Bodies, target: {world: [0, 0, 20]}}
+          - choose: {Operation: Join}
+          - ok
+          - expect: {body_count: 1}
+      - id: holes
+        caption: "One screw hole 17 mm from the centre, mirrored. PLA."
+        do:
+          - open: solid.hole
+          - pick: {face: {body: Hook, normal: +Z, at: [17, 0, 6]}}
+          - fill: {Diameter: 4.5}
+          - ok
+          - open: solid.mirror
+          - choose: {Object Type: Features}
+          - click: timeline:Screw hole
+          - pick: {input: Mirror Plane, target: {plane: YZ}}
+          - ok
+          - open: material.assign
+          - choose: {Material: PLA}
+          - ok
+      - id: change
+        caption: "The test: reach = 40. The rod grows; still one body."
+        do:
+          - open: parameters.change
+          - fill: {param:reach: 40 mm}
+          - ok
+          - expect: {check: {pass: [longer-reach]}}
+          - open: parameters.change
+          - fill: {param:reach: 30 mm}
+          - ok
+    end:
+      expect: {check: pass}
+
+  hint-loft:
+    start: {reference_until: 10}       # both rectangles sketched
+    steps:
+      - id: loft
+        caption: "Loft: click the two profiles in order. Straight sections give flat, tapered sides."
+        do:
+          - view: iso
+          - open: solid.loft
+          - pick: {sketch: [24, 0]}
+          - pick: {sketch: [21, 0]}
+          - ok
+
+  hint-pipe:
+    start: {reference_until: 16}       # the plate and the path sketch
+    steps:
+      - id: pipe
+        caption: "Pipe: the path's curves in order and a diameter. A new body, for now."
+        do:
+          - view: right
+          - open: solid.pipe
+          - pick: {sketch: [0, 20]}
+          - pick: {sketch: [10, 46]}
+          - pick: {sketch: [20, 31]}
+          - fill: {Diameter: rod_d}
+          - choose: {Operation: New Body}
+          - ok
+      - id: join
+        caption: "Combine joins it to the plate."
+        do:
+          - open: solid.combine
+          - pick: {input: Target Body, target: {face: {body: Hook, normal: -Z}}}
+          - pick: {input: Tool Bodies, target: {world: [0, 0, 20]}}
+          - choose: {Operation: Join}
+          - ok

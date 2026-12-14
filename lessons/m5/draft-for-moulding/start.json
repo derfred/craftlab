@@ -1,0 +1,6 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"draft","expression":"1.5 deg","comment":"draft angle for moulding, pulled along +Z"}},
+ {"command":"solid.box","params":{"length":60,"width":40,"height":20,"body_name":"Cover","name":"Block"}},
+ {"command":"solid.draft","params":{"faces":[[0,20,10],[60,20,10],[30,40,10]],"angle":"draft","neutral":"XY","name":"SideDraft"}},
+ {"command":"solid.cylinder","params":{"diameter":12,"height":9,"base":[30,20,19],"operation":"join","name":"Boss"}}
+]}

@@ -1,0 +1,15 @@
+{"commands":[
+ {"command": "parameters.add", "params": {"name": "d", "expression": "6 mm", "comment": "nominal (shank) diameter"}},
+ {"command": "parameters.add", "params": {"name": "L", "expression": "20 mm", "comment": "shank length, under the head"}},
+ {"command": "parameters.add", "params": {"name": "s", "expression": "10 mm", "comment": "head width across flats"}},
+ {"command": "parameters.add", "params": {"name": "k", "expression": "4 mm", "comment": "head height"}},
+ {"command": "sketch.create", "params": {"plane": "XY", "name": "HeadSketch"}},
+ {"command": "sketch.polygon.circumscribed", "params": {"center": [0, 0], "diameter": "s", "sides": 6}},
+ {"command": "sketch.finish", "params": {}},
+ {"command": "solid.extrude", "params": {"distance": "k", "name": "Head", "body_name": "Bolt"}},
+ {"command": "sketch.create", "params": {"plane": "XY", "name": "ShankSketch"}},
+ {"command": "sketch.draw.dimensioned", "params": {"command": "sketch.circle.center", "params": {"center": [0, 0], "radius": 3}, "dimensions": {"diameter": "d"}}},
+ {"command": "sketch.finish", "params": {}},
+ {"command": "solid.extrude", "params": {"distance": "L", "direction": "negative", "operation": "join", "name": "Shank"}},
+ {"command": "material.assign", "params": {"bodies": ["Bolt"], "material": "Steel"}}
+]}

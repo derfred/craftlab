@@ -1,0 +1,46 @@
+units: mm
+checks:
+  - id: script-builds
+    label: flange.json rebuilds the flange
+    artifact:
+      file: flange.json
+      as: command_script
+      expect: {body_count: 1, volume: 33462.74, tol: 0.1%, rebuild: clean}
+    derive: as m2.three-change-tests (volume)
+  - id: script-follows
+    label: "flange.json at od = 100 mm is the right flange"
+    artifact:
+      file: flange.json
+      as: command_script
+      params: {od: 100 mm}
+      expect: {volume: 56082.21, tol: 0.1%, compare: {with: lesson:m2.three-change-tests, max_deviation: 0.01}, rebuild: clean}
+    derive: as m2.three-change-tests (larger-od)
+  - id: step-file
+    label: flange-od100.step is that flange
+    artifact:
+      file: flange-od100.step
+      as: step
+      expect: {body_count: 1, volume: 56082.21, tol: 0.1%, compare: {with: lesson:m2.three-change-tests, max_deviation: 0.01, at: {od: 100 mm}}}
+    derive: π/4·(100² − 30²)·8 − 4·π·3.3²·8 = 56082.21
+  - id: answer-split
+    label: The first bore_d that splits the flange
+    artifact: {file: answers.yaml, as: yaml, field: first_bore_d_that_splits, equals: 70 mm}
+    derive: >-
+      Bolt circle radius (od + bore_d)/4. At bore_d = 65 mm: holes span 36.25 ± 3.3 = 32.95…39.55,
+      inside 32.5…40, one body. At 70 mm: 37.5 ± 3.3 = 34.2…40.8 crosses both the bore (35) and
+      the rim (40), four bodies. Measured on 0.59.0: 1 body at 65, 4 at 70.
+  - id: answer-failures
+    label: What the sweep itself reported
+    artifact: {file: answers.yaml, as: yaml, field: sweep_reported_failures, equals: 0}
+    derive: measured from inspect.parameter_sweep on 0.59.0 (summary.failed = 0 for all 11 values)
+    sanity: [0, 0]                # every sampled bore_d rebuilds (as one body or four): none fails
+advice:
+  - id: inline-definitions
+    when: {fails: [script-follows], passes: [script-builds]}
+    say: >-
+      If --param says "no parameter 'od', and the script sets none", the script defines od inline
+      or not at all. Export it from the design (Export Command Script), which writes
+      parameters.add steps.
+fixtures:
+  reference.handin/: {passes: all}
+  wrong/static-export.handin/: {passes: [script-builds], fails: [script-follows, step-file, answer-split]}

@@ -1,0 +1,38 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+  - agent: {kind: api, name: Demo model, base_url: "http://127.0.0.1:11434/v1", model: qwen3:8b}   # provisional
+
+scenes:
+  demo:
+    start: start                      # the Sample Plate
+    deterministic: false
+    intro: "Connect an agent, check its permissions, and ask it about the design."
+    steps:
+      - id: prefs
+        caption: Preferences › Assistant lists the agents found on this computer and the ones you added.
+        still: true
+        do:
+          - click: titlebar:preferences
+          - click: prefs:page:Assistant
+          - pause: 1500
+      - id: permissions
+        caption: Auto-allow model edits is the default. Files, saving and exporting still ask.
+        do:
+          - hover: prefs:ai_mode:edits
+          - callout: {target: prefs:ai_mode:edits, text: the default, ms: 2500}
+          - key: Escape
+      - id: open
+        caption: Ctrl+Shift+A opens the Assistant. Connect.
+        do:
+          - shortcut: Ctrl+Shift+A
+          - assistant: {connect: true}
+      - id: ask
+        caption: A question changes nothing. The agent measures and answers.
+        still: true
+        do:
+          - assistant: {send: "What is the volume of the part?"}
+          - assistant: {wait: done, timeout_s: 120}
+          - expect: {check: {pass: [connected, unchanged]}}
+    end:
+      expect: {check: {pass: [connected, answered, unchanged]}}

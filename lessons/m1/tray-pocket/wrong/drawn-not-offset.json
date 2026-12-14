@@ -1,0 +1,14 @@
+{"commands":[
+ {"command": "parameters.add", "params": {"name": "length", "expression": "80 mm"}},
+ {"command": "parameters.add", "params": {"name": "width", "expression": "60 mm"}},
+ {"command": "parameters.add", "params": {"name": "height", "expression": "10 mm"}},
+ {"command": "sketch.create", "params": {"plane": "XY", "name": "Base"}},
+ {"command": "sketch.draw.dimensioned", "params": {"command": "sketch.rectangle.center", "params": {"center": [0, 0], "corner": [40, 30]}, "dimensions": {"width": "length", "height": "width"}}},
+ {"command": "sketch.finish", "params": {}},
+ {"command": "solid.extrude", "params": {"distance": "height", "body_name": "Tray", "name": "Block"}},
+ {"command": "solid.fillet", "params": {"edges": [[40, 30, 5], [-40, 30, 5], [40, -30, 5], [-40, -30, 5]], "radius": "8 mm", "name": "Corners"}},
+ {"command": "sketch.create", "params": {"plane": {"face": [0, 0, 10]}, "name": "Pocket"}},
+ {"command": "sketch.rectangle.rounded", "params": {"p0": [-37, -27], "p1": [37, 27], "radius": 5}},
+ {"command": "sketch.finish", "params": {}},
+ {"command": "solid.extrude", "params": {"distance": 4, "operation": "cut", "direction": "negative", "profiles": [{"point": [0, 0]}], "name": "Pocket cut"}}
+]}

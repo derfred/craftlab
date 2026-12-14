@@ -1,0 +1,64 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: import-kept
+    label: The blank is still the Import feature
+    history: {count: {type: BaseFeature, equals: 1}}
+  - id: volume
+    label: Volume 48,493.23 mm³
+    volume: 48493.23
+    tol: 0.05%
+    derive: >-
+      blank 80·50·12 + π·15²·8 = 48000 + 5654.87 = 53654.87; bore π·8²·20 = 4021.24;
+      corner holes 4·π·2.75²·12 = 1140.40; 53654.87 − 4021.24 − 1140.40 = 48493.23
+  - id: size
+    label: Overall size 80 × 50 × 20 mm
+    bbox: [80, 50, 20]
+    tol: 0.01
+  - id: holes
+    label: A Ø16 bore on the axis and four Ø5.5 holes at (±32, ±17)
+    cylinders:
+      - {diameter: 16, axis: Z, at: [[0, 0]]}
+      - {diameter: 5.5, axis: Z, at: [[32, 17], [-32, 17], [32, -17], [-32, -17]]}
+    tol: 0.01
+    derive: corner centres at 40 − 8 = 32 and 25 − 8 = 17
+  - id: params
+    label: bore_d, hole_d and inset exist and drive the model
+    parameters: {required: [bore_d, hole_d, inset], must_drive: true}
+  - id: bigger-bore
+    label: "Change test: bore_d 16 → 20 mm"
+    change: {bore_d: 20 mm}
+    expect: {volume: 46231.28, tol: 0.05%, rebuild: clean}
+    derive: 53654.87 − π·10²·20 − 1140.40 = 53654.87 − 6283.19 − 1140.40 = 46231.28
+  - id: wider-inset
+    label: "Change test: inset 8 → 10 mm moves all four holes"
+    change: {inset: 10 mm}
+    expect:
+      rebuild: clean
+      volume: 48493.23
+      tol: 0.05%
+      cylinders:
+        - {diameter: 5.5, axis: Z, at: [[30, 15], [-30, 15], [30, -15], [-30, -15]]}
+    derive: 40 − 10 = 30, 25 − 10 = 15; the volume doesn't change
+advice:
+  - id: one-hole-pattern
+    when: {feature_absent: RectangularPatternFeature}
+    say: Four separate holes work, but one hole and a pattern keep the four in step with one inset.
+variants:
+  reviewer:
+    checks:
+      - id: review-clean
+        label: The review selects nothing on a correct design
+        answer: {selection: {features: []}}
+fixtures:
+  reference.json: {passes: all}
+  wrong/numbers-in-place.json: {passes: [bodies, import-kept, volume, size, holes], fails: [params, bigger-bore, wider-inset]}
+  wrong/blind-bore.json: {passes: [bodies, import-kept, size, holes, params], fails: [volume, wider-inset, bigger-bore]}
+stretch:
+  checks:
+    - id: chamfer-follows
+      label: "The bore chamfer survives bore_d = 20 mm"
+      change: {bore_d: 20 mm}
+      expect: {rebuild: clean, face_types: {cone: 1}}

@@ -1,0 +1,100 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: volume
+    label: Volume 45,818.66 mm³
+    volume: 45818.66
+    tol: 0.05%
+    derive: >-
+      measured from reference.json on 0.59.0, in five parts.
+      (1) Revolve, by hand: π·30²·90 + π·20/3·(30² + 30·13 + 13²) + π·13²·15
+      = 254469.00 + 30557.22 + 7963.94 = 292990.17 (measured 292990.17).
+      (2) Base round R6, by hand: area 6²·(1 − π/4) = 7.726 at its centroid radius
+      30 − 6·(10 − 3π)/(12 − 3π) = 28.660, so 2π·28.660·7.726 = 1391.20 (measured 1391.20).
+      (3) Shoulder round R15 between the cylinder and the cone, which turns 40.36° off it
+      (atan(17/20)): the round removes 15²·(tan(20.18°) − 0.3522) = 3.427 mm² of section, whose
+      centroid lies between r = 29 and 30, so 2π·(29 … 30)·3.427 = 624 … 646 (measured 634.35).
+      Solid: 290964.62.
+      (4) Shell 2 mm, measured 245290.23 removed, leaving 45674.38. Sanity: the outside
+      without the neck's top is 23956.5 mm², so the wall is at most 23956.5·2 = 47913 and,
+      the inside being smaller, more than 0.9 of that (43122).
+      (5) Emboss CRAFT 1 mm: measured +144.28. Sanity: five 10 mm capitals with strokes about
+      1.3 mm wide cover 100 to 200 mm².
+      Total 45818.66.
+    sanity: between 43200 and 48150
+  - id: size
+    label: Ø60 × 125 mm, the label standing 1 mm proud on +X
+    bbox: {min: [-30, -30, 0], max: [31, 30, 125]}
+    tol: 0.01
+    derive: body Ø60; 90 + 20 + 15 = 125; the emboss reaches 30 + 1 = 31 on +X and nothing else does
+  - id: open-neck
+    label: Hollow, open at the neck (Ø22 mouth)
+    holes: {diameter: 22, count: 1, through: true, centres: [[0, 0, ~]]}   # on the Z axis
+    tol: 0.05
+    derive: >-
+      inspect.holes on 0.59.0 reports the mouth as a through hole of 26 − 2·2 = 22 on the Z axis
+      (and the body's inside as a Ø56 "hole"; the check filters by diameter). Its reported entry
+      point is z = 125 for the reference but z = −99.23 for wrong/shell-first.json, so only the
+      axis is checked.
+  - id: mass
+    label: Glass, 114.55 g
+    mass: 114.55
+    material: Glass
+    tol: 0.1%
+    derive: 45818.66 mm³ · 2.50 g/cm³ = 114.55 g
+  - id: params
+    label: The six parameters exist and drive the model
+    parameters: {required: [body_d, body_h, shoulder_h, neck_d, neck_h, wall], must_drive: true}
+  - id: taller
+    label: "Change test: body_h 90 → 110 mm"
+    change: {body_h: 110 mm}
+    expect:
+      volume: 53107.16
+      tol: 0.05%
+      bbox: {min: [-30, -30, 0], max: [31, 30, 145]}
+      rebuild: clean
+    derive: 20 mm more of a 2 mm cylinder wall, π·(30² − 28²)·20 = 7288.50; 45818.66 + 7288.50 = 53107.16
+  - id: thicker-wall
+    label: "Change test: wall 2 → 3 mm"
+    change: {wall: 3 mm}
+    expect: {volume: 66994.86, tol: 0.05%, rebuild: clean}
+    derive: >-
+      measured from reference.json on 0.59.0. Sanity: 23956.5 mm²·3 = 71870 at most, more than
+      0.9 of it (64682), plus the 144 mm³ label.
+    sanity: between 64800 and 72050
+advice:
+  - id: debossed
+    when: {fails: size, passes: bodies}
+    say: >-
+      The label is cut in instead of raised (or missing): the bottle is 60 mm across in X, not 61. Use
+      Emboss, depth 1, outwards.
+  - id: shell-first
+    when: {fails: volume, passes: size}
+    say: >-
+      If the shape is right but the volume is a little off, check the order: the fillets go
+      before the Shell, so the inside follows them.
+fixtures:
+  reference.json: {passes: all}
+  wrong/debossed.json: {passes: [bodies, open-neck, params], fails: [volume, size, mass, taller, thicker-wall]}
+  wrong/shell-first.json: {passes: [bodies, size, open-neck, params], fails: [volume, mass, taller, thicker-wall]}   # measured 44788.36
+  wrong/not-shelled.json: {passes: [bodies, size], fails: [volume, open-neck, mass, params, taller, thicker-wall]}
+stretch:
+  checks:
+    - id: two-halves
+      label: Split into two bodies
+      body_count: 2
+    - id: halves-volume
+      label: Together still 45,818.66 mm³
+      volume: 45818.66
+      tol: 0.05%
+      derive: a split removes nothing (measured 22981.47 + 22837.19 = 45818.66 on 0.59.0; the +X half carries the 144.28 mm³ label)
+    - id: halves-glass
+      label: Both halves glass, 114.55 g together
+      mass: 114.55
+      material: Glass            # every body
+      tol: 0.1%
+      derive: 45818.66 · 2.50; the second half comes out of Split Body in Default and must be set again
+  fixtures:
+    stretch-reference.json: {passes: all}

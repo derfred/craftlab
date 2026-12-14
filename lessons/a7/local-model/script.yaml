@@ -1,0 +1,40 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+  - model_server: {kind: ollama, model: "gemma4"}    # provisional: the recorder needs a running server
+
+scenes:
+  demo:
+    start: blank
+    deterministic: false
+    intro: "A model on your own computer, connected to the Assistant, makes a 20 mm cube."
+    steps:
+      - id: add
+        caption: Preferences › AI › Add agent… › OpenAI-compatible API, preset Ollama.
+        still: true
+        do:
+          - click: home:settings
+          - click: prefs:page:AI           # handle name not verified
+          - click: prefs:ai_add
+          - choose: {Kind: OpenAI-compatible API, Preset: Ollama}
+          - fill: {Model: gemma4}
+          - click: dialog:Test
+          - wait: {for: idle, timeout_ms: 60000}
+          - ok
+      - id: connect
+        caption: In the Assistant, pick the endpoint and connect.
+        do:
+          - key: Escape
+          - shortcut: Ctrl+Shift+A
+          - click: agent_chat:switcher
+          - menu: {at: agent_chat:switcher, pick: Ollama}
+          - click: agent_chat:connect
+      - id: ask
+        caption: The model answers with tool calls. Each one is a card.
+        still: true
+        do:
+          - assistant: {send: "Make a 20 mm cube."}
+          - assistant: {wait: done, timeout_s: 300}
+          - view: iso
+    end:
+      expect: {check: {pass: [local-agent, one-body, cube, cube-size]}}

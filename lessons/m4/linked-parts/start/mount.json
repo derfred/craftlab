@@ -1,0 +1,5 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":120,"width":40,"height":10,"body_name":"Base","name":"Base"}},
+ {"command":"component.insert_design","params":{"path":"bracket.sc","translate":[10,10,10],"name":"Bracket"}},
+ {"command":"component.insert_design","params":{"path":"clip.sc","translate":[105,10,10],"name":"Clip"}}
+]}

@@ -1,0 +1,20 @@
+{"commands":[
+ {"command":"sketch.create","params":{"plane":"XZ","name":"Low line"}},
+ {"command":"sketch.line","params":{"points":[[-60,0],[-15,0]]}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"surface.extrude","params":{"sketch":"Low line","curves":["l1"],"distance":"40 mm","direction":"symmetric","name":"Low","body_name":"Low"}},
+ {"command":"sketch.create","params":{"plane":"XZ","name":"High curve"}},
+ {"command":"sketch.spline.fit_point","params":{"points":[[15,-25],[35,-32],[60,-34]]}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"surface.extrude","params":{"sketch":"High curve","curves":["s1"],"distance":"40 mm","direction":"symmetric","name":"High","body_name":"High"}},
+ {"command":"sketch.create","params":{"plane":"XZ","name":"Lip curve"}},
+ {"command":"sketch.spline.fit_point","params":{"points":[[63,-36],[75,-36],[90,-31]]}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"surface.extrude","params":{"sketch":"Lip curve","curves":["s1"],"distance":"40 mm","direction":"symmetric","name":"Lip","body_name":"Lip"}},
+ {"command":"parameters.add","params":{"name":"skin","expression":"1 mm"}},
+ {"command":"surface.blend","params":{"from":{"body":"Low","edges":[[-15,0,0]]},"to":{"body":"High","edges":[[15,0,25]]},"continuity":["g1","g1"],"stitch":true,"name":"Blend","body_name":"Ramp"}},
+ {"command":"surface.match","params":{"body":"Lip","target":"Ramp","edges":[[60,0,34]],"order":"g2","name":"Match lip"}},
+ {"command":"surface.stitch","params":{"bodies":["Ramp","Lip"],"name":"Join lip"}},
+ {"command":"surface.thicken","params":{"bodies":["Ramp"],"thickness":"skin","operation":"new","name":"Thicken"}},
+ {"command":"body.rename","params":{"body":"Body1","name":"Skin"}}
+]}

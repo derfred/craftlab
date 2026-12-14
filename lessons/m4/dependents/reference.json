@@ -1,0 +1,18 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"length","expression":"80 mm"}},
+ {"command":"parameters.add","params":{"name":"width","expression":"50 mm"}},
+ {"command":"parameters.add","params":{"name":"thickness","expression":"6 mm"}},
+ {"command":"solid.box","params":{"length":"length","width":"width","height":"thickness","body_name":"Plate","name":"Plate"}},
+ {"command":"solid.cylinder","params":{"diameter":16,"height":10,"base":["length - 20 mm","width / 2","thickness - 1 mm"],"operation":"join","name":"Boss"}},
+ {"command":"solid.fillet","params":{"edges":[[68,25,6]],"radius":2,"name":"BossFillet"}},
+ {"command":"sketch.create","params":{"plane":{"face":[60,25,15]},"name":"BoreSketch","project_edges":false}},
+ {"command":"sketch.circle.center","params":{"center":[61,24],"radius":3}},
+ {"command":"sketch.dimension","params":{"entities":["c1"],"type":"diameter","value":"6 mm"}},
+ {"command":"sketch.dimension","params":{"entities":["origin","c1.center"],"type":"horizontal","value":"length - 20 mm"}},
+ {"command":"sketch.dimension","params":{"entities":["origin","c1.center"],"type":"vertical","value":"width / 2"}},
+ {"command":"sketch.solve","params":{}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"solid.extrude","params":{"through_all":true,"operation":"cut","direction":"negative","name":"Bore"}},
+ {"command":"sketch.redefine","params":{"sketch":"BoreSketch","plane":{"face":[20,10,6]}}},
+ {"command":"timeline.delete","params":{"features":["BossFillet","Boss"]}}
+]}

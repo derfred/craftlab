@@ -1,0 +1,3 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":10,"width":20,"height":8,"body_name":"Clip","name":"Clip"}}
+]}

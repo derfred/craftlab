@@ -1,0 +1,51 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: bring this mount up to date with its parts, one of which has moved."
+    steps:
+      - id: marks
+        caption: The mount still shows the old 60 mm bracket, and the clip's file is no longer where the mount looks for it.
+        still: true
+        do:
+          - view: iso
+          - hover: {row: Bracket}
+          - pause: 1500
+          - hover: {row: Clip}
+          - pause: 1500
+      - id: update
+        caption: Right-click Bracket, Update Links. It reads bracket.sc again.
+        do:
+          - menu: {at: {row: Bracket}, pick: Update Links}
+          - wait: {for: idle}
+          - expect: {body_volumes: {Bracket: 9000}}
+      - id: relink
+        caption: Right-click Clip, Relink Source, and choose parts/clip.sc.
+        still: true
+        do:
+          - menu: {at: {row: Clip}, pick: Relink Source}
+          - file_dialog: {pick: parts/clip.sc}
+          - wait: {for: idle}
+      - id: clean
+        caption: Both links are current. Save the mount.
+        do:
+          - shortcut: Ctrl+S
+          - expect: {links: {all_found: true, none_changed: true}}
+    end:
+      expect: {check: pass}
+
+  hint-links:
+    start: start
+    steps:
+      - id: update
+        caption: Changed file → Update Links.
+        do:
+          - menu: {at: {row: Bracket}, pick: Update Links}
+      - id: relink
+        caption: Missing file → Relink Source.
+        do:
+          - menu: {at: {row: Clip}, pick: Relink Source}
+          - file_dialog: {pick: parts/clip.sc}

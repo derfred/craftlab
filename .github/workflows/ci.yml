@@ -11,6 +11,8 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  # The SolidCraft release lessons are built and checked with (the Dockerfile's too).
+  SOLIDCRAFT_VERSION: "0.60.2"
 
 jobs:
   # The shell on its own: no lessons are built here. The tests run on the test bundle
@@ -29,6 +31,26 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+
+  # The content: lint the lessons and build them into a bundle (docs/contract.md). The bundle is
+  # an artifact here; publishing it is the content pipeline's job, not CI's.
+  lessons:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: solidcraft-cli
+        # The binary itself, not the Python wrapper: the build calls it a few hundred times.
+        run: |
+          pipx install "solidcraft==${SOLIDCRAFT_VERSION}"
+          solidcraft install-cli
+          solidcraft-cli --version
+      - run: ruby tools/lint-lessons.rb
+      - run: node tools/build-lessons.mjs --version "ci-${GITHUB_SHA::12}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: content
+          path: build/content
 
   desktop:
     # craftlab desktop for each system. Unsigned for now (docs/shell.md, "Signing").

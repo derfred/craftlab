@@ -1,0 +1,58 @@
+units: mm
+# The end state is m3.l-bracket's reference part. The numbers are that lesson's, derived there.
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: volume
+    label: Volume 25,065.73 mm³ (all five edits)
+    volume: 25065.73
+    tol: 0.05%
+    derive: >-
+      as m3.l-bracket. From the start (26314.07): − outside bend 10²·(1 − π/4)·60 = 1287.61;
+      − second chamfer ½·8²·5 = 160; − wall hole Ø5 → Ø6.6 π·(3.3² − 2.5²)·5 = 72.88;
+      − two mirrored holes 2·π·3.3²·5 = 342.12; + gusset 3 → 5 mm (312.5 − 25·(1 − π/4))·2 = 614.27;
+      26314.07 − 1287.61 − 160 − 72.88 − 342.12 + 614.27 = 25065.73
+  - id: size
+    label: 60 × 50 × 40 mm
+    bbox: {min: [-30, 0, 0], max: [30, 50, 40]}
+    tol: 0.01
+  - id: holes
+    label: Four Ø6.6 holes at x = ±18
+    holes:
+      count: 4
+      diameter: 6.6
+      through: true
+      centres: [[18, ~, 28], [-18, ~, 28], [18, 38, ~], [-18, 38, ~]]
+    tol: 0.05
+    derive: edits 3 and 4; positions as m3.l-bracket
+  - id: faces
+    label: 20 faces (both bend rounds, both chamfers)
+    faces: 20
+    derive: as m3.l-bracket; the start has 16
+  - id: same-as-m3
+    label: The same part as the M3 bracket
+    compare: {with: reference, body: Bracket, max_deviation: 0.01}
+    derive: inspect.compare against the reference body built in a copy; no region beyond 0.01 mm
+advice:
+  - id: parameters-kept
+    # advice can't run a change test with its own expect (and the lesson says it isn't graded):
+    # the change kind as a condition, its expect inside the pattern, holds when the copy misses it
+    when: {change: {width: 80 mm, expect: {volume: {not: 33243.82}, tol: 0.05%}}}
+    say: >-
+      The shape is right, but at width = 80 mm it isn't the M3 bracket any more: an edit typed a
+      number where the agent should have used a parameter (or a mirror was replaced by a copy).
+      Ask the agent which values it typed.
+  - id: pills-used
+    when: {assistant_transcript: {user_messages: {without_pills: ">0"}}}
+    say: >-
+      Some of your messages named their targets in words. That worked, but try the same edit with
+      @ picks: it is faster to write and the agent doesn't have to search.
+  - id: coordinates-typed
+    when: {assistant_transcript: {user_messages: {matching: "\\[?-?\\d+(\\.\\d+)?\\s*,\\s*-?\\d+(\\.\\d+)?\\s*,\\s*-?\\d+"}}}
+    say: A message gave coordinates. A pill carries the place itself; leave the numbers out.
+fixtures:
+  reference.json: {passes: all}
+  start.json: {passes: [bodies, size], fails: [volume, holes, faces, same-as-m3]}
+  wrong/gusset-not-matched.json: {passes: [bodies, size, holes, faces], fails: [volume, same-as-m3]}
+  wrong/hole-not-resized.json: {passes: [bodies, size, faces], fails: [volume, holes, same-as-m3]}

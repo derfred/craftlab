@@ -1,0 +1,18 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"length","expression":"120 mm"}},
+ {"command":"parameters.add","params":{"name":"width","expression":"30 mm"}},
+ {"command":"parameters.add","params":{"name":"thickness","expression":"8 mm"}},
+ {"command":"parameters.add","params":{"name":"slot_len","expression":"20 mm"}},
+ {"command":"solid.box","params":{"length":"length","width":"width","height":"thickness","body_name":"Rail","name":"Bar"}},
+ {"command":"sketch.create","params":{"plane":"XY","offset":"thickness","name":"SlotSketch"}},
+ {"command":"sketch.draw.dimensioned","params":{"command":"sketch.slot.overall","params":{"p0":[10,15],"p1":[30,15],"width":6.5},"dimensions":{"length":"slot_len","width":"6.5 mm"}}},
+ {"command":"sketch.dimension","params":{"entities":["origin","p5"],"type":"horizontal","value":"20 mm"}},
+ {"command":"sketch.dimension","params":{"entities":["origin","a1.center"],"type":"vertical","value":"width / 2"}},
+ {"command":"sketch.dimension","params":{"entities":["origin","a2.center"],"type":"vertical","value":"width / 2"}},
+ {"command":"sketch.solve","params":{}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"solid.extrude","params":{"distance":"thickness","direction":"negative","operation":"cut","name":"Slot"}},
+ {"command":"timeline.copy","params":{"features":["SlotSketch","Slot"]}},
+ {"command":"timeline.paste","params":{}},
+ {"command":"parameters.change","params":{"name":"d13","expression":"length - 20 mm"}}
+]}

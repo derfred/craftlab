@@ -1,0 +1,66 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: a front edge that blends into the top without a kink in its reflections."
+    steps:
+      - id: zebra
+        caption: "Zebra Analysis (Inspect). Orbit slowly: the stripes bend sharply where the fillet meets the top."
+        still: true
+        do:
+          - view: iso
+          - open: inspect.zebra
+          - ok
+          - orbit: {yaw: 30, pitch: -10, over_ms: 3000}
+      - id: measure
+        caption: "Continuity Analysis on both seams: G1, the curvature jumps by 0.125 /mm, that is 1 / 8 mm."
+        still: true
+        do:
+          - open: inspect.continuity
+          - pick: {input: Edges, target: {edge: {body: Rest, at: [30, 8, 20]}}}
+          - pick: {input: Edges, target: {edge: {body: Rest, at: [30, 0, 12]}}}
+          - ok
+          - pause: 2500
+      - id: edit
+        caption: "Edit the fillet: Type, Curvature. The setback stays blend_r."
+        still: true
+        do:
+          - edit: FrontBlend
+          - choose: {Type: Curvature}
+          - ok
+          - wait: {for: idle}
+      - id: after
+        caption: Continuity again. G3 on both seams, no jump. The stripes run through.
+        still: true
+        do:
+          - open: inspect.continuity
+          - pick: {input: Edges, target: {edge: {body: Rest, at: [30, 8, 20]}}}
+          - pick: {input: Edges, target: {edge: {body: Rest, at: [30, 0, 12]}}}
+          - ok
+          - expect: {continuity: {body: Rest, edges_at: [[30, 8, 20], [30, 0, 12]], min_order: g2}}
+          - open: inspect.zebra
+          - ok
+          - orbit: {yaw: -30, pitch: 10, over_ms: 3000}
+    end:
+      expect: {check: pass}
+
+  hint-zebra:
+    start: start
+    steps:
+      - id: before
+        caption: A round fillet. The stripes kink at the seam.
+        do:
+          - view: iso
+          - open: inspect.zebra
+          - ok
+          - orbit: {yaw: 20, pitch: 0, over_ms: 2000}
+      - id: after
+        caption: Curvature type. The stripes bend smoothly.
+        do:
+          - edit: FrontBlend
+          - choose: {Type: Curvature}
+          - ok
+          - orbit: {yaw: -20, pitch: 0, over_ms: 2000}

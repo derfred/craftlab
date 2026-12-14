@@ -1,0 +1,133 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "knob_d",
+    "expression": "30 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "knob_h",
+    "expression": "15 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "groove",
+    "expression": "1 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ridges",
+    "expression": "24",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bore_d",
+    "expression": "6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bore_depth",
+    "expression": "10 mm"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "knob_d",
+    "height": "knob_h",
+    "operation": "new",
+    "name": "Knob",
+    "body_name": "Knob"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      15,
+      0,
+      15
+     ]
+    ],
+    "distance": 1,
+    "name": "Top chamfer"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "Groove profile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "knob_d/2 - groove",
+      0
+     ],
+     [
+      "knob_d/2 + groove",
+      "2*groove"
+     ],
+     [
+      "knob_d/2 + groove",
+      "-2*groove"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "Groove profile",
+    "distance": "knob_h",
+    "operation": "cut",
+    "name": "Groove"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "diameter": "bore_d",
+    "depth": "bore_depth",
+    "name": "Bore"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Knob"
+    ],
+    "material": "ABS Plastic"
+   }
+  }
+ ]
+}

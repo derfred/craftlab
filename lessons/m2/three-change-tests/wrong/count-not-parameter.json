@@ -1,0 +1,14 @@
+{"commands":[
+ {"command": "parameters.add", "params": {"name": "od", "expression": "80 mm", "comment": "outside diameter"}},
+ {"command": "parameters.add", "params": {"name": "bore_d", "expression": "30 mm", "comment": "bore diameter"}},
+ {"command": "parameters.add", "params": {"name": "t", "expression": "8 mm", "comment": "thickness"}},
+ {"command": "parameters.add", "params": {"name": "hole_d", "expression": "6.6 mm", "comment": "bolt hole diameter (M6 clearance)"}},
+ {"command": "parameters.add", "params": {"name": "bcd", "expression": "(od + bore_d) / 2", "comment": "bolt circle diameter, halfway between bore and rim"}},
+ {"command": "sketch.create", "params": {"plane": "XY", "name": "RingSketch"}},
+ {"command": "sketch.draw.dimensioned", "params": {"command": "sketch.circle.center", "params": {"center": [0, 0], "radius": 40}, "dimensions": {"diameter": "od"}}},
+ {"command": "sketch.draw.dimensioned", "params": {"command": "sketch.circle.center", "params": {"center": [0, 0], "radius": 15}, "dimensions": {"diameter": "bore_d"}}},
+ {"command": "sketch.finish", "params": {}},
+ {"command": "solid.extrude", "params": {"distance": "t", "name": "Ring", "body_name": "Flange"}},
+ {"command": "solid.hole", "params": {"position": ["bcd/2", 0, "t"], "diameter": "hole_d", "name": "BoltHole"}},
+ {"command": "solid.pattern.circular", "params": {"features": ["BoltHole"], "axis": "Z", "count": 4, "name": "BoltHoles"}}
+]}

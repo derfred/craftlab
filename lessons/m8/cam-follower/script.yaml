@@ -1,0 +1,100 @@
+# Written from the docs, not recorded. reference.json steps: 0-1 parameters, 2-4 bodies,
+# 5-10 components, 11 ground, 12-13 joints, 14 cam coupling, 15 study.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 12}       # parameters, bodies, components, frame grounded
+    intro: "Goal: an eccentric cam lifts a follower 2 × ecc per turn, and keeps doing so when ecc changes."
+    steps:
+      - id: camshaft
+        caption: "Revolute joint Camshaft: the cam on the frame, axis Y through (0, −5, 0)."
+        do:
+          - view: front
+          - open: joint.create
+          - choose: {Type: Revolute}
+          - pick: {input: Component 1, target: {face: {body: Plate, normal: +Y}, at: [0, -5, 0]}}
+          - pick: {input: Component 2, target: {world: [0, -5, 0]}}
+          - check: {Flip: true}
+          - fill: {Name: Camshaft}
+          - ok
+      - id: slide
+        caption: "Slider Follower slide: the rod moves along Z, −20 to 20 mm."
+        do:
+          - open: joint.create
+          - choose: {Type: Slider}
+          - pick: {input: Component 1, target: {world: [0, 4, 25]}}
+          - pick: {input: Component 2, target: {face: {body: Rod, normal: -Z}}}
+          - check: {Flip: true}
+          - fill: {Name: Follower slide, Min: -20, Max: 20}
+          - ok
+      - id: cam
+        caption: "Assemble › Cam: Camshaft drives Follower slide along the disc's outline."
+        still: true
+        do:
+          - open: joint.cam
+          - choose: {Cam joint: Camshaft, Follower joint: Follower slide, Follower: Knife}
+          - pick: {input: Profile, target: {edge: {body: Cam disc, at: [20, 0, 5]}}}
+          - ok
+          - expect: {check: {pass: [coupling]}}
+      - id: study
+        caption: A study turns the cam once; the plot shows the lift, 10 mm peak to peak.
+        still: true
+        do:
+          - open: motion.study
+          - fill: {Name: Cam turn, Steps: 36}
+          - click: dialog:keys:add
+          - choose: {Joint: Camshaft}
+          - fill: {Step 1: 0, Value 1: 0, Step 2: 36, Value 2: 360}
+          - ok
+          - open: motion.plot
+          - choose: {Study: Cam turn, Joints: Follower slide}
+          - pause: 2500
+          - cancel
+      - id: change
+        caption: ecc to 8 mm. The cam moves on its shaft; the lift becomes 16 mm.
+        do:
+          - open: parameters.change
+          - fill: {param:ecc: 8 mm}
+          - ok
+          - open: motion.plot
+          - choose: {Study: Cam turn, Joints: Follower slide}
+          - pause: 2500
+          - cancel
+      - id: back
+        caption: Back to 5 mm.
+        do:
+          - open: parameters.change
+          - fill: {param:ecc: 5 mm}
+          - ok
+    end:
+      expect: {check: pass}
+
+  hint-cam:
+    start: {reference_until: 14}       # joints made
+    steps:
+      - id: cam
+        caption: The cam joint, the follower joint, and one edge of the disc as the outline.
+        do:
+          - view: front
+          - open: joint.cam
+          - choose: {Cam joint: Camshaft, Follower joint: Follower slide}
+          - pick: {input: Profile, target: {edge: {body: Cam disc, at: [20, 0, 5]}}}
+          - ok
+      - id: drag
+        caption: Turn the cam by dragging it; the rod rides the outline.
+        do:
+          - drag: {from: {world: [0, 0, 25]}, to: {world: [20, 0, 5]}, via: {world: [14, 0, 19]}}
+
+  hint-plot:
+    start: reference
+    steps:
+      - id: plot
+        caption: Plot the study for the follower's value.
+        do:
+          - open: motion.plot
+          - choose: {Study: Cam turn, Joints: Follower slide}
+          - pause: 2500
+          - cancel

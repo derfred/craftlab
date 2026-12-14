@@ -1,0 +1,67 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: volume
+    label: Volume 7,573.80 mm³
+    volume: 7573.80
+    tol: 0.05%
+    derive: >-
+      outline 90·50 − 4·(8² − π·8²/4) = 4500 − 54.94 = 4445.06;
+      holes 2·π·4.5² + π·13² = 127.23 + 530.93 = 658.16; area 3786.90; × 2 mm = 7573.80
+  - id: size
+    label: 90 × 50 × 2 mm, centred on the origin
+    bbox: {min: [-45, -25, 0], max: [45, 25, 2]}
+    tol: 0.01
+  - id: holes
+    label: Seven cylindrical faces (four corners, three holes)
+    face_types: {cylinder: 7}
+  - id: constrained
+    label: The gasket's sketch is fully constrained
+    sketch: {of: features, dof: 0}
+  - id: profile
+    label: The extruded region is 3,786.90 mm² with three holes
+    sketch_profile: {of: features, area: 3786.90, holes: 3, tol: 0.05%}
+    derive: same area as in volume, before the extrude
+  - id: params
+    label: length, width, bolt_pitch and bore_d exist and drive the sketch
+    parameters: {required: [length, width, bolt_pitch, bore_d], must_drive: true}
+  - id: longer
+    label: "Change test: length 90 → 110 mm, growing both ways"
+    change: {length: 110 mm}
+    expect: {volume: 9573.80, bbox: {min: [-55, -25, 0], max: [55, 25, 2]}, tol: 0.05%, rebuild: clean}
+    derive: 7573.80 + 20·50·2 = 9573.80; the holes don't move, so the outline grows 10 mm each side
+  - id: bigger-bore
+    label: "Change test: bore_d 26 → 30 mm"
+    change: {bore_d: 30 mm}
+    expect: {volume: 7221.94, tol: 0.05%, rebuild: clean}
+    derive: 7573.80 − π·(15² − 13²)·2 = 7573.80 − 351.86 = 7221.94
+advice:
+  - id: inspect-sketch
+    when: {fails: constrained}
+    say: >-
+      The part is right, but its sketch can still move. Edit the sketch and open Inspect Sketch:
+      the points marked not fully constrained are the ones to tie down.
+  - id: centred
+    when: {fails: size, passes: volume}
+    say: The gasket has the right shape but isn't centred on the origin. Draw the outline from its centre.
+variants:
+  reviewer:
+    checks: [bodies, volume, size, constrained, params, longer]
+fixtures:
+  reference.json: {passes: all}
+  wrong/positions-not-constrained.json:
+    passes: [bodies, volume, size, holes, profile, longer, bigger-bore]
+    fails: [constrained, params]
+  wrong/drawn-from-the-corner.json:
+    passes: [bodies, volume, holes, constrained, profile, params, bigger-bore]
+    fails: [size, longer]
+stretch:
+  checks:
+    - id: stretch-pin
+      label: A fourth hole, and still fully constrained
+      face_types: {cylinder: 8}
+    - id: stretch-constrained
+      label: Still fully constrained
+      sketch: {of: features, dof: 0}

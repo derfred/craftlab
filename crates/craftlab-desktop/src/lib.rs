@@ -13,5 +13,5 @@ pub mod headless;
 pub mod progress;
 
 /// Where craftlab desktop gets its lessons unless `$CRAFTLAB_CONTENT_URL` says otherwise: the
-/// content the pipeline publishes to the cluster.
-pub const CONTENT_URL: &str = "https://craftlab.derfred.com/content";
+/// content the pipeline publishes to the cluster's S3 bucket `craftlab`, served as a website.
+pub const CONTENT_URL: &str = "https://craftlab.s3.derfred.com";

@@ -56,7 +56,8 @@ in the learner's browser, so a determined learner can read the reference.
 ## Where a bundle is published
 
 Under a base URL (`CRAFTLAB_CONTENT_URL`; for craftlab desktop by default
-`https://craftlab.derfred.com/content`):
+`https://craftlab.s3.derfred.com`, the bucket `craftlab` on the bugzoo cluster's S3, which serves
+it as a website, so the files come straight from the bucket):
 
 ```
 <base>/latest.json            {"version": "2026-12-20.1"}: the version the shells serve

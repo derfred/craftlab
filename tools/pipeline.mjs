@@ -236,12 +236,18 @@ function s3() {
   const c = { key: v('access-key-id'), secret: v('secret-access-key'), endpoint: v('endpoint').replace(/\/$/, ''), region: v('region'), bucket: v('bucket') };
   const url = (key) => `${c.endpoint}/${c.bucket}/${key.split('/').map(encodeURIComponent).join('/')}`;
   const curl = (key, extra) => spawnSync('curl', ['-sS', '-o', '/dev/null', '-w', '%{http_code}',
-    '--aws-sigv4', `aws:amz:${c.region}:s3`, '--user', `${c.key}:${c.secret}`, ...extra, url(key)], { encoding: 'utf8' });
+    '--aws-sigv4', `aws:amz:${c.region}:s3`, '--user', `${c.key}:${c.secret}`,
+    // Garage refuses a signed request without it (400), HEAD included.
+    '-H', 'x-amz-content-sha256: UNSIGNED-PAYLOAD', ...extra, url(key)], { encoding: 'utf8' });
   return {
     bucket: c.bucket,
-    exists: (key) => curl(key, ['-I']).stdout.trim() === '200',
+    exists: (key) => {
+      const code = curl(key, ['-I']).stdout.trim();
+      if (code !== '200' && code !== '404') throw new Error(`HEAD ${key}: HTTP ${code}`);
+      return code === '200';
+    },
     put: (key, file, type, cache) => {
-      const r = curl(key, ['-T', file, '-H', 'x-amz-content-sha256: UNSIGNED-PAYLOAD', '-H', `Content-Type: ${type}`, '-H', `Cache-Control: ${cache}`]);
+      const r = curl(key, ['-T', file, '-H', `Content-Type: ${type}`, '-H', `Cache-Control: ${cache}`]);
       if (r.stdout.trim() !== '200') throw new Error(`PUT ${key}: HTTP ${r.stdout.trim()} ${r.stderr.trim()}`);
     },
   };

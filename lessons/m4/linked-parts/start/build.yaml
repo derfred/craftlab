@@ -1,0 +1,9 @@
+# Provisional (see lesson.md, Format notes): a start made of several files, built in order into
+# one folder. Paths are relative to that folder. `open` is what "open the start file" opens.
+steps:
+  - {build: bracket-v1.json, save: bracket.sc}
+  - {build: clip.json, save: clip.sc}
+  - {build: mount.json, save: mount.sc}       # links bracket.sc and clip.sc as they are now
+  - {build: bracket-v2.json, save: bracket.sc} # the bracket changes after the mount was saved
+  - {move: clip.sc, to: parts/clip.sc}         # someone tidied the folder: the clip link breaks
+open: mount.sc

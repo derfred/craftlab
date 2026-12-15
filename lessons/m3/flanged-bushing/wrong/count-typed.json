@@ -1,0 +1,174 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "flange_d",
+    "expression": "50 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "flange_t",
+    "expression": "6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "shank_d",
+    "expression": "24 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "shank_l",
+    "expression": "30 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bore_d",
+    "expression": "16 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "pcd",
+    "expression": "38 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bolts",
+    "expression": "4",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "thread_l",
+    "expression": "20 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "Section"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "bore_d/2",
+      0
+     ],
+     [
+      "flange_d/2",
+      0
+     ],
+     [
+      "flange_d/2",
+      "flange_t"
+     ],
+     [
+      "shank_d/2",
+      "flange_t"
+     ],
+     [
+      "shank_d/2",
+      "flange_t + shank_l"
+     ],
+     [
+      "bore_d/2",
+      "flange_t + shank_l"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "Section",
+    "axis": "Z",
+    "name": "Bushing",
+    "body_name": "Bushing"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     "pcd/2",
+     0,
+     "flange_t"
+    ],
+    "diameter": 5.5,
+    "name": "Bolt hole"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "Bolt hole"
+    ],
+    "axis": "Z",
+    "count": 4,
+    "name": "Bolt circle"
+   }
+  },
+  {
+   "command": "solid.thread",
+   "params": {
+    "face": [
+     0,
+     12,
+     30
+    ],
+    "designation": "M24x1.5",
+    "length": "thread_l",
+    "name": "Thread"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Bushing"
+    ],
+    "material": "Brass"
+   }
+  }
+ ]
+}

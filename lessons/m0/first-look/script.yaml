@@ -1,0 +1,80 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:                             # the window tour, also step 4's link
+    start: blank                    # the start page, no design open
+    intro: "First look: open the Sample Plate and find your way round the window."
+    steps:
+      - id: start-page
+        caption: The start page. New, Open and Import on the left, samples below.
+        still: true
+        do:
+          - click: appbar:home              # the house on the title bar opens the start page
+          - hover: home:new
+          - callout: {target: home:sample:0, text: Samples, ms: 2000}
+      - id: open-sample
+        caption: Click the Sample Plate tile. It opens as an ordinary design.
+        do:
+          - click: home:sample:0
+          - wait: {for: idle, timeout_ms: 20000}
+          - expect: {body_count: 1}
+      - id: toolbar
+        caption: The toolbar. Commands sit in tabs, MODEL first.
+        still: true
+        do:
+          - callout: {target: "tab:MODEL", text: toolbar tabs, ms: 2000}
+      - id: browser
+        caption: The Browser lists what the design holds. One body, Plate.
+        do:
+          - callout: {target: row:Plate, text: the body, ms: 2000}
+      - id: history
+        caption: The History along the bottom. Each sketch and each feature is a step.
+        still: true
+        do:
+          - callout: {target: timeline:Base, text: first step, ms: 2000}
+          - callout: {target: history:back, text: step back and forward, ms: 2000}
+      - id: search
+        caption: Command search finds any command by name.
+        do:
+          - click: ribbon:search
+          - type: hole
+          - pause: 1500
+          - key: Escape
+      - id: orbit
+        caption: Right-drag orbits.
+        do:
+          - drag: {from: {world: [40, 25, 8]}, to: {world: [70, 10, 8]}, button: right}
+      - id: pan
+        caption: Middle-drag pans.
+        do:
+          - drag: {from: {world: [40, 25, 8]}, to: {world: [20, 35, 8]}, button: middle}
+      - id: zoom
+        caption: The wheel zooms at the pointer. Point at the boss first.
+        do:
+          - scroll: {at: {world: [40, 25, 22]}, delta: -300}
+      - id: home
+        caption: The house above the axis view goes back to Home.
+        still: true
+        do:
+          - click: axis_view:home
+    end:
+      expect: {check: {pass: [sample-open, one-body, plate-name, unchanged]}}
+
+  hint-navigate:
+    start: blank
+    steps:
+      - id: open
+        caption: On the start page (the house on the title bar), click the Sample Plate tile.
+        do:
+          - click: appbar:home
+          - click: home:sample:0
+          - wait: {for: idle, timeout_ms: 20000}
+      - id: turn
+        caption: Right-drag to orbit, middle-drag to pan, wheel to zoom, the house for Home.
+        do:
+          - drag: {from: {world: [40, 25, 8]}, to: {world: [70, 10, 8]}, button: right}
+          - drag: {from: {world: [40, 25, 8]}, to: {world: [20, 35, 8]}, button: middle}
+          - scroll: {at: {world: [40, 25, 22]}, delta: -300}
+          - click: axis_view:home

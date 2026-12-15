@@ -1,0 +1,57 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+  - prefs: {assistant_permission: ask}
+
+scenes:
+  demo:
+    start: start
+    deterministic: false
+    intro: "Goal: the Assistant reviews this motor mount and records what it finds in the design, without changing it."
+    steps:
+      - id: look
+        caption: A motor mount with three planted defects, and a few things that only look odd.
+        do:
+          - view: iso
+          - orbit: {yaw: 40, pitch: 0, over_ms: 2500}
+      - id: ask
+        caption: The review prompt asks for evidence and for the review convention, and forbids changes.
+        still: true
+        do:
+          - assistant: {send: prompt:0}
+      - id: work
+        caption: It inspects, sweeps and checks interference. Approve each call; none of them edits the model.
+        do:
+          - assistant: {approve: all}
+          - assistant: {wait: done, timeout_s: 600}
+      - id: findings
+        caption: Its findings are named selections in the browser, each with a note in the view.
+        still: true
+        do:
+          - click: {fold: Named Selections}
+          - click: {row: "finding 1: under-constrained-sketch"}
+          - pause: 2000
+      - id: judge
+        caption: Check each finding's evidence before handing it in.
+        do:
+          - view: fit
+          - pause: 2000
+    end:
+      expect: {check: pass}
+
+  hint-convention:
+    start: start
+    steps:
+      - id: select
+        caption: "Select the feature to fix in the timeline. Save Named Selection: \"finding 1: <kind>\"."
+        do:
+          - click: {timeline: TabSketch}
+          - open: {command: named_selection.save, via: search}
+          - type: "finding 1: under-constrained-sketch"
+          - key: Enter
+      - id: note
+        caption: "Inspect › Add Note at the place: \"finding 1: …\", what is wrong, and the fix."
+        do:
+          - menu: {at: {world: [50, 0, 13]}, pick: Add Note Here}
+          - type: "finding 1: TabSketch has 4 degrees of freedom; the tab comes loose at thickness 5 mm. Fix: dimension it."
+          - key: {key: Enter, ctrl: true}

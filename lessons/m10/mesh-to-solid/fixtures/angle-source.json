@@ -1,0 +1,7 @@
+{"commands":[
+ {"command":"sketch.create","params":{"plane":"XY","name":"Outline"}},
+ {"command":"sketch.line","params":{"points":[[0,0],[50,0],[50,8],[12,8],[12,30],[0,30]],"closed":true}},
+ {"command":"sketch.circle.center","params":{"center":[6,22],"radius":3}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"solid.extrude","params":{"distance":20,"name":"Angle","body_name":"Angle"}}
+]}

@@ -1,0 +1,84 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: give every side face of this moulded cover enough draft to leave the mould."
+    steps:
+      - id: analysis
+        caption: "Draft Analysis (Inspect): pull +Z, minimum 1°."
+        still: true
+        do:
+          - view: iso
+          - open: inspect.draft
+          - fill: {Angle: 1 deg}
+          - ok
+      - id: read
+        caption: The front face and the boss are shaded as too little. The other three sides are fine.
+        still: true
+        do:
+          - orbit: {yaw: 40, pitch: 0, over_ms: 2000}
+          - callout: {target: {face: {body: Cover, normal: -Y}}, text: "0°", ms: 2000}
+          - callout: {target: {face: {body: Cover, type: cylinder}}, text: "0°", ms: 2000}
+      - id: front
+        caption: "Draft (Modify): the front face, neutral plane XY, angle draft."
+        still: true
+        do:
+          - open: solid.draft
+          - pick: {input: Faces, target: {face: {body: Cover, normal: -Y}}}
+          - choose: {Neutral: XY}
+          - fill: {Angle: draft}
+          - ok
+      - id: boss
+        caption: "The boss: neutral plane at the cover's top, z = 20. The cylinder becomes a cone."
+        do:
+          - open: solid.draft
+          - pick: {input: Faces, target: {face: {body: Cover, type: cylinder}}}
+          - choose: {Neutral: Offset plane}
+          - fill: {Offset: 20 mm, Angle: draft}
+          - ok
+      - id: clean
+        caption: No face shaded as too little.
+        still: true
+        do:
+          - orbit: {yaw: -40, pitch: 0, over_ms: 2000}
+          - expect: {draft: {body: Cover, pull: [0, 0, 1], min_deg: 1.4, faces: sides}}
+      - id: test
+        caption: The test. draft 1.5° → 3°, and every side face follows.
+        do:
+          - open: parameters.change
+          - fill: {param:draft: 3 deg}
+          - ok
+          - wait: {for: idle}
+          - pause: 1500
+          - shortcut: Ctrl+Z
+          - open: inspect.draft
+          - check: {Clear: true}
+          - ok
+    end:
+      expect: {check: pass}
+
+  hint-analysis:
+    start: start
+    steps:
+      - id: on
+        caption: Draft Analysis shades each face against the pull direction.
+        do:
+          - open: inspect.draft
+          - fill: {Angle: 1 deg}
+          - ok
+          - orbit: {yaw: 60, pitch: 0, over_ms: 3000}
+
+  hint-boss:
+    start: {reference_until: 5}   # the start and the front face's draft
+    steps:
+      - id: boss
+        caption: Draft the boss about the top of the cover, so where it meets the cover doesn't move.
+        do:
+          - open: solid.draft
+          - pick: {input: Faces, target: {face: {body: Cover, type: cylinder}}}
+          - choose: {Neutral: Offset plane}
+          - fill: {Offset: 20 mm, Angle: draft}
+          - ok

@@ -1,0 +1,91 @@
+# Written from the docs, not recorded. reference.json steps: 0-3 bodies, 4-11 components,
+# 12 ground, 13-15 joints, 16-18 dynamics.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 13}       # bodies in components, Base grounded
+    intro: "Goal: a waist-shoulder-elbow arm with limits and dynamics, exported as URDF."
+    steps:
+      - id: waist
+        caption: "Waist: revolute about Z at the top of the base, −170 to 170 degrees."
+        do:
+          - view: iso
+          - open: joint.create
+          - choose: {Type: Revolute}
+          - pick: {input: Component 1, target: {face: {body: Base disc, normal: +Z}}}
+          - pick: {input: Component 2, target: {face: {body: Turret, normal: -Z}}}
+          - check: {Flip: true}
+          - fill: {Name: Waist, Min: -170, Max: 170}
+          - ok
+      - id: shoulder
+        caption: "Shoulder and elbow turn about Y: pick the point on the axis, then set the axis."
+        still: true
+        do:
+          - open: joint.create
+          - choose: {Type: Revolute}
+          - pick: {input: Component 1, target: {world: [0, 0, 60]}}
+          - pick: {input: Component 2, target: {world: [0, 0, 60]}}
+          - choose: {Axis: Y}
+          - check: {Flip: true}
+          - fill: {Name: Shoulder, Min: -90, Max: 90}
+          - ok
+          - open: joint.create
+          - choose: {Type: Revolute}
+          - pick: {input: Component 1, target: {world: [0, 0, 180]}}
+          - pick: {input: Component 2, target: {world: [0, 0, 180]}}
+          - choose: {Axis: Y}
+          - check: {Flip: true}
+          - fill: {Name: Elbow, Min: -135, Max: 135}
+          - ok
+      - id: reach
+        caption: Drag the forearm's tip. The drag solves all three joints at once.
+        still: true
+        do:
+          - drag: {from: {world: [92, 0, 180]}, to: {world: [60, 0, 120]}, via: {world: [90, 0, 150]}}
+          - pause: 1500
+          - shortcut: Ctrl+Z
+      - id: dynamics
+        caption: Joint Dynamics gives each joint the effort and speed a simulator will use.
+        do:
+          - menu: {at: row:Shoulder, pick: Joint Dynamics…}
+          - fill: {Effort: 20, Velocity: 1.5}
+          - ok
+          - menu: {at: row:Elbow, pick: Joint Dynamics…}
+          - fill: {Effort: 10, Velocity: 2}
+          - ok
+          - menu: {at: row:Waist, pick: Joint Dynamics…}
+          - fill: {Effort: 30, Velocity: 1}
+          - ok
+      - id: export
+        caption: File › Export › URDF. The meshes are written next to it.
+        still: true
+        do:
+          - open: file.export_urdf_options
+          - fill: {File name: arm.urdf}
+          - ok
+    end:
+      expect: {check: {pass: [components, volume, grounded, joints, chain, dynamics]}}   # artifact items run after the recording, on the exported file
+
+  hint-dynamics:
+    start: {reference_until: 16}
+    steps:
+      - id: open
+        caption: Right-click the joint in the Browser, Joint Dynamics.
+        do:
+          - menu: {at: row:Shoulder, pick: Joint Dynamics…}
+          - fill: {Effort: 20, Velocity: 1.5}
+          - ok
+
+  hint-export:
+    start: reference
+    steps:
+      - id: export
+        caption: The options say where the meshes go and whether links are written as mimic joints.
+        do:
+          - open: file.export_urdf_options
+          - pause: 1500
+          - fill: {File name: arm.urdf}
+          - ok

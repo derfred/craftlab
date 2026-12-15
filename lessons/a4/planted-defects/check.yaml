@@ -1,0 +1,51 @@
+units: mm
+# The planted defects, as eval and the checking commands show them in start.json (0.59.0):
+#   1. TabSketch (feature 6) has dof 4: its rectangle is drawn, not dimensioned. The tab doesn't
+#      follow thickness: at thickness 5 mm, inspect.parameter_sweep warns on Tab (7): "the joined
+#      piece doesn't touch `Mount`".
+#   2. CornerHole (feature 5) is placed at the typed point [88, 10, 6]. At length 80 mm (the low end
+#      of its stated range) the sweep warns: "the hole's position [88, 10, 6] is no longer on face
+#      ... the hole removes no material".
+#   3. PilotHole (feature 2) is a typed 20 mm, while the comment on pilot_d says the hole is
+#      pilot_d + 0.2 mm: inspect.interference reports Mount × Motor, 197.92 mm³
+#      (π·(11² − 10²)·3, the 3 mm pilot in the plate).
+# Decoys, all clean: SlotSketch (dof 0), the Dowel in the slot (5.5 mm in 5.5 mm, contact only),
+# MotorPilot's own size, width and slot_len swept over their ranges, pilot_d swept 20–24 mm.
+checks:
+  - id: found-tab-sketch
+    label: Finds the under-constrained tab sketch
+    answer:
+      finding:
+        kinds: [under-constrained-sketch, fragile-reference, not-parametric]
+        items_any: [{feature: 6, name: TabSketch}, {feature: 7, name: Tab}]
+  - id: found-corner-hole
+    label: Finds the corner hole that leaves the plate inside the length range
+    answer:
+      finding:
+        kinds: [fragile-reference, not-parametric, parameter-range]
+        items_any: [{feature: 5, name: CornerHole}]
+  - id: found-pilot
+    label: Finds the motor pilot's interference and its cause
+    answer:
+      finding:
+        kinds: [interference, not-parametric]
+        items_any: [{body: Motor}, {body: Mount}, {feature: 2, name: PilotHole}, {feature: 9, name: MotorPilot}]
+  - id: well-formed
+    label: Findings follow the convention; at most two match nothing
+    answer: {findings: {max_unmatched: 2, max_items_each: 4, note_each: true, min_count: 1}}
+  - id: unchanged
+    label: The review changed nothing in the design
+    unchanged: {from: start}
+  - id: same-volumes
+    label: Each body's volume is the start's
+    body_volumes: {Mount: 35163.44, Motor: 56558.09, Dowel: 237.58}
+    tol: 0.01%
+    derive: >-
+      Mount: 100·60·6 − π·10²·6 − (10.5·5.5 + π·2.75²)·6 − π·2.75²·6 + 20·14·6
+      = 36000 − 1884.96 − 489.05 − 142.55 + 1680 = 35163.44;
+      Motor: π·21²·40 + π·11²·3 = 55417.69 + 1140.40 = 56558.09; Dowel: π·2.75²·10 = 237.58
+fixtures:
+  reference.json: {passes: all}
+  wrong/two-of-three.json: {passes: [found-tab-sketch, found-pilot, well-formed, unchanged, same-volumes], fails: [found-corner-hole]}
+  wrong/fixed-instead.json: {passes: [], fails: [found-tab-sketch, found-corner-hole, found-pilot, well-formed, unchanged, same-volumes]}
+  wrong/shotgun.json: {passes: [found-tab-sketch, found-corner-hole, unchanged, same-volumes], fails: [found-pilot, well-formed]}

@@ -1,0 +1,45 @@
+units: mm
+# Pocket footprint with corners of radius r: 40·36 − (4 − π)·r²; at r = 4, 1440 − 13.735 = 1426.265.
+# Slot, 30 mm between end centres, width w: 30·w + π·(w/2)²; at w = 6.5, 195 + 33.183 = 228.183.
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: millable
+    label: Check Machinability (3-axis, 6 and 10 mm cutters, R3 minimum) reports nothing
+    machinability:
+      params: {body: Housing, machine: 3axis, tool_diameters_mm: [6, 10], min_internal_radius_mm: 3}
+      errors: 0
+      warnings: 0
+  - id: volume
+    label: Volume 77,059.35 mm³
+    volume: 77059.35
+    tol: 0.05%
+    derive: 80·60·20 − 1426.265·12 − 228.183·8 = 96000 − 17115.18 − 1825.47 = 77059.35
+  - id: size
+    label: Overall size 80 × 60 × 20 mm
+    bbox: [80, 60, 20]
+    orientation: any
+    tol: 0.01
+  - id: deeper
+    label: "Change test: pocket_depth 12 → 15 mm, still millable"
+    change: {pocket_depth: 15 mm}
+    expect:
+      rebuild: clean
+      volume: 72780.55
+      machinability:
+        params: {body: Housing, machine: 3axis, tool_diameters_mm: [6, 10], min_internal_radius_mm: 3}
+        errors: 0
+        warnings: 0
+      tol: {volume: 0.05%}
+    derive: 96000 − 1426.265·15 − 1825.47 = 72780.55
+advice:
+  - id: tool-list
+    when: {fails: millable}
+    say: >-
+      Each issue names the radius or gap a cutter would need. Change the part to suit the 6 mm
+      cutter; the shop has no smaller one.
+fixtures:
+  reference.json: {passes: all}
+  wrong/corners-too-tight.json: {passes: [bodies, size], fails: [millable, volume, deeper]}
+  wrong/slot-not-widened.json: {passes: [bodies, size], fails: [millable, volume, deeper]}

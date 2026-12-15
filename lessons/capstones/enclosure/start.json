@@ -1,0 +1,16 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"board_l","expression":"80 mm","comment":"board length (X)"}},
+ {"command":"parameters.add","params":{"name":"board_w","expression":"50 mm","comment":"board width (Y)"}},
+ {"command":"parameters.add","params":{"name":"board_t","expression":"1.6 mm"}},
+ {"command":"parameters.add","params":{"name":"hole_inset","expression":"3.5 mm","comment":"mounting hole centres from the board edges"}},
+ {"command":"parameters.add","params":{"name":"parts_h","expression":"12 mm","comment":"tallest part above the board's top face"}},
+ {"command":"solid.box","params":{"length":"board_l","width":"board_w","height":"board_t","center":[0,0,"board_t/2"],"body_name":"PCB","name":"PCB"}},
+ {"command":"solid.hole","params":{"position":["board_l/2 - hole_inset","board_w/2 - hole_inset","board_t"],"diameter":3.2,"name":"MountHole"}},
+ {"command":"solid.pattern.rectangular","params":{"features":["MountHole"],"dir1":[-1,0,0],"count1":2,"spacing1":"board_l - 2*hole_inset","dir2":[0,-1,0],"count2":2,"spacing2":"board_w - 2*hole_inset","name":"MountHoles"}},
+ {"command":"solid.box","params":{"length":8,"width":12,"height":4.5,"center":["board_l/2 - 3 mm",0,"board_t + 2.25 mm"],"operation":"new","body_name":"USB","name":"USB"}},
+ {"command":"solid.box","params":{"length":"parts_h + 3 mm","width":"board_w - 20 mm","height":"parts_h","center":[-10,0,"board_t + parts_h/2"],"operation":"new","body_name":"Parts","name":"Parts"}},
+ {"command":"solid.box","params":{"length":15,"width":14,"height":7,"center":["board_l/2 + 8.5 mm",0,"board_t + 2.25 mm"],"operation":"new","body_name":"USB access","name":"USB access"}},
+ {"command":"component.create","params":{"name":"Board","parent":"root","activate":false}},
+ {"command":"component.move_bodies","params":{"bodies":["PCB","USB","Parts","USB access"],"component":"Board"}},
+ {"command":"occurrence.ground","params":{"occurrence":"Board:1","grounded":true}}
+]}

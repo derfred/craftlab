@@ -1,0 +1,60 @@
+units: mm                      # angles in deg; the URDF's m and rad are converted
+checks:
+  - id: components
+    label: Base, Turret, Upper arm and Forearm components
+    components: {required: [Base, Turret, Upper arm, Forearm]}
+  - id: volume
+    label: "Total volume 252,670.78 mm³"
+    volume: 252670.78
+    tol: 0.1%
+    derive: "π·40²·20 = 100530.96; π·25²·40 = 78539.82; 20·20·120 = 48000; 100·16·16 = 25600; sum 252670.78"
+  - id: grounded
+    label: Base is grounded, and nothing else
+    grounded: {exactly: [Base:1]}
+  - id: joints
+    label: Waist, Shoulder and Elbow are revolute, with their limits
+    joints:
+      - {name: Waist, type: revolute, limits: [[-170, 170]]}
+      - {name: Shoulder, type: revolute, limits: [[-90, 90]]}
+      - {name: Elbow, type: revolute, limits: [[-135, 135]]}
+    tol: 0.5
+  - id: chain
+    label: An open chain, one more degree of freedom per link
+    dof: {"Turret:1": 1, "Upper arm:1": 2, "Forearm:1": 3}
+    derive: joint.list counts each occurrence's freedom relative to the ground, through the chain
+  - id: dynamics
+    label: Each joint has its effort and velocity
+    joints:
+      - {name: Waist, effort: 30, velocity: 1}
+      - {name: Shoulder, effort: 20, velocity: 1.5}
+      - {name: Elbow, effort: 10, velocity: 2}
+  - id: urdf-file
+    label: arm.urdf is handed in with its four meshes
+    artifact: {as: urdf, file: arm.urdf}
+    expect: {links: 5, meshes_present: 4}
+    derive: base_link plus one link per component; one STL per link with bodies
+  - id: urdf-joints
+    label: The URDF's joints are where the design's are
+    artifact: {as: urdf, file: arm.urdf}
+    expect:
+      joints:
+        - {name: Base_fixed, type: fixed, at: [0, 0, 0]}
+        - {name: Waist, type: revolute, at: [0, 0, 20], axis: [0, 0, 1], limits: [-170, 170], effort: 30, velocity: 1}
+        - {name: Shoulder, type: revolute, at: [0, 0, 60], axis: [0, 1, 0], limits: [-90, 90], effort: 20, velocity: 1.5}
+        - {name: Elbow, type: revolute, at: [0, 0, 180], axis: [0, 1, 0], limits: [-135, 135], effort: 10, velocity: 2}
+    tol: 0.01
+    derive: >-
+      The joints' points and axes from the spec, at zero. The checker composes each joint's
+      origin (xyz, rpy) down the tree from base_link and turns its axis into world coordinates;
+      the reference's export gives exactly these (limits ±2.96706, ±1.57080, ±2.35619 rad).
+advice:
+  - id: continuous
+    when: {fails: urdf-joints, passes: urdf-file}
+    say: >-
+      A joint without limits is written as continuous, and one without dynamics gets effort 1000
+      and velocity 10. Set both on every joint, then export again.
+fixtures:
+  reference.json: {passes: all}
+  wrong/elbow-axis-z-no-limits.json: {passes: [components, volume, grounded, chain, dynamics, urdf-file], fails: [joints, urdf-joints]}
+  wrong/no-dynamics.json: {passes: [components, volume, grounded, joints, chain, urdf-file], fails: [dynamics, urdf-joints]}
+  # artifact items run on the file that `solidcraft-cli run <fixture> --out arm.urdf` writes

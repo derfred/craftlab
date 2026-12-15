@@ -1,0 +1,19 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"length","expression":"80 mm"}},
+ {"command":"parameters.add","params":{"name":"width","expression":"50 mm"}},
+ {"command":"parameters.add","params":{"name":"thickness","expression":"6 mm"}},
+ {"command":"solid.box","params":{"length":"length","width":"width","height":"thickness","body_name":"Plate","name":"Plate"}},
+ {"command":"sketch.create","params":{"plane":"XY","offset":"thickness","name":"PocketSketch"}},
+ {"command":"sketch.draw.dimensioned","params":{"command":"sketch.rectangle.center","params":{"center":[40,25],"corner":[55,35]},"dimensions":{"width":"30 mm","height":"20 mm"}}},
+ {"command":"sketch.dimension","params":{"entities":["origin","p5"],"type":"horizontal","value":"length / 2"}},
+ {"command":"sketch.dimension","params":{"entities":["origin","p5"],"type":"vertical","value":"width / 2"}},
+ {"command":"sketch.solve","params":{}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"solid.extrude","params":{"distance":"thickness - 3 mm","direction":"negative","operation":"cut","name":"Pocket"}},
+ {"command":"solid.fillet","params":{"edges":[[40,15,6],[40,35,6],[25,25,6],[55,25,6]],"radius":1,"tangent_chain":false,"name":"PocketRim"}},
+ {"command":"solid.hole","params":{"position":["10 mm","width / 2","thickness"],"diameter":8,"name":"HoleLeft"}},
+ {"command":"solid.hole","params":{"position":["length - 10 mm","width / 2","thickness"],"diameter":8,"name":"HoleRight"}},
+ {"command":"parameters.comment","params":{"name":"length","comment":"range: 79 to 81 mm"}},
+ {"command":"parameters.comment","params":{"name":"width","comment":"range: 49 to 51 mm"}},
+ {"command":"parameters.comment","params":{"name":"thickness","comment":"range: 6 to 6 mm"}}
+]}

@@ -1,0 +1,39 @@
+# Most of this lesson happens in a terminal. `terminal:` actions are provisional: the recorder
+# shows a terminal pane beside the app, types the command visibly and waits for it to exit.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+  - terminal: {cwd: "{tmp}/flange", shell: bash}     # provisional
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: the flange as a script, rebuilt at another size from a terminal."
+    steps:
+      - id: export
+        caption: The History's menu, Export Command Script.
+        still: true
+        do:
+          - open: timeline.export_script
+          - wait: {for: dialog}
+          - fill: {dialog:file_name: flange.json}     # (guess) the save dialog's name field
+          - ok
+      - id: eval
+        caption: "In a terminal, eval replays the script and measures it: no window."
+        still: true
+        do:
+          - terminal: {type: "solidcraft-cli eval flange.json --quiet --json-out m.json && jq .total.volume_mm3 m.json", expect_output: "33462.7"}
+      - id: param
+        caption: "--param changes a parameter before the features replay."
+        do:
+          - terminal: {type: "solidcraft-cli run flange.json --param od=100mm --out flange-od100.step", expect_exit: 0}
+      - id: sweep
+        caption: "A sweep of bore_d: every value rebuilds, so it reports nothing …"
+        still: true
+        do:
+          - terminal: {type: "solidcraft-cli run flange.json --save flange.sc --quiet && solidcraft-cli exec --in flange.sc inspect.parameter_sweep '{\"parameter\":\"bore_d\",\"from\":30,\"to\":80,\"steps\":10}' | jq .summary", expect_output: "\"failed\": 0"}
+      - id: measure
+        caption: "… but at 70 mm the holes cut the ring into four. Measure, don't only rebuild."
+        still: true
+        do:
+          - terminal: {type: "solidcraft-cli eval flange.sc --param bore_d=70mm --quiet --json-out m.json && jq .body_count m.json", expect_output: "4"}

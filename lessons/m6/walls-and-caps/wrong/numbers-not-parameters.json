@@ -1,0 +1,12 @@
+{"commands":[
+ {"command":"sketch.create","params":{"plane":"XY","name":"Outline"}},
+ {"command":"sketch.rectangle.rounded","params":{"p0":[-30,-20],"p1":[30,20],"radius":8}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"surface.extrude","params":{"sketch":"Outline","distance":30,"name":"Walls","body_name":"Block"}},
+ {"command":"surface.patch","params":{"sketch":"Outline","name":"Bottom","body_name":"Bottom"}},
+ {"command":"sketch.create","params":{"plane":"XY","offset":"30 mm","name":"Lid outline"}},
+ {"command":"sketch.rectangle.rounded","params":{"p0":[-30,-20],"p1":[30,20],"radius":8}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"surface.patch","params":{"sketch":"Lid outline","name":"Top","body_name":"Top"}},
+ {"command":"surface.stitch","params":{"bodies":["Block","Bottom","Top"],"name":"Close"}}
+]}

@@ -1,0 +1,40 @@
+units: mm
+checks:
+  - id: part-unchanged
+    label: The bracket is as given (25,065.73 mm³)
+    volume: 25065.73
+    tol: 0.1%
+    derive: the hand arithmetic in m3.l-bracket's check.yaml (25500 + 321.90 − 1287.61 + 1535.67 − 684.25 − 320)
+  - id: check-clean
+    label: Check Drawing finds nothing
+    drawing_check: {drawing: Bracket drawing}
+    expect: {findings: 0}
+  - id: datums
+    label: Datum features A and B
+    gdt: {drawing: Bracket drawing, read: datums}     # provisional kind, see lesson Format notes
+    expect: {letters: {exactly: [A, B]}}
+  - id: flatness
+    label: Flatness 0.05 on the base, no datum
+    gdt: {drawing: Bracket drawing, read: frames}
+    expect: {includes: [{characteristic: flatness, tolerance_mm: 0.05, datums: []}]}
+    tol: 0.001
+    derive: from the spec table
+  - id: perpendicularity
+    label: Perpendicularity 0.1 to A on the upright
+    gdt: {drawing: Bracket drawing, read: frames}
+    expect: {includes: [{characteristic: perpendicularity, tolerance_mm: 0.1, datums: [A]}]}
+    tol: 0.001
+    derive: from the spec table
+advice:
+  - id: frames-first
+    when: {fails: datums}
+    say: >-
+      Add the datum features before the frames: a frame can only name a letter that is already on
+      the drawing, and SolidCraft refuses it otherwise.
+  - id: tolerance
+    when: {fails: perpendicularity, passes: datums}
+    say: Open the frame (double-click it) and compare the tolerance and the datum letter with the spec table.
+fixtures:
+  reference.json: {passes: all}
+  wrong/datums-only.json: {passes: [part-unchanged, check-clean, datums], fails: [flatness, perpendicularity]}
+  wrong/loose-and-no-flatness.json: {passes: [part-unchanged, check-clean, datums], fails: [flatness, perpendicularity]}

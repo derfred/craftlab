@@ -37,6 +37,14 @@ A lesson's **id** is `<module>.<slug>`, e.g. `m3.l-bracket`; capstones are `cap.
 and check ids never change once published: progress (browser storage on the web, a local file on
 the desktop) is keyed by them. Reordering happens in `curriculum.yaml` only.
 
+The shells don't read these folders. `node tools/build-lessons.mjs --version V` builds them into a
+content bundle in `build/content/`: per lesson a `lesson.json`, the page, `check.json`, the built
+start and reference designs and the media, plus the manifest `content.json`. The bundle holds no
+code (the engine's page renders every lesson) and is not in git: the content pipeline publishes it
+and the shells fetch it ([contract.md](contract.md)). The build fails on what the linter would
+call an error in the front matter, and lists what it couldn't build (a design the CLI refused) in
+the lesson's `problems`. To try a bundle: `cargo run -p craftlab-web -- --lessons-dir build/content`.
+
 ## `curriculum.yaml`
 
 ```yaml

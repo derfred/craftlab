@@ -1,0 +1,70 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: copy this slot to the other end of the rail, and make the copy follow the rail's length."
+    steps:
+      - id: select
+        caption: Select SlotSketch and Slot in the timeline. Right-click, Copy Features.
+        do:
+          - view: top
+          - click: {timeline: SlotSketch}
+          - click: {timeline: Slot, with: [shift]}
+          - menu: {at: {timeline: Slot}, pick: Copy Features}
+      - id: paste
+        caption: Right-click again, Paste Features. The copy lands on top of the original.
+        still: true
+        do:
+          - menu: {at: {timeline: Slot}, pick: Paste Features}
+          - wait: {for: idle}
+          - callout: {target: {timeline: SlotSketch (2)}, text: "an independent copy", ms: 2500}
+      - id: edit
+        caption: "Edit the copy's sketch. The slot_len and width / 2 dimensions came along as expressions; the 20 mm is a number."
+        still: true
+        do:
+          - edit: SlotSketch (2)
+          - callout: {target: {dimension: d13}, text: "20 mm", ms: 2000}
+      - id: retype
+        caption: Make it length - 20 mm.
+        do:
+          - click: {dimension: d13, double: true}
+          - key: {key: a, ctrl: true}
+          - type: length - 20 mm
+          - key: Enter
+          - click: toolbar:sketch.finish
+          - wait: {for: idle}
+          - expect: {face_types: {cylinder: 4}}
+      - id: test
+        caption: The test. length 120 → 160 mm, and both slots stay 20 mm from their ends.
+        do:
+          - open: parameters.change
+          - fill: {param:length: 160 mm}
+          - ok
+          - wait: {for: idle}
+          - view: fit
+          - pause: 1500
+          - shortcut: Ctrl+Z
+    end:
+      expect: {check: pass}
+
+  hint-paste:
+    start: start
+    steps:
+      - id: copy
+        caption: Copy Features, then Paste Features, from the timeline's menu.
+        do:
+          - click: {timeline: SlotSketch}
+          - click: {timeline: Slot, with: [shift]}
+          - menu: {at: {timeline: Slot}, pick: Copy Features}
+          - menu: {at: {timeline: Slot}, pick: Paste Features}
+      - id: retype
+        caption: In the copy's sketch, the slot's position becomes length - 20 mm.
+        do:
+          - edit: SlotSketch (2)
+          - click: {dimension: d13, double: true}
+          - key: {key: a, ctrl: true}
+          - type: length - 20 mm
+          - key: Enter

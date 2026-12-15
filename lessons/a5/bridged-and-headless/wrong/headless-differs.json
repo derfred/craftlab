@@ -1,0 +1,14 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"length","expression":"60 mm"}},
+ {"command":"parameters.add","params":{"name":"width","expression":"30 mm"}},
+ {"command":"parameters.add","params":{"name":"base_t","expression":"10 mm"}},
+ {"command":"parameters.add","params":{"name":"axis_h","expression":"20 mm"}},
+ {"command":"parameters.add","params":{"name":"boss_d","expression":"28 mm"}},
+ {"command":"parameters.add","params":{"name":"bore_d","expression":"18 mm"}},
+ {"command":"parameters.add","params":{"name":"bolt_pitch","expression":"46 mm"}},
+ {"command":"solid.box","params":{"length":"length","width":"width","height":"base_t","center":[0,0,"base_t/2"],"body_name":"Block","name":"Base"}},
+ {"command":"solid.cylinder","params":{"diameter":"boss_d","height":"width","base":[0,"-width/2","axis_h"],"axis":"Y","operation":"join","name":"Boss"}},
+ {"command":"solid.cylinder","params":{"diameter":"bore_d","height":"width","base":[0,"-width/2","axis_h"],"axis":"Y","operation":"cut","name":"Bore"}},
+ {"command":"solid.hole","params":{"position":["bolt_pitch/2",0,"base_t"],"diameter":6.6,"name":"BoltHole"}},
+ {"command":"solid.mirror","params":{"features":["BoltHole"],"plane":"YZ","name":"BoltHoles"}}
+]}

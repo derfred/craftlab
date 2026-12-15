@@ -1,0 +1,57 @@
+# Written from the docs, not recorded. Render workspace handles (dialog field names, the
+# setup list) are assumed.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: a coloured bracket, a saved Catalogue shot at 800 × 600, and its PNG."
+    steps:
+      - id: look
+        caption: Appearance overrides the look only; the mass still comes from aluminium.
+        do:
+          - click: {body: Bracket}
+          - open: appearance.assign
+          - fill: {Color: "#2f5f9e", Metallic: "0", Roughness: "0.4"}
+          - ok
+      - id: camera
+        caption: Turn the view to look into the L from the front, three-quarters.
+        do:
+          - view: {yaw: 2.3, pitch: 0.45, distance: 220, target: [0, 25, 20]}
+      - id: setup
+        caption: Save the shot as a render setup, with its size.
+        still: true
+        do:
+          - open: render.settings.set
+          - fill: {Name: Catalogue, Width: "800", Height: "600"}
+          - check: {Use current view: true}
+          - ok
+      - id: render
+        caption: Render from the setup. Preview mode takes seconds.
+        still: true
+        do:
+          - open: render.start
+          - choose: {Setup: Catalogue}
+          - ok
+          - pause: 2500
+      - id: save
+        caption: Export Render Image saves the PNG.
+        do:
+          - open: render.export
+          - ok
+    end:
+      expect: {check: {pass: [part-unchanged, look, setup]}}
+
+  hint-setup:
+    start: {reference_until: 25}       # the appearance set, no setup yet
+    steps:
+      - id: setup
+        caption: Frame the view, then Render Setup saves it under a name.
+        do:
+          - view: {yaw: 2.3, pitch: 0.45, distance: 220, target: [0, 25, 20]}
+          - open: render.settings.set
+          - fill: {Name: Catalogue, Width: "800", Height: "600"}
+          - check: {Use current view: true}
+          - ok

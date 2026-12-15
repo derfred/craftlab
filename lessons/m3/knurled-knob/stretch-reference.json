@@ -1,0 +1,132 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "knob_d",
+    "expression": "30 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "knob_h",
+    "expression": "15 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "groove",
+    "expression": "1 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ridges",
+    "expression": "24",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bore_d",
+    "expression": "6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bore_depth",
+    "expression": "10 mm"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "knob_d",
+    "height": "knob_h",
+    "operation": "new",
+    "name": "Knob",
+    "body_name": "Knob"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      15,
+      0,
+      15
+     ]
+    ],
+    "distance": 1,
+    "name": "Top chamfer"
+   }
+  },
+  {
+   "command": "solid.coil",
+   "params": {
+    "diameter": "knob_d",
+    "height": "knob_h",
+    "pitch": "80 mm",
+    "section": "triangle",
+    "section_size": 1.6,
+    "section_position": "center",
+    "operation": "cut",
+    "name": "Right groove"
+   }
+  },
+  {
+   "command": "solid.coil",
+   "params": {
+    "diameter": "knob_d",
+    "height": "knob_h",
+    "pitch": "80 mm",
+    "section": "triangle",
+    "section_size": 1.6,
+    "section_position": "center",
+    "clockwise": true,
+    "operation": "cut",
+    "name": "Left groove"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "Right groove",
+     "Left groove"
+    ],
+    "axis": "Z",
+    "count": "ridges",
+    "name": "Diamond knurl"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "diameter": "bore_d",
+    "depth": "bore_depth",
+    "name": "Bore"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Knob"
+    ],
+    "material": "ABS Plastic"
+   }
+  }
+ ]
+}

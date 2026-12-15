@@ -1,0 +1,60 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 7}    # the parameters and the finished plate, built offscreen
+    intro: "Goal: insert a linked fan and keep it seated on the plate when the plate changes."
+    steps:
+      - id: insert
+        caption: Insert Design (Insert tab), fan40.sc. It comes in as a linked component.
+        still: true
+        do:
+          - view: iso
+          - open: component.insert_design
+          - file_dialog: {path: fan40.sc}          # provisional action
+          - wait: {for: idle, timeout_ms: 20000}
+          - callout: {target: "row:Fan40", text: linked, ms: 2000}
+      - id: unground
+        caption: The first part placed is grounded. Unground it in the Browser.
+        do:
+          - menu: {at: "row:Fan40:1", pick: Unground}
+      - id: move
+        caption: "Move it up by plate_t, typed as the parameter's name."
+        still: true
+        do:
+          - menu: {at: "row:Fan40:1", pick: Move}
+          - fill: {Z: plate_t}
+          - ok
+          - expect: {check: {pass: [seated, lined-up, no-overlap]}}
+      - id: test
+        caption: The test. plate_t = 6 mm, and the fan rides up with the top face.
+        still: true
+        do:
+          - open: parameters.change
+          - fill: {param:plate_t: 6 mm}
+          - ok
+          - view: front
+          - pause: 1500
+          - open: parameters.change
+          - fill: {param:plate_t: 4 mm}
+          - ok
+          - view: iso
+    end:
+      expect: {check: pass}
+
+  hint-place:
+    start: {reference_until: 8}    # plate and inserted fan, offscreen
+    steps:
+      - id: unground
+        caption: Unground first, or Move is refused.
+        do:
+          - menu: {at: "row:Fan40:1", pick: Unground}
+      - id: move
+        caption: In Move, Z takes an expression. A number here would stay 4 mm for ever.
+        do:
+          - menu: {at: "row:Fan40:1", pick: Move}
+          - fill: {Z: plate_t}
+          - callout: {target: "dialog:Z", text: "plate_t, not 4", ms: 2500}
+          - ok

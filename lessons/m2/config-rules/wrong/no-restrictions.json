@@ -1,0 +1,23 @@
+{"commands":[
+ {"command": "parameters.add", "params": {"name": "d", "expression": "6 mm", "comment": "nominal (shank) diameter"}},
+ {"command": "parameters.add", "params": {"name": "L", "expression": "20 mm", "comment": "shank length, under the head"}},
+ {"command": "parameters.add", "params": {"name": "s", "expression": "10 mm", "comment": "head width across flats"}},
+ {"command": "parameters.add", "params": {"name": "k", "expression": "4 mm", "comment": "head height"}},
+ {"command": "sketch.create", "params": {"plane": "XY", "name": "HeadSketch"}},
+ {"command": "sketch.polygon.circumscribed", "params": {"center": [0, 0], "diameter": "s", "sides": 6}},
+ {"command": "sketch.finish", "params": {}},
+ {"command": "solid.extrude", "params": {"distance": "k", "name": "Head", "body_name": "Bolt"}},
+ {"command": "sketch.create", "params": {"plane": "XY", "name": "ShankSketch"}},
+ {"command": "sketch.draw.dimensioned", "params": {"command": "sketch.circle.center", "params": {"center": [0, 0], "radius": 3}, "dimensions": {"diameter": "d"}}},
+ {"command": "sketch.finish", "params": {}},
+ {"command": "solid.extrude", "params": {"distance": "L", "direction": "negative", "operation": "join", "name": "Shank"}},
+ {"command": "material.assign", "params": {"bodies": ["Bolt"], "material": "Steel"}},
+ {"command": "config.configure", "params": {"params": ["d", "L", "s", "k"]}},
+ {"command": "config.row", "params": {"name": "Default", "rename": "M6x20"}},
+ {"command": "config.row", "params": {"name": "M5x16", "values": {"d": "5 mm", "L": "16 mm", "s": "8 mm", "k": "3.5 mm"}}},
+ {"command": "config.row", "params": {"name": "M6x30", "from": "M6x20", "values": {"L": "30 mm"}}},
+ {"command": "config.row", "params": {"name": "M8x25", "values": {"d": "8 mm", "L": "25 mm", "s": "13 mm", "k": "5.3 mm"}}},
+ {"command": "config.row", "params": {"name": "M5x16", "index": 0}},
+ {"command": "config.activate", "params": {"row": "M6x20"}},
+ {"command": "config.rule", "params": {"rules": [{"id": "m5-head", "name": "M5 head", "condition": {"type": "parameter", "parameter": "d", "operator": "eq", "expression": "5 mm"}, "effect": {"type": "drive_parameter", "parameter": "s", "expression": "8 mm"}}, {"id": "m6-head", "name": "M6 head", "condition": {"type": "parameter", "parameter": "d", "operator": "eq", "expression": "6 mm"}, "effect": {"type": "drive_parameter", "parameter": "s", "expression": "10 mm"}}, {"id": "m8-head", "name": "M8 head", "condition": {"type": "parameter", "parameter": "d", "operator": "eq", "expression": "8 mm"}, "effect": {"type": "drive_parameter", "parameter": "s", "expression": "13 mm"}}]}}
+]}

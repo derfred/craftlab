@@ -1,0 +1,37 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: cloud-kept
+    label: The scan is still in the design
+    clouds: {count: 1}
+  - id: aligned
+    label: Aligned to the origin; block about 60 × 40 × 15 mm
+    bbox: {min: [0, 0, 0], max: [60, 40, 15]}
+    tol: 0.6
+    derive: the generator's block; ±0.6 mm covers rounding to 0.5 mm plus alignment noise
+  - id: fit
+    label: The part lies on the scan (RMS ≤ 0.1 mm, worst ≤ 0.3 mm)
+    cloud_deviation: {cloud: any, body: any, tolerance: 0.1}
+    expect: {rms_mm: {max: 0.1}, max_abs_mm: {max: 0.3}, within_tolerance_fraction: {min: 0.98}}
+    derive: >-
+      measured from reference.json on 0.59.0: rms 0.030, max 0.124, within 0.1 mm 0.9994
+    sanity: >-
+      rms of pure noise is σ = 0.03; a 1 mm error in the hole (bore 21) gives rms 0.174,
+      max 0.593, within 0.879
+  - id: params
+    label: length, width, height and bore_d exist and drive the model
+    parameters: {required: [length, width, height, bore_d], must_drive: true}
+  - id: longer
+    label: "Change test: length + 10 mm keeps the hole centred"
+    change: {length: +10 mm}
+    expect:
+      rebuild: clean
+      cylinders:
+        - {axis: Z, at: [["length/2", "width/2"]]}   # provisional: positions as expressions of the learner's values
+    derive: reference at length 70 has its hole at (35, 20)
+fixtures:
+  reference.json: {passes: all}
+  wrong/not-aligned.json: {passes: [bodies, cloud-kept, aligned, params, longer], fails: [fit]}
+  wrong/bore-too-big.json: {passes: [bodies, cloud-kept, aligned, params, longer], fails: [fit]}

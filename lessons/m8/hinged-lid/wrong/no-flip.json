@@ -1,0 +1,12 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":80,"width":60,"height":30,"corner":[0,0,0],"operation":"new","body_name":"Box"}},
+ {"command":"solid.shell","params":{"faces":[[40,30,30]],"thickness":3,"name":"Box shell"}},
+ {"command":"solid.box","params":{"length":80,"width":60,"height":5,"corner":[0,0,30],"operation":"new","body_name":"Lid plate"}},
+ {"command":"component.create","params":{"name":"Base","parent":"root","activate":false}},
+ {"command":"component.move_bodies","params":{"bodies":["Box"],"component":"Base"}},
+ {"command":"component.create","params":{"name":"Lid","parent":"root","activate":false}},
+ {"command":"component.move_bodies","params":{"bodies":["Lid plate"],"component":"Lid"}},
+ {"command":"occurrence.ground","params":{"occurrence":"Base:1","grounded":true}},
+ {"command":"joint.create","params":{"type":"revolute","name":"Hinge","limits":[[0,110]],"a":{"occurrence":"Base","point":[0,60,30],"z":[-1,0,0]},"b":{"occurrence":"Lid","point":[0,60,30],"z":[-1,0,0]}}},
+ {"command":"explode.create","params":{"name":"Lid off","moves":[{"occurrence":"Lid:1","translate":[0,0,40]}]}}
+]}

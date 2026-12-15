@@ -1,0 +1,41 @@
+# An Assistant run: not deterministic. The recorder keeps the last good recording unless asked
+# to re-record; the end check decides whether a new one is kept.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+  - prefs: {assistant_permissions: allow_model_edits}   # provisional: set the A1 permission level offscreen
+
+scenes:
+  demo:
+    start: blank
+    deterministic: false
+    intro: "Goal: the Assistant builds the four-bar linkage; its coupler path must match the reference."
+    steps:
+      - id: open
+        caption: Open the Assistant panel.
+        do:
+          - click: toolbar:assistant.toggle
+          - wait: {for: {handle: assistant:input}, timeout_ms: 5000}
+      - id: send
+        caption: The prompt gives pivots as points, names every joint, and asks for the joint list.
+        still: true
+        do:
+          - assistant: {send: prompt:1}      # the first prompt block of lesson.md
+      - id: work
+        caption: The agent builds the links, the components and the open chain first.
+        do:
+          - assistant: {wait: done, timeout_s: 600}
+          - view: iso
+      - id: list
+        caption: Its joint list shows no conflicts and one degree of freedom per moving link.
+        still: true
+        do:
+          - focus: {target: assistant:last_message, zoom: 1.5, ms: 3000}
+          - expect: {check: {pass: [loop-closes, dof]}}
+      - id: trace
+        caption: The kept trace is the coupler curve.
+        do:
+          - view: top
+          - callout: {target: {world: [-11.7, 20.4, 20]}, text: Coupler path, ms: 2500}
+    end:
+      expect: {check: pass}

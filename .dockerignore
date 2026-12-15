@@ -5,3 +5,6 @@ deploy
 docs
 assets
 *.md
+build
+lessons
+tools

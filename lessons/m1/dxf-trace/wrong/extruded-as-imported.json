@@ -1,0 +1,6 @@
+{"commands":[
+ {"command": "sketch.create", "params": {"plane": "XY", "name": "Drawing"}},
+ {"command": "sketch.insert_dxf", "params": {"text": "0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nOUTLINE\n10\n0\n20\n0\n30\n0\n11\n80\n21\n0\n31\n0\n0\nLINE\n8\nOUTLINE\n10\n80\n20\n0\n30\n0\n11\n80\n21\n20\n31\n0\n0\nLINE\n8\nOUTLINE\n10\n80\n20\n20\n30\n0\n11\n40\n21\n20\n31\n0\n0\nARC\n8\nOUTLINE\n10\n40\n20\n30\n30\n0\n40\n10\n50\n180\n51\n270\n0\nLINE\n8\nOUTLINE\n10\n30\n20\n30\n30\n0\n11\n30\n21\n50\n31\n0\n0\nLINE\n8\nOUTLINE\n10\n30\n20\n50\n30\n0\n11\n0\n21\n50\n31\n0\n0\nLINE\n8\nOUTLINE\n10\n0\n20\n50\n30\n0\n11\n0\n21\n0\n31\n0\n0\nCIRCLE\n8\nHOLES\n10\n15\n20\n35\n30\n0\n40\n4\n0\nCIRCLE\n8\nHOLES\n10\n65\n20\n10\n30\n0\n40\n4\n0\nENDSEC\n0\nEOF\n"}},
+ {"command": "sketch.finish", "params": {}},
+ {"command": "solid.extrude", "params": {"sketch": "Drawing", "distance": 5, "body_name": "Bracket", "name": "Bracket"}}
+]}

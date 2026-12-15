@@ -1,0 +1,45 @@
+units: mm
+checks:
+  - id: bodies
+    label: One solid body
+    body_count: 1
+  - id: volume
+    label: Volume 12,104.65 mm³
+    volume: 12104.65
+    tol: 0.05%
+    derive: >-
+      L outline 80·20 + 30·30 = 2500; inside R10 round adds 10² − π·10²/4 = 21.46; holes 2·π·4² = 100.53;
+      2500 + 21.46 − 100.53 = 2420.93; × 5 mm = 12104.65
+  - id: on-the-drawing
+    label: The part lies exactly on the drawing
+    compare: {with: reference, max_deviation: 0.01}
+  - id: constrained
+    label: The extruded sketch is fully constrained
+    sketch: {of: features, dof: 0}
+  - id: params
+    label: length and hole_d exist and drive the sketch
+    parameters: {required: [length, hole_d], must_drive: true}
+  - id: longer
+    label: "Change test: length 80 → 100 mm, right hole stays 15 mm from the end"
+    change: {length: 100 mm}
+    expect: {volume: 14104.65, compare: {with: reference, max_deviation: 0.01}, tol: 0.05%, rebuild: clean}
+    derive: 2420.93 + 20·20 = 2820.93; × 5 = 14104.65
+  - id: bigger-holes
+    label: "Change test: hole_d 8 → 10 mm, both holes"
+    change: {hole_d: 10 mm}
+    expect: {volume: 11821.90, tol: 0.05%, rebuild: clean}
+    derive: 12104.65 − 2·π·(5² − 4²)·5 = 12104.65 − 282.74 = 11821.90
+advice:
+  - id: auto-dims
+    when: {fails: longer, passes: constrained}
+    say: >-
+      The sketch is fully constrained, but its dimensions don't say what the spec does. Measure the
+      right hole from the right edge, and size the arms with their own dimensions.
+fixtures:
+  reference.json: {passes: all}
+  wrong/extruded-as-imported.json:
+    passes: [bodies, volume, on-the-drawing]
+    fails: [constrained, params, longer, bigger-holes]
+  wrong/auto-dimensions.json:
+    passes: [bodies, volume, on-the-drawing, constrained, params]
+    fails: [longer, bigger-holes]

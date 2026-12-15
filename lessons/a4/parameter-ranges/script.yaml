@@ -1,0 +1,41 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+  - prefs: {assistant_permission: ask}
+
+scenes:
+  demo:
+    start: start
+    deterministic: false
+    intro: "Goal: the Assistant finds the range each parameter really takes and writes it into the parameter's comment."
+    steps:
+      - id: ask
+        caption: The prompt asks for sweeps, wide then fine, and a fixed form for the comment.
+        still: true
+        do:
+          - assistant: {send: prompt:0}
+      - id: work
+        caption: It sweeps each parameter. Approve the sweeps; they rebuild copies and change nothing.
+        do:
+          - assistant: {approve: all}
+          - assistant: {wait: done, timeout_s: 600}
+      - id: table
+        caption: The comments now carry the ranges, next to each value in the Parameters table.
+        still: true
+        do:
+          - open: parameters.change
+          - pause: 3000
+          - cancel
+    end:
+      expect: {check: pass}
+
+  hint-sweep:
+    start: start
+    steps:
+      - id: wide
+        caption: "Parameter Sweep, width from 10 to 200 mm: it fails at 10 and 20."
+        do:
+          - open: {command: inspect.parameter_sweep, via: search}
+          - fill: {Parameter: width, From: 10, To: 200, Steps: 19}
+          - ok
+          - pause: 3000

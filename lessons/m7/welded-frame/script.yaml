@@ -1,0 +1,116 @@
+# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: {reference_until: 3}   # the parameters L, W and bay
+    intro: "Goal: a mitred steel tube frame with a cross member welded in, whose welds survive a change of length."
+    steps:
+      - id: sketch
+        caption: "The frame sketch: an L by W rectangle from the origin."
+        do:
+          - open: sketch.create
+          - pick: {plane: XY}
+          - open: sketch.rectangle.two_point
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [600, 400]}
+          - fill: {Width: L, Height: W}
+          - key: Enter
+      - id: cross
+        caption: "The cross member: a vertical line from rail to rail, bay from the left side."
+        do:
+          - open: sketch.line
+          - click: {sketch: [300, 0]}
+          - click: {sketch: [300, 400]}
+          - key: Escape
+          - open: sketch.dimension
+          - click: {sketch: [0, 0]}
+          - click: {sketch: [300, 0]}
+          - fill: {Value: bay}
+          - key: Enter
+          - open: sketch.finish
+      - id: members
+        caption: "Frame Member: 40 × 40 × 3 tube on every line, mitred at the corners."
+        still: true
+        do:
+          - view: iso
+          - open: frame.member
+          - pick: {input: Sketch, target: {row: Frame}}
+          - choose: {Profile: Rect Tube}
+          - fill: {Width: 40, Height: 40, Wall: 3, Outer radius: 0, Inner radius: 0}
+          - choose: {Corner: Mitre}
+          - ok
+      - id: steel
+        caption: "Steel, so the mass means something: about 8.23 kg."
+        do:
+          - click: "row:Rect Tube 40x40x3"
+          - click: {row: "Rect Tube 40x40x3 (5)", with: [shift]}
+          - open: material.assign
+          - choose: {Material: Steel}
+          - ok
+          - expect: {mass: {value: 8225.54, body: {created_by: frame.member}, tol: 0.05%}}
+      - id: weld
+        caption: "A fillet weld, a = 3: the cross member's side face, then the rail's inner face."
+        do:
+          - view: top
+          - zoom: {world: [300, 20, 0], factor: 6}
+          - open: weld.create
+          - choose: {Type: Fillet}
+          - fill: {a: 3 mm}
+          - pick: {input: Faces, target: {face: {body: "Rect Tube 40x40x3 (5)", normal: -X, at: [280, 200, 0]}}}
+          - pick: {input: Faces, target: {face: {body: "Rect Tube 40x40x3", normal: +Y, at: [300, 20, 0]}}}
+          - ok
+      - id: three-more
+        caption: "The other side, then both sides at the top rail: four welds."
+        do:
+          - cut_to: {reference_until: 17}
+          - view: top
+      - id: status
+        caption: "Weld Status: all four built. Make the frame 800 long, and they stay built."
+        still: true
+        do:
+          - open: weld.status
+          - expect: {welds: {count: 4, status: built}}
+          - cancel
+    end:
+      expect: {check: pass}
+
+  hint-members:
+    start: {reference_until: 11}   # the finished sketch
+    steps:
+      - id: lines
+        caption: "Each straight line becomes one member. The profile is centred on the line."
+        do:
+          - view: top
+          - callout: {target: {world: [300, 200, 0]}, text: "bay from the left side", ms: 2000}
+      - id: member
+        caption: "Corner Mitre trims the four corners. The cross member stops at the rails' inner faces."
+        do:
+          - view: iso
+          - open: frame.member
+          - pick: {input: Sketch, target: {row: Frame}}
+          - choose: {Profile: Rect Tube}
+          - fill: {Width: 40, Height: 40, Wall: 3, Outer radius: 0, Inner radius: 0}
+          - choose: {Corner: Mitre}
+          - ok
+
+  hint-weld:
+    start: {reference_until: 13}   # members, steel
+    steps:
+      - id: faces
+        caption: "A fillet weld runs along the corner between two faces. Pick both."
+        do:
+          - view: top
+          - zoom: {world: [300, 20, 0], factor: 6}
+          - open: weld.create
+          - choose: {Type: Fillet}
+          - fill: {a: 3 mm}
+          - pick: {input: Faces, target: {face: {body: "Rect Tube 40x40x3 (5)", normal: -X, at: [280, 200, 0]}}}
+          - pick: {input: Faces, target: {face: {body: "Rect Tube 40x40x3", normal: +Y, at: [300, 20, 0]}}}
+          - ok
+      - id: edge
+        caption: "Picking the outside edge instead fails: there is no inside corner there to fill."
+        do:
+          - callout: {target: {world: [280, 20, 20]}, text: "faces, not an edge", ms: 2500}

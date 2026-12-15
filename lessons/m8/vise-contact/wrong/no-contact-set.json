@@ -1,0 +1,23 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":120,"width":40,"height":10,"corner":[0,-20,0],"operation":"new","body_name":"Base"}},
+ {"command":"solid.box","params":{"length":10,"width":40,"height":30,"corner":[0,-20,10],"operation":"join","targets":["Base"]}},
+ {"command":"solid.box","params":{"length":10,"width":40,"height":30,"corner":[110,-20,10],"operation":"join","targets":["Base"]}},
+ {"command":"solid.cylinder","params":{"diameter":12,"height":10,"base":[110,0,25],"axis":[1,0,0],"operation":"cut","targets":["Base"]}},
+ {"command":"solid.box","params":{"length":10,"width":40,"height":30,"corner":[70,-20,10],"operation":"new","body_name":"Jaw"}},
+ {"command":"solid.cylinder","params":{"diameter":10,"height":70,"base":[80,0,25],"axis":[1,0,0],"operation":"new","body_name":"Screw"}},
+ {"command":"solid.cylinder","params":{"diameter":6,"height":60,"base":[145,-30,25],"axis":[0,1,0],"operation":"new","body_name":"Handle"}},
+ {"command":"solid.box","params":{"length":40,"width":30,"height":20,"corner":[10,-15,10],"operation":"new","body_name":"Block"}},
+ {"command":"component.create","params":{"name":"Body","parent":"root","activate":false}},
+ {"command":"component.move_bodies","params":{"bodies":["Base"],"component":"Body"}},
+ {"command":"component.create","params":{"name":"Moving jaw","parent":"root","activate":false}},
+ {"command":"component.move_bodies","params":{"bodies":["Jaw"],"component":"Moving jaw"}},
+ {"command":"component.create","params":{"name":"Screw","parent":"root","activate":false}},
+ {"command":"component.move_bodies","params":{"bodies":["Screw","Handle"],"component":"Screw"}},
+ {"command":"component.create","params":{"name":"Workpiece","parent":"root","activate":false}},
+ {"command":"component.move_bodies","params":{"bodies":["Block"],"component":"Workpiece"}},
+ {"command":"occurrence.ground","params":{"occurrence":"Body:1","grounded":true}},
+ {"command":"joint.create","params":{"type":"slider","name":"Jaw slide","flip":true,"limits":[[0,60]],"a":{"occurrence":"Body","point":[80,0,10],"z":[-1,0,0]},"b":{"occurrence":"Moving jaw","point":[80,0,10],"z":[-1,0,0]}}},
+ {"command":"joint.create","params":{"type":"revolute","name":"Screw turn","flip":true,"a":{"occurrence":"Moving jaw","point":[80,0,25],"z":[-1,0,0]},"b":{"occurrence":"Screw","point":[80,0,25],"z":[-1,0,0]}}},
+ {"command":"joint.screw","params":{"a":"Screw turn","b":"Jaw slide","pitch":2}},
+ {"command":"joint.as_built","params":{"type":"rigid","a":"Body","b":"Workpiece","name":"Workpiece seat"}}
+]}

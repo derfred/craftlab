@@ -1,0 +1,98 @@
+# Written from the docs, not recorded. Uses the provisional `drawing_view:<label>` and
+# `paper: [x, y]` targets of m9.bracket-drawing. The GD&T dialogs' field names are assumed.
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: datum A on the base, datum B on the upright, flatness on A and perpendicularity of B to A."
+    steps:
+      - id: datum-a
+        caption: Datum Feature on the bottom face, seen edge-on in the front view.
+        do:
+          - open: drawing.gdt.datum.add
+          - click: drawing_view:Front
+          - pick: {input: Controls, target: {edge: {body: Bracket, at: [0, 10, 0]}}}
+          - fill: {Letter: A}
+          - click: {paper: [150, 90]}
+          - ok
+      - id: datum-b
+        caption: Datum B on the back of the upright, in the right view.
+        do:
+          - open: drawing.gdt.datum.add
+          - click: drawing_view:Right of Front
+          - pick: {input: Controls, target: {edge: {body: Bracket, at: [30, 0, 25]}}}
+          - fill: {Letter: B}
+          - click: {paper: [290, 140]}
+          - ok
+      - id: flatness
+        caption: Flatness is a form tolerance; it takes no datum.
+        still: true
+        do:
+          - open: drawing.gdt.frame.add
+          - click: drawing_view:Front
+          - pick: {input: Controls, target: {edge: {body: Bracket, at: [10, 10, 0]}}}
+          - choose: {Characteristic: Flatness}
+          - fill: {Tolerance: "0.05"}
+          - click: {paper: [170, 85]}
+          - ok
+      - id: perpendicularity
+        caption: Perpendicularity is an orientation tolerance; it needs datum A.
+        still: true
+        do:
+          - open: drawing.gdt.frame.add
+          - click: drawing_view:Right of Front
+          - pick: {input: Controls, target: {edge: {body: Bracket, at: [30, 0, 35]}}}
+          - choose: {Characteristic: Perpendicularity}
+          - fill: {Tolerance: "0.1", Primary datum: A}
+          - click: {paper: [270, 170]}
+          - ok
+      - id: check
+        caption: Check Drawing still finds nothing.
+        do:
+          - open: drawing.check
+          - expect: {check: {pass: [check-clean, datums, flatness, perpendicularity]}}
+          - pause: 2000
+    end:
+      expect: {check: {pass: all}}
+
+  hint-datum:
+    start: start
+    steps:
+      - id: datum-a
+        caption: Datum Feature, then pick the edge the face shows as in the view.
+        do:
+          - open: drawing.gdt.datum.add
+          - click: drawing_view:Front
+          - pick: {input: Controls, target: {edge: {body: Bracket, at: [0, 10, 0]}}}
+          - fill: {Letter: A}
+          - click: {paper: [150, 90]}
+          - ok
+      - id: flatness
+        caption: Then the frame. Flatness has no datum fields to fill.
+        do:
+          - open: drawing.gdt.frame.add
+          - click: drawing_view:Front
+          - pick: {input: Controls, target: {edge: {body: Bracket, at: [10, 10, 0]}}}
+          - choose: {Characteristic: Flatness}
+          - fill: {Tolerance: "0.05"}
+          - click: {paper: [170, 85]}
+          - ok
+
+  hint-refused:
+    start: start                       # no datums yet
+    steps:
+      - id: refused
+        caption: A perpendicularity frame with no datum is refused, with the reason.
+        still: true
+        do:
+          - open: drawing.gdt.frame.add
+          - click: drawing_view:Right of Front
+          - pick: {input: Controls, target: {edge: {body: Bracket, at: [30, 0, 35]}}}
+          - choose: {Characteristic: Perpendicularity}
+          - fill: {Tolerance: "0.1"}
+          - ok
+          - expect: {error: {contains: requires a datum reference}}
+          - pause: 2500

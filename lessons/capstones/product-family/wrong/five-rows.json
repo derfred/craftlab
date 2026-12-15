@@ -1,0 +1,20 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"arm_l","expression":"100 mm"}},
+ {"command":"parameters.add","params":{"name":"t","expression":"5 mm"}},
+ {"command":"parameters.add","params":{"name":"w","expression":"20 mm"}},
+ {"command":"parameters.add","params":{"name":"upright_h","expression":"60 mm"}},
+ {"command":"parameters.add","params":{"name":"arm_holes","expression":"2","unit":""}},
+ {"command":"solid.box","params":{"length":"arm_l","width":"w","height":"t","corner":[0,"-w/2",0],"body_name":"Bracket","name":"Arm"}},
+ {"command":"solid.box","params":{"length":"t","width":"w","height":"upright_h","corner":[0,"-w/2",0],"operation":"join","name":"Upright"}},
+ {"command":"solid.hole","params":{"position":[0,0,"upright_h - 12 mm"],"direction":[1,0,0],"diameter":5,"name":"WallHole"}},
+ {"command":"solid.hole","params":{"position":["arm_l - 10 mm",0,"t"],"diameter":4,"name":"ShelfHole"}},
+ {"command":"solid.pattern.rectangular","params":{"features":["ShelfHole"],"dir1":[-1,0,0],"count1":"arm_holes","spacing1":"(arm_l - 30 mm) / max(arm_holes - 1, 1)","name":"ShelfHoles"}},
+ {"command":"config.configure","params":{"params":["arm_l","arm_holes"]}},
+ {"command":"config.row","params":{"name":"B060","values":{"param:arm_l":"60 mm","param:arm_holes":"2"}}},
+ {"command":"config.row","params":{"name":"B080","values":{"param:arm_l":"80 mm","param:arm_holes":"2"}}},
+ {"command":"config.row","params":{"name":"B100","values":{"param:arm_l":"100 mm","param:arm_holes":"2"}}},
+ {"command":"config.row","params":{"name":"B120","values":{"param:arm_l":"120 mm","param:arm_holes":"3"}}},
+ {"command":"config.row","params":{"name":"B150","values":{"param:arm_l":"150 mm","param:arm_holes":"3"}}},
+ {"command":"config.row","params":{"name":"Default","delete":true}},
+ {"command":"config.activate","params":{"row":"B100"}}
+]}

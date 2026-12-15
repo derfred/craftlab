@@ -1,0 +1,50 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+terminal: {width: 100, height: 28, cwd: cover-plate}   # provisional: a recorded shell beside the app
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: a design in git whose diff shows the parameter that changed."
+    steps:
+      - id: save
+        caption: Save the design into the repository folder as cover.sc.
+        do:
+          - open: file.save_as
+          - file_dialog: {path: cover-plate/cover.sc}     # provisional action
+      - id: attributes
+        caption: "The repository's half: .gitattributes names the diff driver for *.sc."
+        still: true
+        do:
+          - terminal: {type: "git init -q && printf '*.sc diff=solidcraft\\n' > .gitattributes"}
+          - terminal: {type: "git config --global diff.solidcraft.textconv \"solidcraft-cli textconv\""}
+          - terminal: {type: "git add . && git commit -qm 'Cover plate, 60 mm'"}
+      - id: change
+        caption: Change width to 80 mm in the app, save, commit.
+        do:
+          - open: parameters.change
+          - fill: {param:width: 80 mm}
+          - ok
+          - shortcut: Ctrl+S
+          - terminal: {type: "git commit -qam 'Cover plate, 80 mm'"}
+      - id: diff
+        caption: git diff now shows the one line that changed.
+        still: true
+        do:
+          - terminal: {type: "git diff HEAD~1 HEAD -- cover.sc", wait_for: '"expr"'}
+          - pause: 3000
+    end:
+      expect: {check: pass}
+
+  hint-diff:
+    start: start
+    steps:
+      - id: without
+        caption: Without textconv, git sees a ZIP file.
+        do:
+          - terminal: {type: "git diff --no-textconv HEAD~1 HEAD -- cover.sc", wait_for: Binary}
+      - id: with
+        caption: With it, the design's text, and the parameter that changed.
+        do:
+          - terminal: {type: "git diff HEAD~1 HEAD -- cover.sc", wait_for: '"expr"'}

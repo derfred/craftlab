@@ -1,0 +1,5 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":100,"width":60,"height":30,"center":[0,0,15],"body_name":"Tray","name":"Block"}},
+ {"command":"solid.shell","params":{"faces":[[0,0,30]],"thickness":2,"name":"Shell"}},
+ {"command":"body.remove_history","params":{"body":"Tray"}}
+]}

@@ -1,0 +1,82 @@
+app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
+setup:
+  - prefs: {show_donate_button: false, show_discord_button: false}
+
+scenes:
+  demo:
+    start: start
+    intro: "Goal: fix a tray by moving its features, then group the timeline into folders."
+    steps:
+      - id: look
+        caption: From above, the inside corners are sharp, and the boss has no hole.
+        still: true
+        do:
+          - view: top
+          - focus: {target: {world: [36, 21, 30]}, zoom: 2.5, ms: 2500}
+      - id: drag-round
+        caption: Drag Corners to just after Block. The round now runs before the shell.
+        still: true
+        do:
+          - drag: {from: {timeline: Corners}, to: {timeline_gap: [Block, Shell]}}
+          - wait: {for: idle}
+          - expect: {rebuild: clean}
+      - id: inside
+        caption: The shell copies the round to the inside. The wall is 2 mm all round.
+        do:
+          - focus: {target: {world: [36, 21, 30]}, zoom: 2.5, ms: 2500}
+      - id: drag-boss
+        caption: Drag Boss to before ScrewHole. The hole now cuts through the boss.
+        do:
+          - drag: {from: {timeline: Boss}, to: {timeline_gap: [Shell, ScrewHole]}}
+          - wait: {for: idle}
+          - view: iso
+          - expect: {face_types: {cylinder: 10}}
+      - id: folder-tray
+        caption: "Select Block, Corners and Shell; right-click, New Feature Folder: Tray."
+        still: true
+        do:
+          - click: {timeline: Block}
+          - click: {timeline: Shell, with: [shift]}
+          - menu: {at: {timeline: Corners}, pick: New Feature Folder}
+          - type: Tray
+          - key: Enter
+      - id: folder-mounting
+        caption: "The same for Boss and ScrewHole: Mounting."
+        do:
+          - click: {timeline: Boss}
+          - click: {timeline: ScrewHole, with: [shift]}
+          - menu: {at: {timeline: Boss}, pick: New Feature Folder}
+          - type: Mounting
+          - key: Enter
+      - id: test
+        caption: The test. corner_r 6 → 10 mm, which the old order couldn't build.
+        do:
+          - open: parameters.change
+          - fill: {param:corner_r: 10 mm}
+          - ok
+          - wait: {for: idle}
+          - expect: {rebuild: clean}
+          - shortcut: Ctrl+Z
+    end:
+      expect: {check: pass}
+
+  hint-reorder:
+    start: start
+    steps:
+      - id: drag
+        caption: Drag the feature along the timeline and drop it between Block and Shell.
+        do:
+          - drag: {from: {timeline: Corners}, to: {timeline_gap: [Block, Shell]}}
+          - view: top
+
+  hint-folder:
+    start: start
+    steps:
+      - id: select
+        caption: Select a run of neighbouring features; New Feature Folder is on their menu.
+        do:
+          - click: {timeline: Block}
+          - click: {timeline: Corners, with: [shift]}
+          - menu: {at: {timeline: Block}, pick: New Feature Folder}
+          - type: Tray
+          - key: Enter

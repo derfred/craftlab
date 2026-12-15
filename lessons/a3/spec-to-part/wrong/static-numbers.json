@@ -1,0 +1,17 @@
+{"commands":[
+ {"command": "sketch.create", "params": {"plane": "YZ", "name": "Profile"}},
+ {"command": "sketch.line", "params": {"points": [[0, 0], [50, 0], [50, 5], [5, 5], [5, 40], [0, 40]], "closed": true}},
+ {"command": "sketch.finish", "params": {}},
+ {"command": "solid.extrude", "params": {"sketch": "Profile", "distance": 60, "direction": "symmetric", "name": "Bracket", "body_name": "Bracket"}},
+ {"command": "solid.fillet", "params": {"edges": [[0, 5, 5]], "radius": 5, "name": "Bend inside"}},
+ {"command": "solid.fillet", "params": {"edges": [[0, 0, 0]], "radius": 10, "name": "Bend outside"}},
+ {"command": "sketch.create", "params": {"plane": "YZ", "name": "Gusset line"}},
+ {"command": "sketch.line", "params": {"points": [[5, 30], [30, 5]]}},
+ {"command": "sketch.finish", "params": {}},
+ {"command": "solid.rib", "params": {"sketch": "Gusset line", "curves": ["l1"], "thickness": 5, "name": "Gusset"}},
+ {"command": "solid.hole", "params": {"position": [18.0, 38, 5], "diameter": 6.6, "name": "Base hole"}},
+ {"command": "solid.hole", "params": {"position": [18.0, 0, 28], "diameter": 6.6, "name": "Wall hole"}},
+ {"command": "solid.mirror", "params": {"features": ["Base hole", "Wall hole"], "plane": "YZ", "name": "Mirror holes"}},
+ {"command": "solid.chamfer", "params": {"edges": [[30, 50, 2.5], [-30, 50, 2.5]], "distance": 8, "name": "Corners"}},
+ {"command": "material.assign", "params": {"bodies": ["Bracket"], "material": "Aluminum"}}
+]}

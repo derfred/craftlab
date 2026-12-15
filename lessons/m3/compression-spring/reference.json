@@ -1,0 +1,137 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "mean_d",
+    "expression": "20 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "wire_d",
+    "expression": "2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "pitch",
+    "expression": "6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "coils",
+    "expression": "8",
+    "unit": ""
+   }
+  },
+  {
+   "command": "solid.coil",
+   "params": {
+    "diameter": "mean_d",
+    "revolutions": "coils",
+    "pitch": "pitch",
+    "section": "circular",
+    "section_size": "wire_d",
+    "name": "Wire",
+    "body_name": "Spring"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "Grind bottom"
+   }
+  },
+  {
+   "command": "sketch.draw.dimensioned",
+   "params": {
+    "command": "sketch.rectangle.center",
+    "params": {
+     "center": [
+      0,
+      0
+     ],
+     "corner": [
+      15,
+      15
+     ]
+    },
+    "dimensions": {
+     "width": "mean_d + 2*wire_d + 4 mm",
+     "height": "mean_d + 2*wire_d + 4 mm"
+    }
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "Grind bottom",
+    "distance": "wire_d",
+    "direction": "negative",
+    "operation": "cut",
+    "name": "Grind bottom cut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "coils*pitch",
+    "name": "Grind top"
+   }
+  },
+  {
+   "command": "sketch.draw.dimensioned",
+   "params": {
+    "command": "sketch.rectangle.center",
+    "params": {
+     "center": [
+      0,
+      0
+     ],
+     "corner": [
+      15,
+      15
+     ]
+    },
+    "dimensions": {
+     "width": "mean_d + 2*wire_d + 4 mm",
+     "height": "mean_d + 2*wire_d + 4 mm"
+    }
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "Grind top",
+    "distance": "wire_d",
+    "direction": "positive",
+    "operation": "cut",
+    "name": "Grind top cut"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Spring"
+    ],
+    "material": "Steel"
+   }
+  }
+ ]
+}

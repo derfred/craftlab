@@ -248,11 +248,11 @@ async function open(a) {
     'ui.prefs': 'titlebar:preferences', 'ui.home': 'appbar:home', 'ui.help': 'appbar:help' }[cmd];
   if (bar) { await click(await handle(bar)); await sleep(300); return; }
   const here = (await handles(`toolbar:${cmd}`)).find((h) => h.name === `toolbar:${cmd}`);
-  if (here) { await click(here); return; }
+  if (here) return clickOpening(cmd, here);
   const p = ribbonPath(cmd);
   if (!p) return openFromFamily(cmd);
   await click(await handle(`tab:${p.tab}`));
-  if (p.button) { await click(await handle(`toolbar:${cmd}`)); return; }
+  if (p.button) return clickOpening(cmd, await handle(`toolbar:${cmd}`));
   await click(await handle(`panel:${p.tab}:${p.panel}`));
   let row;
   // The panel's menu is drawn a frame or two after the click.
@@ -262,6 +262,19 @@ async function open(a) {
   }
   if (!row) failed(`panel ${p.tab} › ${p.panel} shows no ${cmd}`);
   await clickMenuRow(row.name);
+}
+/** Clicks a command's ribbon button. A command that opens a dialog (the inventory says which)
+ *  must show it: a click that lands while the app is still busy after the last step (a rebuild
+ *  after OK) is dropped, so without a dialog after 2 s it clicks once more. */
+async function clickOpening(cmd, button) {
+  await click(button);
+  const inv = INV.commands?.[cmd];
+  if (!inv?.dialog?.length && !inv?.windows?.length) return;
+  for (let i = 0; i < 10; i++) {
+    await sleep(200);
+    if ((await handles('dialog:')).length) return;
+  }
+  await click(await handle(`toolbar:${cmd}`));
 }
 /** A long panel menu scrolls: wheel it until the row sits between its scroll arrows, then click. */
 async function clickMenuRow(name) {
@@ -405,7 +418,9 @@ async function checkEnv(lesson) {
     copy: async () => {
       if (!savedOnce) {
         // The checker's scratch copy: the open design, saved to a file a headless session opens.
-        await exec('document.export', { path: saved }).catch(async () => exec('file.save_as', { path: saved }));
+        // file.save_as renames the open design (its tab shows live-<n> in the video) and shows
+        // "Saved <path>"; file.export's JSON loses features the checks need. To be solved.
+        await exec('file.save_as', { path: saved });
         savedOnce = true;
       }
       return openFile(saved);

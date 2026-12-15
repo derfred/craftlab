@@ -188,7 +188,8 @@ function appCheck() {
 
 function lint() {
   const r = run('ruby', ['tools/lint-lessons.rb'], 'lint.log');
-  return { ok: r.status === 0, gates: true, note: r.tail };
+  // The last line counts lessons, errors and warnings; the warnings are in lint.log.
+  return { ok: r.status === 0, gates: true, note: r.tail.split('\n').pop() };
 }
 
 function fixtures() {

@@ -51,6 +51,23 @@ jobs:
           name: content
           path: build/content
 
+  # The content pipeline's image (pipeline/Dockerfile): built, then proven on this checkout. The
+  # SolidCraft desktop app must start in it (its libraries, Xvfb, the control channel), and a
+  # short pipeline run must fetch the release, check and build two lessons. The full run (handle
+  # inventory, every fixture, recording) takes hours and runs on the cluster, not here.
+  pipeline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t craftlab-pipeline pipeline
+      - name: A short pipeline run in the image
+        run: |
+          chmod -R a+rX .
+          docker run --rm -v "$PWD:/src:ro" -e CRAFTLAB_REF= -e CRAFTLAB_CHECKOUT=/src \
+            craftlab-pipeline --solidcraft "$SOLIDCRAFT_VERSION" --work /tmp/pipeline \
+            --only fetch,app,fixtures,build m0.first-look m1.gasket
+
   desktop:
     # craftlab desktop for each system. Unsigned for now (docs/shell.md, "Signing").
     timeout-minutes: 30

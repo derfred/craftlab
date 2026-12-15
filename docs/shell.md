@@ -92,12 +92,13 @@ untagged ones; `latest` and versions are kept. Pull requests only build the imag
 
 A release is `vX.Y.Z`: the *Release* workflow ("Run workflow" with a bump, also from GitHub
 Mobile) or `scripts/release.sh` bumps `deploy/jsonnet/VERSION`, tags the commit, runs the tests
-and publishes the image `ghcr.io/derfred/craftlab-web:X.Y.Z` and a GitHub release. The library in
-`deploy/jsonnet/` at that tag renders the Deployment and Service for image X.Y.Z; it holds no
-route, namespace or secret. The bugzoo cluster vendors it at the tag and deploys it at
+and publishes the images `ghcr.io/derfred/craftlab-web:X.Y.Z` and
+`ghcr.io/derfred/craftlab-pipeline:X.Y.Z` and a GitHub release. The library in `deploy/jsonnet/`
+at that tag renders the Deployment and Service for image X.Y.Z, and the content pipeline's CronJob
+when enabled (docs/pipeline.md); it holds no route, namespace or secret. The bugzoo cluster vendors it at the tag and deploys it at
 `https://craftlab.derfred.com` (bugzoo-infrastructure, docs/apps.md): a release there arrives as
 a PR "craftlab: deploy vX.Y.Z", and merging it deploys. The lessons are not part of a release:
-the content pipeline publishes them to the bucket (docs/contract.md).
+the content pipeline publishes them to the bucket (docs/contract.md, docs/pipeline.md).
 
 ## The desktop shell
 

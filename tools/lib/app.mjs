@@ -79,6 +79,9 @@ export async function desktop({ width = 1600, height = 1000 } = {}) {
   async function launch() {
     if (proc && proc.exitCode === null) { proc.kill('SIGKILL'); await sleep(400); }
     app?.close();
+    // A restart in the same home would offer to recover the designs the last session left open
+    // ("Recover unsaved design?") and report its crash: start each session clean.
+    for (const d of ['recovery', 'crashes']) fs.rmSync(path.join(env.HOME, '.local', 'share', 'solidcraft', d), { recursive: true, force: true });
     const port = 28_000 + Math.floor(Math.random() * 1500);
     const log = fs.openSync(logFile, 'w');
     proc = spawn(APP, ['--control', String(port)], { env, stdio: ['ignore', log, log] });

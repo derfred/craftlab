@@ -33,7 +33,7 @@ site/                     the shell's pages, the same in both shells
 site/engine/              the lesson page every lesson is rendered with, and the checker
 tests/content/            the content bundle the tests run on
 Dockerfile                craftlab-web + SolidCraft's web build in one image, no lessons
-deploy/k8s/               a Deployment, Service and Ingress to start from
+deploy/jsonnet/           the Kubernetes objects (Deployment, Service) as a jsonnet library, per release
 ```
 
 Both shells answer the same two calls, which is how the page knows where it runs:
@@ -81,14 +81,23 @@ cargo run -p craftlab-web -- --listen 127.0.0.1:8080 --app-dir /path/to/solidcra
 
 # Or the image, with the lessons published on the cluster:
 docker build -t craftlab-web .            # SOLIDCRAFT_VERSION=0.60.2 by default
-docker run --rm -p 8080:8080 -e CRAFTLAB_CONTENT_URL=https://craftlab.derfred.com/content craftlab-web
+docker run --rm -p 8080:8080 -e CRAFTLAB_CONTENT_URL=https://craftlab.s3.derfred.com craftlab-web
 ```
 
-Saving to browser storage needs HTTPS (or localhost), so put it behind a TLS ingress
-(`deploy/k8s/craftlab-web.yaml` uses the cluster's Tailscale ingress). CI pushes
-`ghcr.io/derfred/craftlab-web` from `main` as `latest` and `main-<short sha>`, and a `v1.2.3` tag
-as `1.2.3`. After each push from `main` it deletes all but the 10 newest `main-*` images, and
+Saving to browser storage needs HTTPS (or localhost), so put it behind a TLS route. CI pushes
+`ghcr.io/derfred/craftlab-web` from `main` as `latest` and `main-<short sha>`. After each push from `main` it deletes all but the 10 newest `main-*` images, and
 untagged ones; `latest` and versions are kept. Pull requests only build the image and smoke-test it.
+
+### Releasing and deploying
+
+A release is `vX.Y.Z`: the *Release* workflow ("Run workflow" with a bump, also from GitHub
+Mobile) or `scripts/release.sh` bumps `deploy/jsonnet/VERSION`, tags the commit, runs the tests
+and publishes the image `ghcr.io/derfred/craftlab-web:X.Y.Z` and a GitHub release. The library in
+`deploy/jsonnet/` at that tag renders the Deployment and Service for image X.Y.Z; it holds no
+route, namespace or secret. The bugzoo cluster vendors it at the tag and deploys it at
+`https://craftlab.derfred.com` (bugzoo-infrastructure, docs/apps.md): a release there arrives as
+a PR "craftlab: deploy vX.Y.Z", and merging it deploys. The lessons are not part of a release:
+the content pipeline publishes them to the bucket (docs/contract.md).
 
 ## The desktop shell
 
@@ -119,7 +128,7 @@ The page reaches SolidCraft through the program, which speaks the desktop app's 
 
 SolidCraft's control channel must be on (Preferences › Assistant › Agents through MCP › Let AI
 agents connect). `CRAFTLAB_DATA_DIR` moves the data folder. The lessons come from
-`https://craftlab.derfred.com/content` (`CRAFTLAB_CONTENT_URL` overrides it) and are cached in
+`https://craftlab.s3.derfred.com` (`CRAFTLAB_CONTENT_URL` overrides it) and are cached in
 `<data folder>/craftlab/content/`; `--site-dir` and `--lessons-dir` work as in the web shell, and
 `--devtools` allows the web inspector.
 

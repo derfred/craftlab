@@ -18,7 +18,7 @@ How they work, and what a lesson provides: [docs/shell.md](docs/shell.md).
 ```sh
 cargo test --workspace             # on the test bundle in tests/content/
 docker build -t craftlab-web . && docker run --rm -p 8080:8080 \
-  -e CRAFTLAB_CONTENT_URL=https://craftlab.derfred.com/content craftlab-web
+  -e CRAFTLAB_CONTENT_URL=https://craftlab.s3.derfred.com craftlab-web
 cargo run -p craftlab-desktop      # needs WebKitGTK 4.1 on Linux; --lessons-dir tests/content
 ```
 

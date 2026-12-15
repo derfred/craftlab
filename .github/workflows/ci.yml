@@ -3,7 +3,6 @@ name: CI
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
 
 permissions:
@@ -115,8 +114,8 @@ jobs:
           curl -fs "localhost:8080/app/?embed=editor" | grep -qi '<html'
           docker logs web
 
-  # main and version tags: build and push to ghcr.io. main is tagged latest and
-  # main-<short sha>; a v1.2.3 tag is pushed as 1.2.3.
+  # main: build and push to ghcr.io as latest and main-<short sha>. Releases
+  # (X.Y.Z, what the cluster deploys) are release.yml's.
   publish:
     if: github.event_name == 'push'
     needs: test
@@ -134,7 +133,6 @@ jobs:
           tags: |
             type=sha,prefix=main-,format=short,enable={{is_default_branch}}
             type=raw,value=latest,enable={{is_default_branch}}
-            type=semver,pattern={{version}}
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io

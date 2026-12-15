@@ -1,8 +1,84 @@
 // craftlab-web's Kubernetes objects, as a dependency-free jsonnet library: a
-// Deployment and a Service. No Namespace, Secret, RBAC or route.
+// Deployment and a Service, and with pipeline.enabled the content pipeline's
+// CronJob. No Namespace, Secret, RBAC or route.
 //
 //   local craftlab = import 'github.com/derfred/craftlab/deploy/jsonnet/main.libsonnet';
 //   craftlab.objects(craftlab.config { contentUrl: 'https://…' })
+
+local pipelineJob(cfg, meta) = (
+  local p = cfg.pipeline;
+  assert p.s3Secret != null : 'craftlab: pipeline.enabled needs pipeline.s3Secret, the bucket credentials';
+  local name = cfg.name + '-pipeline';
+  local labels = { 'app.kubernetes.io/name': name };
+  local args = ['--solidcraft', p.solidcraft, '--work', '/work/run', '--report']
+               + (if p.publish then ['--publish'] else [])
+               + (if p.mvp then ['--mvp'] else []);
+  {
+    apiVersion: 'batch/v1',
+    kind: 'CronJob',
+    metadata: meta(name) { labels: labels },
+    spec: {
+      schedule: p.schedule,
+      timeZone: 'Etc/UTC',
+      // One run at a time; a missed run is not caught up (the next one takes the newer release).
+      concurrencyPolicy: 'Forbid',
+      startingDeadlineSeconds: 3600,
+      successfulJobsHistoryLimit: 3,
+      failedJobsHistoryLimit: 3,
+      jobTemplate: {
+        metadata: { labels: labels },
+        spec: {
+          // A failed run is reported, not retried: the next day's run starts afresh.
+          backoffLimit: 0,
+          activeDeadlineSeconds: p.deadlineSeconds,
+          ttlSecondsAfterFinished: 7 * 86400,
+          template: {
+            metadata: { labels: labels },
+            spec: {
+              restartPolicy: 'Never',
+              securityContext: {
+                runAsNonRoot: true,
+                runAsUser: 1000,  // the image's node user
+                runAsGroup: 1000,
+                fsGroup: 1000,
+                seccompProfile: { type: 'RuntimeDefault' },
+              },
+              containers: [{
+                name: 'pipeline',
+                image: p.image,
+                args: args,
+                env: [
+                  { name: 'CRAFTLAB_REF', value: p.ref },
+                  { name: 'CRAFTLAB_CHECKOUT', value: '/work/craftlab' },
+                  { name: 'CRAFTLAB_CACHE', value: '/work/cache' },
+                  { name: 'CRAFTLAB_S3_DIR', value: '/etc/craftlab/s3' },
+                  { name: 'HOME', value: '/work/home' },
+                  { name: 'TMPDIR', value: '/work/tmp' },
+                ],
+                // TMPDIR must exist before node starts.
+                command: ['bash', '-c', 'mkdir -p /work/home /work/tmp && exec craftlab-pipeline "$@"', 'craftlab-pipeline'],
+                resources: p.resources,
+                securityContext: {
+                  allowPrivilegeEscalation: false,
+                  capabilities: { drop: ['ALL'] },
+                },
+                volumeMounts: [
+                  { name: 'work', mountPath: '/work' },
+                  { name: 's3', mountPath: '/etc/craftlab/s3', readOnly: true },
+                ],
+              }],
+              volumes: [
+                { name: 'work', emptyDir: { sizeLimit: p.workSize } },
+                { name: 's3', secret: { secretName: p.s3Secret } },
+              ],
+            },
+          },
+        },
+      },
+    },
+  }
+);
+
 {
   config:: import 'config.libsonnet',
 
@@ -66,6 +142,6 @@
           ports: [{ name: 'http', port: 80, targetPort: 'http', protocol: 'TCP' }],
         },
       },
-    ]
+    ] + (if cfg.pipeline.enabled then [pipelineJob(cfg, meta)] else [])
   ),
 }

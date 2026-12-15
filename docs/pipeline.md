@@ -1,0 +1,84 @@
+# The content pipeline
+
+The lessons in `lessons/` are instructions: text, checks, command scripts and the scripts the
+recorder plays. The pipeline turns them, for one SolidCraft release, into the content bundle the
+shells load (docs/contract.md): built designs, checks, videos, captions, posters and stills. It
+runs on the cluster as a daily CronJob, and anywhere else by hand.
+
+```
+node tools/pipeline.mjs [--solidcraft latest|X.Y.Z] [--work DIR] [--version V]
+                        [--only a,b] [--skip a,b] [--mvp] [--publish] [--report] [ids…]
+```
+
+## Stages
+
+| Stage | Does | Gates publishing |
+|---|---|---|
+| fetch | Downloads the release's desktop app and CLI (Linux x86_64) from GitHub, checks them against the release's `SHA256SUMS.txt`, unpacks them into `$CRAFTLAB_CACHE/solidcraft/<version>/` | yes |
+| app | `tools/app-check.mjs`: the desktop app starts on Xvfb and answers on its control channel; a screenshot in `DIR/app.png` | yes |
+| inventory | `tools/handle-inventory.mjs`: the ribbon, panels and dialogs of this release (about 20 minutes) | yes |
+| lint | `tools/lint-lessons.rb` against that inventory: every `open:`, field and target in the scripts exists | yes |
+| fixtures | `tools/run-fixtures.mjs`: every reference and wrong solution passes and fails what `check.yaml` says | yes |
+| record | `tools/play-script.mjs --record`: plays every scene in the app and records it; a scene whose steps or end check fail leaves no media and is listed in the report | no |
+| build | `tools/build-lessons.mjs --media`: the bundle in `DIR/content/` | yes |
+| publish | Only with `--publish`, and only when every gate passed: `DIR/content/` to `<bucket>/<version>/`, `content.json` last, then `<bucket>/latest.json` | – |
+
+Every run writes `DIR/summary.md` and `DIR/summary.json`: the time and result of each stage, fixture
+counts, and every scene that didn't record with the step and action where it stopped. With
+`--report` they go to the bucket as `reports/<UTC start>-solidcraft-<version>/`, with the logs,
+`record.json`, `fixtures.json`, the app's screenshot and a screenshot of each failed scene.
+
+Content versions are `<UTC date>.<n>`; a published version never changes, so a second run on one
+day publishes `.2`.
+
+## Running it
+
+By hand, on a machine with Node, Ruby, Xvfb, ImageMagick and ffmpeg:
+
+```
+node tools/pipeline.mjs --solidcraft 0.60.2 --mvp          # everything but publishing
+node tools/pipeline.mjs --only fetch,app,fixtures,build m3.l-bracket
+```
+
+The desktop app needs `libxkbcommon-x11` and `libxcb-xkb` among others; where they aren't
+installed, point `SOLIDCRAFT_LD_LIBRARY_PATH` at them. Debian's ffmpeg writes H.264 MP4; without it
+the recorder falls back to Playwright's ffmpeg, which writes WebM. The lesson page plays both.
+
+In the image (`pipeline/Dockerfile`), which has all of that and clones the repository at
+`$CRAFTLAB_REF` (default `main`) before it runs:
+
+```
+docker build -t craftlab-pipeline pipeline
+docker run --rm craftlab-pipeline --mvp
+docker run --rm -v "$PWD:/src:ro" -e CRAFTLAB_REF= -e CRAFTLAB_CHECKOUT=/src craftlab-pipeline …
+```
+
+CI builds the image on every push and runs `fetch,app,fixtures,build` for two lessons in it.
+A release (`release.yml`) publishes it as `ghcr.io/derfred/craftlab-pipeline:X.Y.Z`, beside
+craftlab-web.
+
+## On the cluster
+
+The deploy library renders the CronJob when a deployment sets `pipeline.enabled`
+(`deploy/jsonnet/config.libsonnet` lists the settings):
+
+```jsonnet
+craftlab.objects(craftlab.config {
+  contentUrl: 'https://craftlab.s3.derfred.com',
+  pipeline+: { enabled: true, s3Secret: 'craftlab-s3' },
+})
+```
+
+It runs daily at 07:30 UTC, after SolidCraft's daily release, on `latest`, with `--report`. A run
+publishes only with `pipeline.publish: true`. That stays off until the back test compares a run
+with the published version.
+
+## Not yet
+
+- **The back test**: comparing a run with the last published version (the same pass and fail per
+  fixture, measured values within tolerance, stills within an image-diff threshold), and
+  publishing only when it agrees.
+- **An issue on a red run**, naming the lesson, fixture or scene.
+- **Republishing an earlier version** with one command (today: rewrite `latest.json`).
+- **The Assistant scenes**: they need the stand-in agent (`agent: replay`), which doesn't exist
+  yet, and end as *unsupported*.

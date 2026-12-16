@@ -14,9 +14,12 @@
 //   inventory  tools/handle-inventory.mjs → DIR/handles/solidcraft-<version>.json (~10 min)
 //   lint       tools/lint-lessons.rb with that inventory → DIR/lint.log
 //   fixtures   tools/run-fixtures.mjs → DIR/fixtures.json
+//   backtest   the fixture results against the last published version's (tools/lib/backtest.mjs):
+//              every fixture and check must pass or fail as before → DIR/backtest.md, .json
 //   record     tools/play-script.mjs --record → DIR/media/<lesson>/…, DIR/record.json
 //   build      tools/build-lessons.mjs --media DIR/media → DIR/content/
-//   publish    only with --publish: DIR/content/ → <bucket>/<version>/…, then <bucket>/latest.json
+//   publish    only with --publish: DIR/content/ → <bucket>/<version>/…, then <bucket>/latest.json;
+//              the fixture results and lesson hashes, the next run's baseline, → results/<version>/
 //
 // With --report the run's summary, logs, results and failure screenshots also go to the bucket,
 // as <bucket>/reports/<UTC start>-solidcraft-<version>/ (whether the run passed or not).
@@ -32,6 +35,7 @@
 // --version V      the content version to build and publish; default <UTC date>.1, or the next
 //                  free .<n> for that date when publishing. A published version is never
 //                  overwritten.
+// --baseline V     the published version to back test against: latest (default), a version, or none
 // --mvp            fixtures and recording only for the lessons curriculum.yaml marks mvp
 // ids…             only these lessons (all stages but fetch and inventory)
 //
@@ -45,12 +49,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { requireBucket } from './lib/s3.mjs';
+import { bucketFrom, requireBucket } from './lib/s3.mjs';
+import { compare, lessonHashes, markdown as backtestMarkdown } from './lib/backtest.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = 'tangency-labs/solidcraft';
-const STAGES = ['fetch', 'app', 'inventory', 'lint', 'fixtures', 'record', 'build', 'publish'];
-const VALUED = ['--solidcraft', '--work', '--version', '--only', '--skip'];
+const STAGES = ['fetch', 'app', 'inventory', 'lint', 'fixtures', 'backtest', 'record', 'build', 'publish'];
+const VALUED = ['--solidcraft', '--work', '--version', '--only', '--skip', '--baseline'];
 
 const args = process.argv.slice(2);
 const opt = (f) => (args.includes(f) ? args[args.indexOf(f) + 1] : undefined);
@@ -200,6 +205,41 @@ function fixtures() {
   return { ok: r.status === 0, gates: true, counts: tally(rows), note: r.status === 0 ? null : r.tail };
 }
 
+/** A JSON file in the bucket: through its API with credentials, else its public address; null if absent. */
+async function remoteJson(key) {
+  const bucket = bucketFrom();
+  if (bucket) {
+    const tmp = path.join(WORK, `.remote-${process.pid}.json`);
+    if (!bucket.get(key, tmp)) return null;
+    try { return JSON.parse(fs.readFileSync(tmp, 'utf8')); } finally { fs.rmSync(tmp, { force: true }); }
+  }
+  const base = (process.env.CRAFTLAB_FILES_URL ?? 'https://craftlab.s3.derfred.com').replace(/\/$/, '');
+  const r = await fetch(`${base}/${key}`, { headers: { 'User-Agent': 'craftlab-pipeline' } });
+  if (r.status === 404 || r.status === 403) return null;
+  if (!r.ok) throw new Error(`${base}/${key}: HTTP ${r.status}`);
+  return r.json();
+}
+
+async function backtest() {
+  const want = opt('--baseline') ?? 'latest';
+  if (want === 'none') return { ok: true, gates: false, note: 'no back test (--baseline none)' };
+  const cur = readJson(path.join(WORK, 'fixtures.json'));
+  if (!cur) return { ok: false, gates: true, note: 'no fixture results: run the fixtures stage first' };
+  const version = want === 'latest' ? (await remoteJson('latest.json'))?.version : want;
+  if (!version) return { ok: true, gates: false, note: 'nothing published yet: no baseline' };
+  const base = await remoteJson(`results/${version}/fixtures.json`);
+  if (!base) return { ok: true, gates: false, note: `no results stored for ${version}: no baseline` };
+  const r = compare(base, cur, (await remoteJson(`results/${version}/lessons.json`)) ?? {}, lessonHashes(path.join(ROOT, 'lessons')));
+  r.baseline = version;
+  fs.writeFileSync(path.join(WORK, 'backtest.json'), JSON.stringify(r, null, 1) + '\n');
+  fs.writeFileSync(path.join(WORK, 'backtest.md'), backtestMarkdown(r, `Back test: SolidCraft ${SC_VERSION} against content ${version}`));
+  return {
+    ok: r.ok, gates: true, baseline: version,
+    counts: { same: r.same, changed: r.changed.length, edited: r.edited.length, drift: r.drift.length, new: r.added.length, gone: r.removed.length },
+    note: `against ${version}: see backtest.md`,
+  };
+}
+
 function record() {
   const media = path.join(WORK, 'media');
   const out = path.join(WORK, 'record.json');
@@ -247,6 +287,11 @@ function publish() {
   const latest = path.join(WORK, 'latest.json');
   fs.writeFileSync(latest, JSON.stringify({ version: VERSION }) + '\n');
   bucket.put('latest.json', latest, 'application/json', 'no-cache');
+  // The next run's baseline: kept beside the version, which never changes.
+  fs.writeFileSync(path.join(WORK, 'lessons.json'), JSON.stringify(lessonHashes(path.join(ROOT, 'lessons')), null, 1) + '\n');
+  for (const f of ['fixtures.json', 'lessons.json', 'backtest.json']) {
+    if (fs.existsSync(path.join(WORK, f))) bucket.put(`results/${VERSION}/${f}`, path.join(WORK, f), 'application/json', 'no-cache');
+  }
   return { ok: true, gates: true, note: `${files.length} files → ${bucket.bucket}/${VERSION}/, latest.json → ${VERSION}` };
 }
 
@@ -266,7 +311,7 @@ const started = new Date();
 const commit = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).stdout?.trim() || null;
 const summary = { solidcraft: SC_VERSION, version: VERSION, craftlab: commit, work: WORK, started: started.toISOString(), stages: {} };
 if (REPORT) s3(); // fail on missing credentials now, not after hours of recording
-const STAGE_FNS = { fetch: fetchRelease, app: appCheck, inventory, lint, fixtures, record, build, publish };
+const STAGE_FNS = { fetch: fetchRelease, app: appCheck, inventory, lint, fixtures, backtest, record, build, publish };
 let gated = false;
 for (const name of STAGES) {
   if (!wanted(name)) continue;
@@ -298,7 +343,7 @@ if (REPORT) {
     const bucket = s3();
     const prefix = `reports/${summary.started.replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')}-solidcraft-${SC_VERSION}`;
     const files = fs.readdirSync(WORK, { recursive: true })
-      .filter((f) => /^(summary\.(md|json)|[a-z]+\.log|(record|fixtures)\.json|app\.png|shots\/.+)$/.test(f) && fs.statSync(path.join(WORK, f)).isFile());
+      .filter((f) => /^((summary|backtest)\.(md|json)|[a-z]+\.log|(record|fixtures)\.json|app\.png|shots\/.+)$/.test(f) && fs.statSync(path.join(WORK, f)).isFile());
     for (const f of files) bucket.put(`${prefix}/${f}`, path.join(WORK, f), TYPES[path.extname(f)] ?? 'text/plain; charset=utf-8', 'no-cache');
     log(`report: ${files.length} files → ${bucket.bucket}/${prefix}/`);
   } catch (e) {

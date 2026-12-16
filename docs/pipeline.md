@@ -7,7 +7,8 @@ runs on the cluster as a daily CronJob, and anywhere else by hand.
 
 ```
 node tools/pipeline.mjs [--solidcraft latest|X.Y.Z] [--work DIR] [--version V]
-                        [--only a,b] [--skip a,b] [--mvp] [--publish] [--report] [ids…]
+                        [--only a,b] [--skip a,b] [--baseline latest|V|none]
+                        [--mvp] [--publish] [--report] [ids…]
 ```
 
 ## Stages
@@ -16,12 +17,13 @@ node tools/pipeline.mjs [--solidcraft latest|X.Y.Z] [--work DIR] [--version V]
 |---|---|---|
 | fetch | Downloads the release's desktop app and CLI (Linux x86_64) from GitHub, checks them against the release's `SHA256SUMS.txt`, unpacks them into `$CRAFTLAB_CACHE/solidcraft/<version>/` | yes |
 | app | `tools/app-check.mjs`: the desktop app starts on Xvfb and answers on its control channel; a screenshot in `DIR/app.png` | yes |
-| inventory | `tools/handle-inventory.mjs`: the ribbon, panels and dialogs of this release (about 20 minutes) | yes |
+| inventory | `tools/handle-inventory.mjs`: the ribbon, panels and dialogs of this release (about 10 minutes) | yes |
 | lint | `tools/lint-lessons.rb` against that inventory: every `open:`, field and target in the scripts exists | yes |
 | fixtures | `tools/run-fixtures.mjs`: every reference and wrong solution passes and fails what `check.yaml` says | yes |
+| backtest | The fixture results against the last published version's: see "The back test" | yes |
 | record | `tools/play-script.mjs --record`: plays every scene in the app and records it; a scene whose steps or end check fail leaves no media and is listed in the report | no |
 | build | `tools/build-lessons.mjs --media`: the bundle in `DIR/content/` | yes |
-| publish | Only with `--publish`, and only when every gate passed: `DIR/content/` to `<bucket>/<version>/`, `content.json` last, then `<bucket>/latest.json` | – |
+| publish | Only with `--publish`, and only when every gate passed: `DIR/content/` to `<bucket>/<version>/`, `content.json` last, then `<bucket>/latest.json`; the fixture results and lesson hashes go to `results/<version>/`, the next run's baseline | – |
 
 Every run writes `DIR/summary.md` and `DIR/summary.json`: the time and result of each stage, fixture
 counts, and every scene that didn't record with the step and action where it stopped. With
@@ -30,6 +32,27 @@ counts, and every scene that didn't record with the step and action where it sto
 
 Content versions are `<UTC date>.<n>`; a published version never changes, so a second run on one
 day publishes `.2`.
+
+## The back test
+
+A new SolidCraft release may change what a lesson's solutions build. Before a run publishes, it
+compares its fixture results with those stored for the version it would replace
+(`results/<version>/fixtures.json`; `--baseline V` names another version, `none` skips it):
+
+- **Changed:** a fixture whose status (ok, mismatch, error, skipped) or any of whose checks'
+  pass or fail differs from the baseline. One fails the back test, and nothing is published.
+- **Edited lessons:** the same, in a lesson whose sources changed since the baseline (its hash in
+  `results/<version>/lessons.json` differs). These are listed, not counted: the difference is the
+  edit's.
+- **Moved values:** a number in a check's result (a volume, a size, a count) more than 0.5% off
+  the baseline's, with pass or fail unchanged. Listed, not counted: the check's own tolerance
+  decides. A list that grows from release to release is worth a look before a check flips.
+- **New and gone fixtures** are listed.
+
+The result is `DIR/backtest.md` (the tables) and `backtest.json`; both go into the report and,
+when the run publishes, `backtest.json` into `results/<version>/`.
+
+Stills aren't compared yet: there are no published stills to compare with.
 
 ## Running it
 
@@ -53,7 +76,7 @@ docker run --rm craftlab-pipeline --mvp
 docker run --rm -v "$PWD:/src:ro" -e CRAFTLAB_REF= -e CRAFTLAB_CHECKOUT=/src craftlab-pipeline …
 ```
 
-CI builds the image on every push and runs `fetch,app,fixtures,build` for two lessons in it.
+CI builds the image on every push and runs `fetch,app,fixtures,backtest,build` for three lessons in it (one with a STEP start), back testing them against the published version.
 A release (`release.yml`) publishes it as `ghcr.io/derfred/craftlab-pipeline:X.Y.Z`, beside
 craftlab-web.
 
@@ -70,14 +93,13 @@ craftlab.objects(craftlab.config {
 ```
 
 It runs daily at 07:30 UTC, after SolidCraft's daily release, on `latest`, with `--report`. A run
-publishes only with `pipeline.publish: true`. That stays off until the back test compares a run
-with the published version.
+publishes only with `pipeline.publish: true`, and then only when lint, fixtures, the back test and
+the build pass.
 
 ## Not yet
 
-- **The back test**: comparing a run with the last published version (the same pass and fail per
-  fixture, measured values within tolerance, stills within an image-diff threshold), and
-  publishing only when it agrees.
+- **Stills in the back test**: an image diff against the published version's, once versions carry
+  stills.
 - **An issue on a red run**, naming the lesson, fixture or scene.
 - **Republishing an earlier version** with one command (today: rewrite `latest.json`).
 - **The Assistant scenes**: they need the stand-in agent (`agent: replay`), which doesn't exist

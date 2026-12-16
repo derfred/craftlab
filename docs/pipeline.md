@@ -16,7 +16,7 @@ node tools/pipeline.mjs [--solidcraft latest|X.Y.Z] [--work DIR] [--version V]
 |---|---|---|
 | fetch | Downloads the release's desktop app and CLI (Linux x86_64) from GitHub, checks them against the release's `SHA256SUMS.txt`, unpacks them into `$CRAFTLAB_CACHE/solidcraft/<version>/` | yes |
 | app | `tools/app-check.mjs`: the desktop app starts on Xvfb and answers on its control channel; a screenshot in `DIR/app.png` | yes |
-| inventory | `tools/handle-inventory.mjs`: the ribbon, panels and dialogs of this release (about 20 minutes) | yes |
+| inventory | `tools/handle-inventory.mjs`: the ribbon, panels and dialogs of this release (about 10 minutes) | yes |
 | lint | `tools/lint-lessons.rb` against that inventory: every `open:`, field and target in the scripts exists | yes |
 | fixtures | `tools/run-fixtures.mjs`: every reference and wrong solution passes and fails what `check.yaml` says | yes |
 | record | `tools/play-script.mjs --record`: plays every scene in the app and records it; a scene whose steps or end check fail leaves no media and is listed in the report | no |

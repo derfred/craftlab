@@ -11,7 +11,7 @@
 //              against its SHA256SUMS.txt, unpack into $CRAFTLAB_CACHE/solidcraft/<version>/
 //   app        tools/app-check.mjs: the desktop app starts on Xvfb and answers (a screenshot in
 //              DIR/app.png), so a missing library fails here and not hours later
-//   inventory  tools/handle-inventory.mjs → DIR/handles/solidcraft-<version>.json (~20 min)
+//   inventory  tools/handle-inventory.mjs → DIR/handles/solidcraft-<version>.json (~10 min)
 //   lint       tools/lint-lessons.rb with that inventory → DIR/lint.log
 //   fixtures   tools/run-fixtures.mjs → DIR/fixtures.json
 //   record     tools/play-script.mjs --record → DIR/media/<lesson>/…, DIR/record.json
@@ -45,6 +45,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { requireBucket } from './lib/s3.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = 'tangency-labs/solidcraft';
@@ -229,29 +230,7 @@ function build() {
 }
 
 // ── the bucket ──────────────────────────────────────────────────────────────────────────────
-function s3() {
-  const dir = process.env.CRAFTLAB_S3_DIR;
-  if (!dir) die('--publish and --report need CRAFTLAB_S3_DIR (access-key-id, secret-access-key, endpoint, region, bucket)');
-  const v = (k) => fs.readFileSync(path.join(dir, k), 'utf8').trim();
-  const c = { key: v('access-key-id'), secret: v('secret-access-key'), endpoint: v('endpoint').replace(/\/$/, ''), region: v('region'), bucket: v('bucket') };
-  const url = (key) => `${c.endpoint}/${c.bucket}/${key.split('/').map(encodeURIComponent).join('/')}`;
-  const curl = (key, extra) => spawnSync('curl', ['-sS', '-o', '/dev/null', '-w', '%{http_code}',
-    '--aws-sigv4', `aws:amz:${c.region}:s3`, '--user', `${c.key}:${c.secret}`,
-    // Garage refuses a signed request without it (400), HEAD included.
-    '-H', 'x-amz-content-sha256: UNSIGNED-PAYLOAD', ...extra, url(key)], { encoding: 'utf8' });
-  return {
-    bucket: c.bucket,
-    exists: (key) => {
-      const code = curl(key, ['-I']).stdout.trim();
-      if (code !== '200' && code !== '404') throw new Error(`HEAD ${key}: HTTP ${code}`);
-      return code === '200';
-    },
-    put: (key, file, type, cache) => {
-      const r = curl(key, ['-T', file, '-H', `Content-Type: ${type}`, '-H', `Cache-Control: ${cache}`]);
-      if (r.stdout.trim() !== '200') throw new Error(`PUT ${key}: HTTP ${r.stdout.trim()} ${r.stderr.trim()}`);
-    },
-  };
-}
+const s3 = () => requireBucket('--publish and --report');
 
 const TYPES = { '.log': 'text/plain; charset=utf-8', '.json': 'application/json', '.md': 'text/markdown; charset=utf-8', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.webm': 'video/webm', '.vtt': 'text/vtt', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.step': 'model/step', '.stp': 'model/step', '.dxf': 'image/vnd.dxf', '.sc': 'application/octet-stream', '.txt': 'text/plain; charset=utf-8' };
 

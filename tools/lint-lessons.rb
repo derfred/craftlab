@@ -363,6 +363,19 @@ RUNS_IN = %w[web desktop terminal]
 ACTIONS = { 'open-sample' => 'sample', 'open-asset' => 'asset', 'send-prompt' => 'prompt', 'open-start' => 'variant' }
 SAMPLES = ['Sample Plate', 'Sheet Metal Bracket', 'Hinge Assembly', 'Plastic Enclosure', 'Bolted Flange', 'Vent Plate']
 
+# Handed-out files live in the content bucket, listed in files.json (tools/lesson-files.mjs).
+FILES_JSON = File.join(ROOT, 'files.json')
+BUCKET_FILES = File.exist?(FILES_JSON) ? JSON.parse(File.read(FILES_JSON)) : {}
+FETCH_HINT = 'node tools/lesson-files.mjs fetch'
+
+# A file the lesson hands out (a file: start or an asset): present, and kept in the bucket.
+def lint_handout(where, dir, rel, what)
+  key = File.join(dir, rel).sub("#{ROOT}/", '')
+  return err(where, "#{what} #{rel} is in files.json but not here: run #{FETCH_HINT}") if BUCKET_FILES[key] && !File.file?(File.join(dir, rel))
+  return err(where, "#{what} #{rel} isn't a file in the lesson") unless File.file?(File.join(dir, rel))
+  warn(where, "#{what} #{rel} is in git: hand-outs belong in the bucket (node tools/lesson-files.mjs add)") unless BUCKET_FILES[key]
+end
+
 def lint_start(where, dir, value)
   s = value.to_s
   case s
@@ -370,7 +383,7 @@ def lint_start(where, dir, value)
   when /\Asample:(.+)\z/
     err(where, "start #{s}: no built-in sample #{$1.inspect} (#{SAMPLES.join(', ')})") unless SAMPLES.include?($1)
   when /\Afile:(.+)\z/
-    err(where, "start #{s}: no file #{$1} in the lesson") unless File.file?(File.join(dir, $1))
+    lint_handout(where, dir, $1, "start #{s}:")
   when /\Afolder:(.+)\z/
     err(where, "start #{s}: no folder #{$1} in the lesson") unless File.directory?(File.join(dir, $1))
   when /\.json\z/
@@ -397,7 +410,11 @@ def lint_front_matter(where, dir, fm)
   else
     lint_start(where, dir, start)
   end
-  Array(fm['assets']).each { |a| err(where, "asset #{a} isn't a file in the lesson") unless File.file?(File.join(dir, a.to_s)) || File.file?(File.join(dir, a.to_s.sub(/\.sc\z/, '.json'))) }
+  Array(fm['assets']).each do |a|
+    # An .sc kept as its command script is built, and stays in git.
+    next if a.to_s.end_with?('.sc') && File.file?(File.join(dir, a.to_s.sub(/\.sc\z/, '.json')))
+    lint_handout(where, dir, a.to_s, 'asset')
+  end
   Array(fm['actions']).each_with_index do |a, n|
     w = "#{where} actions[#{n}]"
     next err(w, 'must be a mapping') unless a.is_a?(Hash)

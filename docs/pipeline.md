@@ -15,8 +15,9 @@ node tools/pipeline.mjs [--solidcraft latest|X.Y.Z] [--work DIR] [--version V]
 | Stage | Does | Gates publishing |
 |---|---|---|
 | fetch | Downloads the release's desktop app and CLI (Linux x86_64) from GitHub, checks them against the release's `SHA256SUMS.txt`, unpacks them into `$CRAFTLAB_CACHE/solidcraft/<version>/` | yes |
+| files | `tools/lesson-files.mjs`: the files lessons hand out, from the bucket into the lesson folders (`lessons/files.json`) | yes |
 | app | `tools/app-check.mjs`: the desktop app starts on Xvfb and answers on its control channel; a screenshot in `DIR/app.png` | yes |
-| inventory | `tools/handle-inventory.mjs`: the ribbon, panels and dialogs of this release (about 20 minutes) | yes |
+| inventory | `tools/handle-inventory.mjs`: the ribbon, panels and dialogs of this release (about 10 minutes) | yes |
 | lint | `tools/lint-lessons.rb` against that inventory: every `open:`, field and target in the scripts exists | yes |
 | fixtures | `tools/run-fixtures.mjs`: every reference and wrong solution passes and fails what `check.yaml` says | yes |
 | record | `tools/play-script.mjs --record`: plays every scene in the app and records it; a scene whose steps or end check fail leaves no media and is listed in the report | no |
@@ -37,7 +38,7 @@ By hand, on a machine with Node, Ruby, Xvfb, ImageMagick and ffmpeg:
 
 ```
 node tools/pipeline.mjs --solidcraft 0.60.2 --mvp          # everything but publishing
-node tools/pipeline.mjs --only fetch,app,fixtures,build m3.l-bracket
+node tools/pipeline.mjs --only fetch,files,app,fixtures,build m3.l-bracket
 ```
 
 The desktop app needs `libxkbcommon-x11` and `libxcb-xkb` among others; where they aren't
@@ -53,7 +54,7 @@ docker run --rm craftlab-pipeline --mvp
 docker run --rm -v "$PWD:/src:ro" -e CRAFTLAB_REF= -e CRAFTLAB_CHECKOUT=/src craftlab-pipeline …
 ```
 
-CI builds the image on every push and runs `fetch,app,fixtures,build` for two lessons in it.
+CI builds the image on every push and runs `fetch,files,app,fixtures,build` for three lessons in it (one with a STEP start from the bucket).
 A release (`release.yml`) publishes it as `ghcr.io/derfred/craftlab-pipeline:X.Y.Z`, beside
 craftlab-web.
 

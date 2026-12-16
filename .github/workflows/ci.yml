@@ -44,6 +44,8 @@ jobs:
           pipx install "solidcraft==${SOLIDCRAFT_VERSION}"
           solidcraft install-cli
           solidcraft-cli --version
+      - name: The files lessons hand out, from the bucket (lessons/files.json)
+        run: node tools/lesson-files.mjs fetch
       - run: ruby tools/lint-lessons.rb
       - run: node tools/build-lessons.mjs --version "ci-${GITHUB_SHA::12}"
       - uses: actions/upload-artifact@v7
@@ -61,12 +63,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t craftlab-pipeline pipeline
+      # The checkout is mounted read-only: the files stage finds these in place.
+      - run: node tools/lesson-files.mjs fetch
       - name: A short pipeline run in the image
         run: |
           chmod -R a+rX .
           docker run --rm -v "$PWD:/src:ro" -e CRAFTLAB_REF= -e CRAFTLAB_CHECKOUT=/src \
             craftlab-pipeline --solidcraft "$SOLIDCRAFT_VERSION" --work /tmp/pipeline \
-            --only fetch,app,fixtures,build m0.first-look m1.gasket
+            --only fetch,files,app,fixtures,build m0.first-look m1.gasket m10.step-finish
 
   desktop:
     # craftlab desktop for each system. Unsigned for now (docs/shell.md, "Signing").

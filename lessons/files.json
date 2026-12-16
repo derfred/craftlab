@@ -1,0 +1,30 @@
+{
+ "capstones/import-modernise/start.step": {
+  "sha256": "fb0dffe8ec3e602ee5c6d5e32adbd3f16d880f2421dceb36457e5514c6078968",
+  "bytes": 25708
+ },
+ "m1/dxf-trace/bracket.dxf": {
+  "sha256": "ce2ec7157106800eba0b61bcfe1c6f9210d5377d92e7ee2afe6fba91c29793c2",
+  "bytes": 510
+ },
+ "m10/freecad-finish/start.FCStd": {
+  "sha256": "a5ec77d99183b71e256ad68263db698f860db8464ce839468bb2fa881c569b5d",
+  "bytes": 17880
+ },
+ "m10/mesh-to-solid/angle.stl": {
+  "sha256": "abc267f557640dbf9972fc3a6b99425cbd80f4c14b2faab3f93dd7829da87486",
+  "bytes": 351584
+ },
+ "m10/scan-fit/scan.xyz": {
+  "sha256": "1508be77f285ea18aad8075cb06672f57081dcbbb831d6345edb05aaab34671c",
+  "bytes": 331808
+ },
+ "m10/step-finish/start.step": {
+  "sha256": "f90ad4821dfb135534ceffb9a40c2c46ababd7761d6096fad801fbefe0a01262",
+  "bytes": 13590
+ },
+ "m6/repair-import/start-model.step": {
+  "sha256": "3a23bf252af8f2e3892a2500232113d399aa4daebb8982ed23abd26e9df5259b",
+  "bytes": 19093
+ }
+}

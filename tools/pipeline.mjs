@@ -9,9 +9,11 @@
 //
 //   fetch      download the release's desktop app and CLI (Linux x86_64) from GitHub, check them
 //              against its SHA256SUMS.txt, unpack into $CRAFTLAB_CACHE/solidcraft/<version>/
+//   files      tools/lesson-files.mjs: the files lessons hand out, from the bucket into the
+//              lesson folders (lessons/files.json lists them)
 //   app        tools/app-check.mjs: the desktop app starts on Xvfb and answers (a screenshot in
 //              DIR/app.png), so a missing library fails here and not hours later
-//   inventory  tools/handle-inventory.mjs → DIR/handles/solidcraft-<version>.json (~20 min)
+//   inventory  tools/handle-inventory.mjs → DIR/handles/solidcraft-<version>.json (~10 min)
 //   lint       tools/lint-lessons.rb with that inventory → DIR/lint.log
 //   fixtures   tools/run-fixtures.mjs → DIR/fixtures.json
 //   record     tools/play-script.mjs --record → DIR/media/<lesson>/…, DIR/record.json
@@ -45,10 +47,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { requireBucket } from './lib/s3.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = 'tangency-labs/solidcraft';
-const STAGES = ['fetch', 'app', 'inventory', 'lint', 'fixtures', 'record', 'build', 'publish'];
+const STAGES = ['fetch', 'files', 'app', 'inventory', 'lint', 'fixtures', 'record', 'build', 'publish'];
 const VALUED = ['--solidcraft', '--work', '--version', '--only', '--skip'];
 
 const args = process.argv.slice(2);
@@ -181,6 +184,16 @@ function inventory() {
   return { ok: r.status === 0 && fs.existsSync(out), gates: true, note: r.status === 0 ? out : r.tail };
 }
 
+function lessonFiles() {
+  log('node tools/lesson-files.mjs fetch');
+  const r = spawnSync('node', ['tools/lesson-files.mjs', 'fetch'], { cwd: ROOT, encoding: 'utf8' });
+  const out = `${r.stdout}${r.stderr}`.trim();
+  fs.writeFileSync(path.join(WORK, 'files.log'), out + '\n');
+  console.log(out);
+  // A file changed locally (not added) is built as it is: say so, but it's only a local run's case.
+  return { ok: r.status === 0, gates: true, log: 'files.log', note: out.split('\n').slice(-1)[0] };
+}
+
 function appCheck() {
   const r = run('node', ['tools/app-check.mjs', path.join(WORK, 'app.png')], 'app.log');
   return { ok: r.status === 0, gates: true, note: r.tail.split('\n')[0] };
@@ -229,29 +242,7 @@ function build() {
 }
 
 // ── the bucket ──────────────────────────────────────────────────────────────────────────────
-function s3() {
-  const dir = process.env.CRAFTLAB_S3_DIR;
-  if (!dir) die('--publish and --report need CRAFTLAB_S3_DIR (access-key-id, secret-access-key, endpoint, region, bucket)');
-  const v = (k) => fs.readFileSync(path.join(dir, k), 'utf8').trim();
-  const c = { key: v('access-key-id'), secret: v('secret-access-key'), endpoint: v('endpoint').replace(/\/$/, ''), region: v('region'), bucket: v('bucket') };
-  const url = (key) => `${c.endpoint}/${c.bucket}/${key.split('/').map(encodeURIComponent).join('/')}`;
-  const curl = (key, extra) => spawnSync('curl', ['-sS', '-o', '/dev/null', '-w', '%{http_code}',
-    '--aws-sigv4', `aws:amz:${c.region}:s3`, '--user', `${c.key}:${c.secret}`,
-    // Garage refuses a signed request without it (400), HEAD included.
-    '-H', 'x-amz-content-sha256: UNSIGNED-PAYLOAD', ...extra, url(key)], { encoding: 'utf8' });
-  return {
-    bucket: c.bucket,
-    exists: (key) => {
-      const code = curl(key, ['-I']).stdout.trim();
-      if (code !== '200' && code !== '404') throw new Error(`HEAD ${key}: HTTP ${code}`);
-      return code === '200';
-    },
-    put: (key, file, type, cache) => {
-      const r = curl(key, ['-T', file, '-H', `Content-Type: ${type}`, '-H', `Cache-Control: ${cache}`]);
-      if (r.stdout.trim() !== '200') throw new Error(`PUT ${key}: HTTP ${r.stdout.trim()} ${r.stderr.trim()}`);
-    },
-  };
-}
+const s3 = () => requireBucket('--publish and --report');
 
 const TYPES = { '.log': 'text/plain; charset=utf-8', '.json': 'application/json', '.md': 'text/markdown; charset=utf-8', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.webm': 'video/webm', '.vtt': 'text/vtt', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.step': 'model/step', '.stp': 'model/step', '.dxf': 'image/vnd.dxf', '.sc': 'application/octet-stream', '.txt': 'text/plain; charset=utf-8' };
 
@@ -287,7 +278,7 @@ const started = new Date();
 const commit = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).stdout?.trim() || null;
 const summary = { solidcraft: SC_VERSION, version: VERSION, craftlab: commit, work: WORK, started: started.toISOString(), stages: {} };
 if (REPORT) s3(); // fail on missing credentials now, not after hours of recording
-const STAGE_FNS = { fetch: fetchRelease, app: appCheck, inventory, lint, fixtures, record, build, publish };
+const STAGE_FNS = { fetch: fetchRelease, files: lessonFiles, app: appCheck, inventory, lint, fixtures, record, build, publish };
 let gated = false;
 for (const name of STAGES) {
   if (!wanted(name)) continue;
@@ -305,8 +296,8 @@ for (const name of STAGES) {
   log(`── ${name}: ${res.ok ? 'ok' : 'FAILED'} (${res.s} s)${res.note ? ` – ${res.note.split('\n')[0]}` : ''}`);
   if (!res.ok && res.gates !== false) {
     gated = true;
-    // Without the release or the inventory nothing later can run.
-    if (['fetch', 'app', 'inventory'].includes(name)) break;
+    // Without the release, the lesson files or the inventory nothing later can run.
+    if (['fetch', 'files', 'app', 'inventory'].includes(name)) break;
   }
 }
 summary.finished = new Date().toISOString();

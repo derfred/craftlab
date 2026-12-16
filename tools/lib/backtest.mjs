@@ -33,7 +33,7 @@ export function lessonHashes(lessonsDir) {
   return out;
 }
 
-const numbers = (s) => (String(s ?? '').match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+const numbers = (s) => (String(s ?? "").match(/-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/gi) ?? []).map(Number);
 
 /** Compares fixture results (run-fixtures --json) with a baseline's. */
 export function compare(base, cur, baseHashes = {}, curHashes = {}) {

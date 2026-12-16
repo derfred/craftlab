@@ -399,8 +399,8 @@ async function check(map) {
 
 // ── the lesson's checks inside the app ──────────────────────────────────────────────────────
 async function checkEnv(lesson) {
-  const saved = path.join(work, `live-${Date.now()}.sc`);
-  let savedOnce = false;
+  // Lessons that check links grade the design in its own file: a package cuts the links.
+  const linked = lesson.checks.some((c) => c.links);
   const sessions = [];
   const openFile = async (file) => {
     const s = new HeadlessSolidCraft({ cli: CLI, design: file, allow: [LESSONS, work] });
@@ -416,13 +416,21 @@ async function checkEnv(lesson) {
   return {
     exec,
     copy: async () => {
-      if (!savedOnce) {
-        // The checker's scratch copy: the open design, saved to a file a headless session opens.
-        // file.save_as renames the open design (its tab shows live-<n> in the video) and shows
-        // "Saved <path>"; file.export's JSON loses features the checks need. To be solved.
-        await exec('file.save_as', { path: saved });
-        savedOnce = true;
+      // The checker's scratch copy: the open design, in a file a headless session opens.
+      // file.package writes a copy and leaves the open design alone: its tab keeps its name and
+      // no "Saved" notice shows in the video (file.save_as did both; file.export's JSON loses
+      // features the checks need).
+      if (!linked) {
+        const copy = path.join(work, `check-${Date.now()}.sc`);
+        await exec('file.package', { path: copy });
+        return openFile(copy);
       }
+      // The links are relative to the design's folder: save it where it is (as a learner does),
+      // or, untitled, under a scratch name (the tab then shows that name).
+      const active = (await exec('document.list')).documents.find((d) => d.active);
+      if (active?.path) { await exec('file.save', {}); return openFile(active.path); }
+      const saved = path.join(work, `live-${Date.now()}.sc`);
+      await exec('file.save_as', { path: saved });
       return openFile(saved);
     },
     open: openFile,

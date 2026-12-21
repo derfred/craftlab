@@ -20,8 +20,8 @@ meets a target, by sweep or by arithmetic.
 ## Coming from another CAD tool
 
 Mass comes from the body's material. A new body is in *Default* (1.29 g/cm³), so read no mass
-before **Physical Material** (Modify group) has set the real one. **Measure** with nothing picked
-gives each body's volume, mass and centre of mass. **Parameter Sweep** (Inspect) rebuilds a copy
+before **Physical Material** (Manage) has set the real one. **Properties** (Inspect, Measure) with
+the body selected gives its material, density, volume, mass and centre of mass. **Parameter Sweep** (Inspect) rebuilds a copy
 at a range of values and reports what fails at each; it doesn't report mass per value, so you
 still read the mass after changing the parameter.
 
@@ -51,8 +51,8 @@ pocket's area. Or try values and read the mass each time: two tries bracket it, 
 
 ### Command
 
-**Physical Material**: pick the body, choose Aluminum. **Measure** with nothing selected for the
-mass. **Change Parameters** for `pocket_depth`.
+**Physical Material** (Manage): pick the body, choose Aluminum. **Properties** (Inspect) with the
+body selected for the mass. **Change Parameters** for `pocket_depth`.
 
 ### Show me
 

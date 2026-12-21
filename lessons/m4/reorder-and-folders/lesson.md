@@ -20,7 +20,7 @@ before shell, join before cut) and how to read a design's history at a glance.
 ## Coming from another CAD tool
 
 Drag a feature along the timeline to move it; the drop is refused, with the reason, when a
-feature that worked would fail there. **New Feature Folder** on a feature's menu groups features
+feature that worked would fail there. **Group Features** on a feature's right-click menu groups features
 that sit next to each other in the history; a folder closes to one tile. Folders change nothing in
 the shape. The browser's groups are a different thing: they only change how bodies are listed.
 
@@ -66,7 +66,7 @@ after every join it passes through.
 ### Command
 
 Drag **Corners** in the timeline to just after **Block**. Drag **Boss** to before **ScrewHole**.
-Select Block, Corners and Shell, right-click, **New Feature Folder**, and name it. The same for
+Select Block, Corners and Shell, right-click, **Group Features**, and name it. The same for
 Boss and ScrewHole.
 
 ### Show me

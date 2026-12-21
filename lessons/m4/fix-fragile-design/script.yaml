@@ -1,3 +1,5 @@
+# Played against SolidCraft 0.68.0 with tools/play-script.mjs: hint-diagnose, hint-pocket and hint-holes play;
+# the demo stops at sweep (open via search is not played yet) and is blocked at holes (see there).
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -61,11 +63,15 @@ scenes:
         do:
           - click: {sketch: [0, 0]}
           - click: {sketch: [25, 15]}
+          - click: sketch_palette:dim_orientation   # Sketch Palette › Dimension: Horizontal (Auto makes it aligned)
+          - click: sketch_palette:dim_orientation:horizontal
           - click: {sketch: [12, -6]}
           - type: length / 2 - 15 mm
           - key: Enter
           - click: {sketch: [0, 0]}
           - click: {sketch: [25, 15]}
+          - click: sketch_palette:dim_orientation   # Sketch Palette › Dimension: Vertical (Auto makes it aligned)
+          - click: sketch_palette:dim_orientation:vertical
           - click: {sketch: [-6, 8]}
           - type: width / 2 - 10 mm
           - key: Enter
@@ -78,14 +84,25 @@ scenes:
           - fill: {Distance: thickness - 3 mm}
           - ok
       - id: holes
-        caption: "Edit each Hole: its position takes expressions. Left: 10 mm, width / 2. Right: length - 10 mm, width / 2."
+        caption: "Edit each Hole: pick an end edge and the front edge as References, Distance 1 10 mm, Distance 2 width / 2."
         still: true
+        # blocked: SolidCraft 0.68.0 keeps the References an Edit Hole adds, but a change of
+        # length through Change Parameters or inspect.parameter_variants leaves HoleRight at
+        # x = 70 ("the hole's position [70, 25, 6] is no longer on face `F1:+z`: it stays where it
+        # was placed"), so the end check's change test longer fails. See the report.
         do:
+          - view: iso
+          - zoom: 0.7                        # the plate's right end clear of the Hole dialog
           - edit: HoleLeft
-          - fill: {X: 10 mm, Y: width / 2, Z: thickness}
+          - pick: {input: Reference 1, target: {edge: {body: Plate, at: [0, 40, 6]}}}    # the left end
+          - pick: {input: Reference 2, target: {edge: {body: Plate, at: [20, 0, 6]}}}    # the front
+          - fill: {Distance 1: 10 mm, Distance 2: width / 2}
           - ok
+          - wait: {for: idle}
           - edit: HoleRight
-          - fill: {X: length - 10 mm, Y: width / 2, Z: thickness}
+          - pick: {input: Reference 1, target: {edge: {body: Plate, at: [80, 25, 6]}}}   # the right end, clear of the Diameter label
+          - pick: {input: Reference 2, target: {edge: {body: Plate, at: [40, 0, 6]}}}    # the front, clear of the Distance 1 label
+          - fill: {Distance 1: 10 mm, Distance 2: width / 2}
           - ok
       - id: retest
         caption: The change test again. Width 30 mm now rebuilds, and the round finds its edge.
@@ -131,21 +148,27 @@ scenes:
           - open: sketch.dimension
           - click: {sketch: [0, 0]}
           - click: {sketch: [25, 15]}
+          - click: sketch_palette:dim_orientation   # Sketch Palette › Dimension: Horizontal (Auto makes it aligned)
+          - click: sketch_palette:dim_orientation:horizontal
           - click: {sketch: [12, -6]}
           - type: length / 2 - 15 mm
           - key: Enter
-          - callout: {target: {dimension: d1}, text: "an expression, not 25", ms: 2500}
+          - callout: {target: {sketch: [12, -6]}, text: "an expression, not 25", ms: 2500}   # where the new dimension sits
 
   hint-holes:
     start: start
     steps:
       - id: edit
-        caption: Double-click the hole in the timeline. Its position is three numbers.
+        caption: Double-click the hole in the History. It sits at a fixed point, measured from nothing.
         do:
+          - view: iso
+          - zoom: 0.7                        # the plate's right end clear of the Hole dialog
           - edit: HoleRight
-          - callout: {target: dialog:X, text: "70: stays at 70", ms: 2500}
+          - callout: {target: dialog:Reference 1, text: "no edges: stays at x = 70", ms: 2500}
       - id: expr
-        caption: Type expressions instead.
+        caption: "Measure it from edges instead: the right end 10 mm, the front width / 2."
         do:
-          - fill: {X: length - 10 mm, Y: width / 2, Z: thickness}
+          - pick: {input: Reference 1, target: {edge: {body: Plate, at: [80, 25, 6]}}}   # the right end, clear of the Diameter label
+          - pick: {input: Reference 2, target: {edge: {body: Plate, at: [40, 0, 6]}}}    # the front, clear of the Distance 1 label
+          - fill: {Distance 1: 10 mm, Distance 2: width / 2}
           - ok

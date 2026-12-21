@@ -65,9 +65,11 @@ number into a parameter right away; then the rebuild is the parameters' job.
 
 ### Command
 
-Open the STEP file; Measure; Cylinder (join and cut) or sketch and Extrude; one bolt hole and a
-Circular Pattern with count `bolts`; Compare Bodies (Inspect); delete the Import from the History
-when the comparison says identical.
+Open the STEP file; Measure; activate the design's top level (its radio in the browser: the opened
+file leaves its component `start:1` active, and features made inside it are deleted with the
+Import); Cylinder (join and cut) or sketch and Extrude; one bolt hole and a Circular Pattern with
+count `bolts`; Compare Bodies (Inspect › Check, with both bodies selected in the browser); delete
+the Import from the History when the comparison says identical.
 
 ### Show me
 

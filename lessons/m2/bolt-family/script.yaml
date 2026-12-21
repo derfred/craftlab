@@ -1,3 +1,4 @@
+# Played against SolidCraft 0.68.0.
 # Configuration-table handles are taken from crates/ui-egui/src/configurations_ui.rs:
 # dialog:table:configuration_table:add, config:new:name (Tab commits the row),
 # config:name:<row> (double-click renames), config:rename:<row>, config:cell:<row>:<column>,
@@ -18,7 +19,7 @@ scenes:
           - view: fit
           - expect: {check: {pass: [bodies, material, volume, mass, params]}}
       - id: open-table
-        caption: MANAGE tab, Configurations.
+        caption: Config Table (Configure group).
         do:
           - open: config.table
           - wait: {for: dialog}
@@ -27,25 +28,39 @@ scenes:
         still: true
         do:
           - click: dialog:menu:Add Column
+          - hover: "menu:d (parameter)"             # moving onto the menu redraws it: its rows move up as columns are added
+          - wait: {ms: 300}
           - click: "menu:d (parameter)"
           - click: dialog:menu:Add Column
+          - hover: "menu:L (parameter)"             # moving onto the menu redraws it: its rows move up as columns are added
+          - wait: {ms: 300}
           - click: "menu:L (parameter)"
           - click: dialog:menu:Add Column
+          - hover: "menu:s (parameter)"             # moving onto the menu redraws it: its rows move up as columns are added
+          - wait: {ms: 300}
           - click: "menu:s (parameter)"
           - click: dialog:menu:Add Column
+          - hover: "menu:k (parameter)"             # moving onto the menu redraws it: its rows move up as columns are added
+          - wait: {ms: 300}
           - click: "menu:k (parameter)"
       - id: rename
         caption: Double-click Default and call it M6x20.
         do:
+          - hover: config:name:Default
+          - wait: {ms: 300}
           - click: {target: config:name:Default, double: true}
+          - wait: {handle: config:rename:Default}
+          - wait: {ms: 400}                   # the name box has the focus
           - shortcut: Ctrl+A
           - type: M6x20
           - key: Enter
       - id: add-m6x30
-        caption: "+ adds a row, a copy of the current values. M6x30 differs from M6x20 only in L."
+        caption: "Add configuration adds a row, a copy of the active one. M6x30 differs from M6x20 only in L."
         still: true
         do:
           - click: dialog:table:configuration_table:add
+          - wait: {handle: config:new:name}   # the new row's name box takes the typing once it shows
+          - wait: {ms: 400}
           - type: M6x30
           - key: Tab
           - fill: {config:cell:M6x30:param:L: 30 mm}
@@ -53,18 +68,28 @@ scenes:
         caption: The same for M5x16 and M8x25.
         do:
           - click: dialog:table:configuration_table:add
+          - wait: {handle: config:new:name}   # the new row's name box takes the typing once it shows
+          - wait: {ms: 400}
           - type: M5x16
           - key: Tab
           - fill: {config:cell:M5x16:param:d: 5 mm, config:cell:M5x16:param:L: 16 mm, config:cell:M5x16:param:s: 8 mm, config:cell:M5x16:param:k: 3.5 mm}
           - click: dialog:table:configuration_table:add
+          - wait: {handle: config:new:name}   # the new row's name box takes the typing once it shows
+          - wait: {ms: 400}
           - type: M8x25
           - key: Tab
           - fill: {config:cell:M8x25:param:d: 8 mm, config:cell:M8x25:param:L: 25 mm, config:cell:M8x25:param:s: 13 mm, config:cell:M8x25:param:k: 5.3 mm}
       - id: order
         caption: The arrows move a row. M5x16 goes first.
         do:
+          - hover: config:up:M5x16
+          - wait: {ms: 300}
           - click: config:up:M5x16
+          - wait: {ms: 600}                   # the table redraws with the row moved
+          - hover: config:up:M5x16
+          - wait: {ms: 300}
           - click: config:up:M5x16
+          - wait: {ms: 600}
       - id: activate
         caption: Activate M8x25 to see it …
         still: true
@@ -85,7 +110,7 @@ scenes:
     start: {reference_until: 13}
     steps:
       - id: open
-        caption: Configurations is in the MANAGE tab. Add column offers every user parameter.
+        caption: Config Table is in the Configure group. Add Column offers every user parameter.
         do:
           - open: config.table
           - click: dialog:menu:Add Column
@@ -97,10 +122,12 @@ scenes:
     start: {reference_until: 15}   # table with the M6x20 row
     steps:
       - id: add
-        caption: "+ adds a row; type its name, then its cells."
+        caption: "Add configuration adds a row; type its name, then its cells."
         do:
           - open: config.table
           - click: dialog:table:configuration_table:add
+          - wait: {handle: config:new:name}   # the new row's name box takes the typing once it shows
+          - wait: {ms: 400}
           - type: M6x30
           - key: Tab
           - fill: {config:cell:M6x30:param:L: 30 mm}

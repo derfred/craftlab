@@ -20,6 +20,7 @@ import { runCheck } from '../site/engine/checker.mjs';
 import { desktop, sleep } from './lib/app.mjs';
 import { findFfmpeg, ScreenRecorder, vtt } from './lib/recorder.mjs';
 import { HeadlessSolidCraft } from './lib/headless.mjs';
+import { designBuilder } from './lib/designs.mjs';
 import { allLessons, loadLesson, loadYaml, LESSONS } from './lib/lessons.mjs';
 
 const args = process.argv.slice(2);
@@ -38,6 +39,7 @@ const INV = (() => {
 })();
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'play-script-'));
 process.on('exit', () => fs.rmSync(work, { recursive: true, force: true }));
+const designs = designBuilder({ cli: CLI, work });
 
 class Unsupported extends Error {}
 class StepFailed extends Error {}
@@ -62,11 +64,43 @@ async function handle(name, ms = 3000) {
       await sleep(250);
       continue;
     }
-    if (h) return { x: h.x, y: h.y };
+    // A dialog row below the card's body, behind the pinned OK/Cancel footer or past the card's
+    // edge: a click there misses the row (it can land outside the dialog). Wheel it into the body.
+    if (h && name.startsWith('dialog:') && !/^dialog:(ok|cancel|apply|close|title|card)$/.test(name) && scrolls < 10) {
+      const foot = (await handles('dialog:')).filter((x) => /^dialog:(ok|cancel)$/.test(x.name));
+      const bottom = foot.length ? Math.min(...foot.map((x) => x.y)) - 22 : null;
+      if (bottom !== null && h.y > bottom) {
+        const card = (await handles('dialog:card')).find((x) => x.name === 'dialog:card') ?? (await handles('dialog:title')).find((x) => x.name === 'dialog:title');
+        if (card) {
+          await app.request('ui.scroll', { x: card.x, y: card.y, delta: -Math.min(200, h.y - bottom + 40) });
+          scrolls++;
+          await sleep(250);
+          continue;
+        }
+      }
+    }
+    if (h) {
+      // After a scroll the card glides on for a few frames: take the position once it holds.
+      if (scrolls) {
+        let last = h;
+        for (let i = 0; i < 10; i++) {
+          await sleep(120);
+          const now = (await handles(name)).find((x) => x.name === name);
+          if (!now) break;
+          if (Math.abs(now.x - last.x) < 1 && Math.abs(now.y - last.y) < 1) return { x: now.x, y: now.y };
+          last = now;
+        }
+        return { x: last.x, y: last.y };
+      }
+      return { x: h.x, y: h.y };
+    }
     // A dialog field scrolled out of the dialog's body isn't drawn: wheel over the dialog, down
     // then back up, as a learner would look for it.
     if (name.startsWith('dialog:') && scrolls < 10) {
-      const card = (await handles('dialog:card')).find((x) => x.name === 'dialog:card');
+      // Over the card; the title where a dialog has no card handle.
+      const spots = ['dialog:card', 'dialog:title'];
+      let card = null;
+      for (const n of spots) { card = (await handles(n)).find((x) => x.name === n); if (card) break; }
       if (card) {
         await app.request('ui.scroll', { x: card.x, y: card.y, delta: scrolls < 5 ? -120 : 120 });
         scrolls++;
@@ -85,7 +119,8 @@ async function similar(name) {
   const words = name.toLowerCase().split(/[:._ ]+/).filter((w) => w.length > 2 && w !== fam);
   const hits = all.filter((n) => words.some((w) => n.toLowerCase().includes(w)));
   const same = all.filter((n) => n.startsWith(`${fam}:`) && !hits.includes(n));
-  const list = [...hits, ...same].slice(0, 25);
+  const all2 = [...hits, ...same];
+  const list = [...all2.filter((n) => n.startsWith('dialog:')), ...all2.filter((n) => !n.startsWith('dialog:'))].slice(0, 60);
   return list.length ? ` (on screen: ${list.join(', ')})` : '';
 }
 const click = async (at, extra = {}) => { await app.request('ui.click', { ...at, ...extra }); await sleep(220); };
@@ -93,6 +128,8 @@ const exec = (c, p) => app.execute(c, p);
 // The recorder's pace: a learner-speed pause after each action, and typing one character at a time.
 const PACE = Number(opt('--pace') ?? 400);
 async function typeText(text) {
+  // A field that just appeared (a new table row, Rename) takes the keyboard a frame or two late.
+  await sleep(150);
   for (const ch of text) { await app.request('ui.text', { text: ch }); await sleep(25); }
   await sleep(100);
 }
@@ -139,7 +176,7 @@ async function edgePoint(spec) {
 /** Screen point of a target, and what should be under it. */
 async function resolve(t) {
   if (typeof t === 'string') {
-    if (/^[a-z_]+:/.test(t)) return { at: await handle(t) };
+    if (/^[a-z_-]+:/.test(t)) return { at: await handle(t) };
     // A bare name: a History item or a browser row.
     for (const n of [`timeline:${t}`, `row:${t}`]) if ((await handles(n)).some((h) => h.name === n)) return { at: await handle(n) };
     failed(`no History item or browser row ${t}`);
@@ -220,7 +257,10 @@ const isModelTarget = (v) => {
 async function hoverCheck(expect) {
   if (!expect) return;
   // The pick under the cursor settles a few frames after the move.
-  const good = (h) => h && h.type === expect.type && (expect.body === undefined || h.body === expect.body) && (expect.name === undefined || h.name === expect.name);
+  // A pick input that snaps (a joint's Position: Edge midpoint, a face's centre) reports the snap
+  // point as a vertex of the same body: that is a landing on the edge or face too.
+  const sameKind = (t) => t === expect.type || (t === 'vertex' && (expect.type === 'edge' || expect.type === 'face'));
+  const good = (h) => h && sameKind(h.type) && (expect.body === undefined || h.body === expect.body) && (expect.name === undefined || h.name === expect.name);
   let h;
   for (let i = 0; i < 12; i++) {
     await sleep(150);
@@ -239,8 +279,10 @@ function ribbonPath(cmd) {
   for (const [tab, e] of tabs) for (const [panel, cmds] of Object.entries(e.panels)) if (cmds.includes(cmd)) return { tab: tab.replace(/^in-sketch /, ''), panel, menu: cmd };
   return null;
 }
+let lastOpened = null;
 async function open(a) {
   const cmd = typeof a === 'object' ? a.command : a;
+  lastOpened = cmd;
   if (typeof a === 'object' && a.jump) { await app.request('ui.start', { command: cmd }); return; }
   if (typeof a === 'object' && a.via === 'search') unsupported('open via search: not played yet');
   // App-level commands live on the title bar, not the ribbon.
@@ -249,19 +291,85 @@ async function open(a) {
   if (bar) { await click(await handle(bar)); await sleep(300); return; }
   const here = (await handles(`toolbar:${cmd}`)).find((h) => h.name === `toolbar:${cmd}`);
   if (here) return clickOpening(cmd, here);
+  // Where the inventory saw it; then the family flyouts; then every tab and panel on screen (an
+  // inventory taken on a busy machine can miss a tab's buttons, and a contextual tab isn't in it).
   const p = ribbonPath(cmd);
-  if (!p) return openFromFamily(cmd);
-  await click(await handle(`tab:${p.tab}`));
-  if (p.button) return clickOpening(cmd, await handle(`toolbar:${cmd}`));
-  await click(await handle(`panel:${p.tab}:${p.panel}`));
-  let row;
-  // The panel's menu is drawn a frame or two after the click.
-  for (let i = 0; i < 10 && !row; i++) {
-    row = (await handles()).find((h) => h.name === `menu:${cmd}` || h.name === `dropdown:${cmd}`);
-    if (!row) await sleep(150);
+  if (p && await openAt(cmd, p.tab, p.button ? null : p.panel)) return;
+  if (await openFromFamily(cmd, false)) return;
+  if (await openAnywhere(cmd)) return;
+  failed(`${cmd} is on no ribbon tab, panel or family flyout here: use {command: ${cmd}, via: search} or jump`);
+}
+/** A handle's position once it holds still (a list or card still scrolling moves it). */
+async function steady(name, h) {
+  let last = h;
+  for (let i = 0; i < 12; i++) {
+    await sleep(120);
+    const now = (await handles(name)).find((x) => x.name === name);
+    if (!now) return last;
+    if (Math.abs(now.x - last.x) < 1 && Math.abs(now.y - last.y) < 1) return now;
+    last = now;
   }
-  if (!row) failed(`panel ${p.tab} › ${p.panel} shows no ${cmd}`);
+  return last;
+}
+/** Clicks a ribbon tab and waits until its buttons are drawn and still: a click straight after the
+ *  switch lands where the old tab's layout had a button (Create Sketch for Measure). */
+async function clickTab(t) {
+  await click(t);
+  let last = '';
+  for (let i = 0; i < 12; i++) {
+    const sig = (await handles('toolbar:')).map((h) => `${h.name}@${Math.round(h.x)},${Math.round(h.y)}`).join();
+    if (sig && sig === last) return;
+    last = sig;
+    await sleep(120);
+  }
+}
+const findRow = async (cmd) => (await handles()).find((h) => h.name === `menu:${cmd}` || h.name === `dropdown:${cmd}`);
+/** Opens `cmd` from a tab's button, or from a panel's menu; false when it isn't there. */
+async function openAt(cmd, tab, panel) {
+  const t = (await handles(`tab:${tab}`)).find((h) => h.name === `tab:${tab}`);
+  if (!t) return false;
+  await clickTab(t);
+  if (!panel) {
+    for (let i = 0; i < 8; i++) {
+      const b = (await handles(`toolbar:${cmd}`)).find((h) => h.name === `toolbar:${cmd}`);
+      if (b) { await clickOpening(cmd, b); return true; }
+      await sleep(150);
+    }
+    return false;
+  }
+  const ph = (await handles(`panel:${tab}:${panel}`)).find((h) => h.name === `panel:${tab}:${panel}`);
+  if (!ph) return false;
+  let row;
+  // The panel's menu is drawn a frame or two after the click; a click while the app is busy is
+  // dropped, so a menu that never shows gets one more click.
+  for (let attempt = 0; attempt < 2 && !row; attempt++) {
+    if (attempt && (await handles()).some((h) => /^(menu|dropdown):/.test(h.name))) break;
+    await click(ph);
+    for (let i = 0; i < 10 && !row; i++) {
+      row = await findRow(cmd);
+      if (!row) await sleep(150);
+    }
+  }
+  if (!row) { await app.request('ui.key', { key: 'Escape' }); await sleep(150); return false; }
   await clickMenuRow(row.name);
+  return true;
+}
+/** Every tab's buttons, then every panel's menu. */
+async function openAnywhere(cmd) {
+  const inSketch = (await handles('tab:SKETCH')).some((h) => h.name === 'tab:SKETCH');
+  const tabs = (await handles('tab:')).map((h) => h.name.slice(4)).filter((t) => /^[A-Z][A-Z &]*$/.test(t));
+  // In a sketch only the sketch's own tab: an Escape elsewhere could cancel the sketch tool.
+  const order = inSketch && cmd.startsWith('sketch.') ? ['SKETCH'] : tabs;
+  for (const tab of order) if (await openAt(cmd, tab, null)) return true;
+  for (const tab of order) {
+    const t = (await handles(`tab:${tab}`)).find((h) => h.name === `tab:${tab}`);
+    if (!t) continue;
+    await clickTab(t);
+    for (const pn of (await handles(`panel:${tab}:`)).map((h) => h.name.slice(`panel:${tab}:`.length))) {
+      if (await openAt(cmd, tab, pn)) return true;
+    }
+  }
+  return false;
 }
 /** Clicks a command's ribbon button. A command that opens a dialog (the inventory says which)
  *  must show it: a click that lands while the app is still busy after the last step (a rebuild
@@ -286,7 +394,11 @@ async function clickMenuRow(name) {
     const down = hs.find((h) => h.name === 'menu:scroll_down');
     const lo = up ? up.y + 18 : 0;
     const hi = down ? down.y - 18 : SCREEN.height - 10;
-    if (row.y >= lo && row.y <= hi) return click(row);
+    if (row.y >= lo && row.y <= hi) {
+      const still = await steady(name, row);
+      if (still.y >= lo && still.y <= hi) return click(still);
+      continue;
+    }
     const mid = (lo + hi) / 2;
     await app.request('ui.scroll', { x: row.x, y: mid, delta: row.y > hi ? -Math.min(300, row.y - mid) : Math.min(300, mid - row.y) });
     await sleep(250);
@@ -296,7 +408,7 @@ async function clickMenuRow(name) {
 /** Variants (Center Rectangle, 3-point circle …) live in a family flyout inside a panel: hover
  *  the family (`create_family:Rectangle`), then click `dropdown:<cmd>`. The inventory lists the
  *  panels but not the flyouts, so search the panels of tabs that hold a sibling command. */
-async function openFromFamily(cmd) {
+async function openFromFamily(cmd, must = true) {
   const stem = cmd.split('.').slice(0, 2).join('.');
   const tabs = new Set();
   for (const [tab, e] of Object.entries(INV.ribbon)) {
@@ -312,7 +424,20 @@ async function openFromFamily(cmd) {
   for (const tab of order) {
     const t = (await handles(`tab:${tab}`)).find((h) => h.name === `tab:${tab}`);
     if (!t) continue;
-    await click(t);
+    await clickTab(t);
+    // A family arrow on the ribbon itself (`family:Rectangle`): click it, nudge the pointer so the
+    // flyout draws its rows, then look for the command.
+    const word = cmd.split('.')[1] ?? '';
+    const ribbonFams = (await handles('family:')).filter((h) => h.name.toLowerCase().includes(word.toLowerCase()));
+    for (const fam of ribbonFams) {
+      await click(fam);
+      await app.request('ui.move', { x: fam.x + 2, y: fam.y + 2 });
+      let row;
+      for (let i = 0; i < 10 && !row; i++) { await sleep(150); row = await find(); }
+      if (row) { await clickMenuRow(row.name); return true; }
+      await app.request('ui.key', { key: 'Escape' });
+      await sleep(150);
+    }
     for (const panel of (await handles(`panel:${tab}:`)).map((h) => h.name)) {
       const at = await handle(panel);
       await click(at);
@@ -320,31 +445,40 @@ async function openFromFamily(cmd) {
       let row = await find();
       if (!row) {
         // The family named in the command first (create_family:Rectangle for sketch.rectangle.center).
-        const word = cmd.split('.')[1] ?? '';
         const fams = (await handles()).filter((h) => /^create_family:|^[a-z]+_family:/.test(h.name))
           .sort((a, b) => Number(b.name.toLowerCase().includes(word)) - Number(a.name.toLowerCase().includes(word)));
         for (const [fi, fam] of fams.entries()) {
           await app.request('ui.move', { x: fam.x, y: fam.y });
           // The flyout opens after a hover delay; the likeliest family gets longer.
           for (let i = 0; i < (fi === 0 ? 16 : 8) && !row; i++) { await sleep(150); row = await find(); }
+          // Some open on a click, and draw their rows once the pointer moves.
+          if (!row) {
+            await click(fam);
+            await app.request('ui.move', { x: fam.x + 2, y: fam.y + 2 });
+            for (let i = 0; i < 8 && !row; i++) { await sleep(150); row = await find(); }
+          }
           if (row) break;
         }
       }
-      if (row) { await clickMenuRow(row.name); return; }
+      if (row) { await clickMenuRow(row.name); return true; }
       // Close the panel's menu again: its button toggles it.
       if (await menuOpen()) { await click(at); await sleep(150); }
     }
   }
-  failed(`${cmd} is on no ribbon tab, panel or family flyout here: use {command: ${cmd}, via: search} or jump`);
+  if (must) failed(`${cmd} is on no ribbon tab, panel or family flyout here: use {command: ${cmd}, via: search} or jump`);
+  return false;
 }
 
 // ── dialog fields ──────────────────────────────────────────────────────────────────────────
-const fieldHandle = (f) => (/^[a-z_]+:/.test(f) && !f.startsWith('ui.') ? f : `dialog:${f}`);
+const fieldHandle = (f) => (/^[a-z_-]+:/.test(f) && !f.startsWith('ui.') ? f : `dialog:${f}`);
 async function fill(map) {
   for (const [f, text] of Object.entries(map)) {
     await click(await handle(fieldHandle(f)));
     await app.request('ui.key', { key: 'A', ctrl: true });
     await typeText(String(text));
+    // A dialog that recomputes as it's typed in (Insert Gear) takes the text a frame late: a Tab
+    // straight after it moves on first and the value lands in the next field.
+    await sleep(200);
     await app.request('ui.key', { key: 'Tab' });
     await sleep(150);
   }
@@ -353,12 +487,18 @@ async function choose(map) {
   for (const [f, option] of Object.entries(map)) {
     const field = fieldHandle(f);
     const direct = `${field}:${option}`;
+    // An option drawn as a button in the dialog (Operation: Join). Handles are as of the last
+    // frame: nudge the pointer so a row left over from the last drop-down is gone first.
+    const fh = (await handles(field)).find((h) => h.name === field);
+    if (fh) await app.request('ui.move', { x: fh.x, y: fh.y });
+    await sleep(150);
     if ((await handles(direct)).some((h) => h.name === direct)) { await click(await handle(direct)); continue; }
     await click(await handle(field));
-    await sleep(200);
-    let all = await handles();
+    let all;
     const find = () => all.find((h) => h.name === `menu:${option}` || h.name.endsWith(`:${option}`) && /^(menu|combo|dialog|popup|option)/.test(h.name));
-    let opt = find();
+    let opt;
+    // The list is drawn a frame or a few after the click, later on a busy machine.
+    for (let i = 0; i < 10 && !opt; i++) { await sleep(150); all = await handles(); opt = find(); }
     // Outside the visible part of a long drop-down (it keeps its scroll from the last time it
     // opened): wheel its list up to the top, then down, until the option shows.
     for (const delta of [200, -200]) {
@@ -384,7 +524,7 @@ async function choose(map) {
       await sleep(250);
       opt = (await handles(opt.name)).find((h) => h.name === opt.name) ?? opt;
     }
-    await click(opt);
+    await click(await steady(opt.name, opt));
   }
 }
 async function check(map) {
@@ -408,10 +548,12 @@ async function checkEnv(lesson) {
     await s.ready;
     return { exec: (c, p) => s.execute(c, p), close: async () => s.close() };
   };
+  // As the fixture runner builds them: on the lesson's start when the script needs it, with its
+  // files resolved (repair-import's reference adds to the imported start, and fails on a blank).
   const build = (file) => {
-    const out = path.join(work, `ref-${path.basename(path.dirname(file))}-${Date.now()}.sc`);
-    execFileSync(CLI, ['run', file, '--save', out, '--quiet', '--script-relative'], { stdio: 'ignore', timeout: 600_000 });
-    return out;
+    const r = designs.build(file, lesson);
+    if (typeof r !== 'string') throw new Error(`building ${path.basename(file)}: ${r.error ?? r.unsupported}`);
+    return r;
   };
   return {
     exec,
@@ -505,8 +647,11 @@ async function perform(a, lesson, scene) {
     case 'menu': {
       const t = await resolve(v.at);
       await click(t.at, { button: 'right' });
-      await sleep(250);
-      const item = (await handles('menu:')).find((h) => h.name === `menu:${v.pick}` || h.name.endsWith(`:${v.pick}`));
+      let item;
+      for (let i = 0; i < 12 && !item; i++) {
+        await sleep(150);
+        item = (await handles('menu:')).find((h) => h.name === `menu:${v.pick}` || h.name.endsWith(`:${v.pick}`));
+      }
       if (!item) failed(`the context menu has no ${v.pick}`);
       return click(item);
     }
@@ -525,21 +670,30 @@ async function perform(a, lesson, scene) {
       const before = (await app.request('ui.inspect')).dialog?.title;
       await click(await handle('dialog:ok'));
       // OK that leaves the same dialog open did nothing (a disabled Done, a missing pick).
-      for (let i = 0; i < 15; i++) {
+      // A heavy feature (Shell) computes for many seconds after OK: wait while the app is busy.
+      for (let i = 0, until = Date.now() + 120_000; i < 15 || Date.now() < until; i++) {
         await sleep(200);
         const d = (await app.request('ui.inspect')).dialog;
         if (!d || d.title !== before || !(await handles('dialog:ok')).length) return;
+        const busy = ((await app.request('ui.operations').catch(() => ({}))).operations ?? []).length;
+        if (i >= 15 && !busy) break;
       }
       failed(`OK left the ${before} dialog open (nothing picked, or a field the dialog refuses?)`);
     }
     case 'cancel': await click(await handle('dialog:cancel')); return sleep(200);
     case 'file_dialog': {
       // Stand-in: the recorder types the path into the file dialog; the dry run opens it directly.
-      const p = v.asset ? [path.join(lesson.dir, 'assets', v.asset), path.join(lesson.dir, v.asset)].find((f) => fs.existsSync(f))
-        : v.path ? path.resolve(lesson.dir, v.path) : null;
-      if (v.save_as) { await exec('file.save_as', { path: path.join(work, v.save_as) }); return; }
+      const p = v.asset || v.path ? lessonFile(lesson, v.asset ?? v.path) : null;
+      if (v.save_as) {
+        const to = path.join(work, v.save_as);
+        fs.mkdirSync(path.dirname(to), { recursive: true });
+        await exec('file.save_as', { path: to });
+        return;
+      }
       if (!p || !fs.existsSync(p)) failed(`no file ${v.asset ?? v.path}`);
-      await app.request('ui.file', { path: p, insert: true });
+      // The picker File › Open… shows opens the file; Insert's pickers add it to the design.
+      const insert = v.insert ?? !/^file\.(open|recent)/.test(lastOpened ?? '');
+      await app.request('ui.file', { path: p, insert });
       return waitIdle(60_000);
     }
     case 'view': await app.request('ui.view', { view: String(v), animate: false }); return sleep(200);
@@ -557,7 +711,8 @@ async function perform(a, lesson, scene) {
     case 'callout': case 'focus': await resolve(v.target); return;
     case 'pause': return sleep(Number(v) || 0);
     case 'show_check': return;
-    case 'cut_to': return startScene({ reference_until: v.reference_until }, lesson, scene, true);
+    // Built off screen on a fresh design: the reference replays from its first command.
+    case 'cut_to': return startScene({ reference_until: v.reference_until }, lesson, scene);
     case 'wait': {
       // wait: idle | {for: idle} | {handle: x} | {for: {handle: x}} | {ms: n}
       const o = typeof v === 'object' ? (typeof v.for === 'object' ? { ...v, ...v.for } : v) : {};
@@ -598,9 +753,29 @@ function commandsOf(file) {
   const d = JSON.parse(fs.readFileSync(file, 'utf8'));
   return d.commands ?? [];
 }
+/** A file the lesson hands out, by the name its scripts use: in its folder or assets/, or a design
+ *  kept as its command script (assets/fan40.json for fan40.sc), built once. As tools/lib/designs.mjs. */
+const builtAssets = new Map();
+function lessonFile(lesson, name) {
+  const dirs = [lesson.dir, path.join(lesson.dir, 'assets')];
+  const hit = dirs.map((d) => path.join(d, name)).find((f) => fs.existsSync(f));
+  if (hit) return hit;
+  const src = name.endsWith('.sc') && dirs.map((d) => path.join(d, name.replace(/\.sc$/, '.json'))).find((f) => fs.existsSync(f));
+  if (!src) return null;
+  if (!builtAssets.has(src)) {
+    const out = path.join(work, `asset-${builtAssets.size}`, path.basename(name));
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    execFileSync(CLI, ['run', src, '--save', out, '--quiet', '--script-relative'], { stdio: 'ignore', timeout: 600_000 });
+    builtAssets.set(src, out);
+  }
+  return builtAssets.get(src);
+}
 async function runCommands(cmds, lesson) {
   const views = {};
-  const sub = (x) => (Array.isArray(x) ? x.map(sub) : x && typeof x === 'object' ? (x.$view ? views[x.$view] : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, sub(v)]))) : x);
+  // A file a script names (file.insert_step's path) is relative to the script, as the CLI's
+  // --script-relative reads it; the app resolves paths against its own working folder.
+  const file = (k, v) => (typeof v === 'string' && /path|file/i.test(k) && !path.isAbsolute(v) ? lessonFile(lesson, v) ?? v : v);
+  const sub = (x) => (Array.isArray(x) ? x.map(sub) : x && typeof x === 'object' ? (x.$view ? views[x.$view] : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, file(k, sub(v))]))) : x);
   for (const c of cmds) {
     const r = await exec(c.command, sub(c.params ?? {}));
     if (c.command.startsWith('drawing.view') && r && typeof r === 'object' && (r.label || r.name)) views[r.label ?? r.name] = r.id ?? r.view;
@@ -633,11 +808,13 @@ async function openSample(name) {
       throw e;
     }
     await waitIdle(60_000);
-    for (let t = 0; t < 50; t++) {
+    // A sample loads in the background: wait until the active design is a named one (on a busy
+    // machine that takes several seconds), then see whether it is the one.
+    for (let t = 0; t < 150; t++) {
       const d = await app.request('ui.documents', {});
       const got = d.documents?.[d.active ?? 0]?.name;
       if (got === name) return;
-      if (got && got !== 'Untitled' && t > 5) break;
+      if (got && got !== 'Untitled' && !(await app.request('ui.inspect').catch(() => ({}))).file_busy && t > 10) break;
       await sleep(200);
     }
   }
@@ -668,19 +845,20 @@ async function startScene(start, lesson, scene, keep = false) {
   if (start === 'blank' || start === undefined || start === 'none') return;
   if (start === 'start') {
     if (fmStart === 'start.json') return runStart();
-    if (String(fmStart).startsWith('file:')) { await app.request('ui.file', { path: path.join(lesson.dir, fmStart.slice(5)) }); return waitIdle(60_000); }
+    if (String(fmStart).startsWith('file:')) { await app.request('ui.file', { path: lessonFile(lesson, fmStart.slice(5)) ?? path.join(lesson.dir, fmStart.slice(5)) }); return waitIdle(60_000); }
     if (String(fmStart).startsWith('sample:')) return openSample(fmStart.slice(7));
     unsupported(`start ${fmStart}`);
   }
   if (start === 'reference') return reference();
   if (start.reference_until) return reference(start.reference_until);
   if (start.script) return runCommands(commandsOf(path.join(lesson.dir, start.script)), lesson);
-  if (start.file) { await app.request('ui.file', { path: path.join(lesson.dir, start.file) }); await waitIdle(60_000); if (start.then) await runCommands(start.then, lesson); return; }
+  if (start.file) { await app.request('ui.file', { path: lessonFile(lesson, start.file) ?? path.join(lesson.dir, start.file) }); await waitIdle(60_000); if (start.then) await runCommands(typeof start.then === 'string' ? commandsOf(path.join(lesson.dir, start.then)) : start.then, lesson); return; }
   unsupported(`scene start ${JSON.stringify(start)}`);
 }
 
 async function playScene(lesson, name, sc, rec) {
   notes = [];
+  lastOpened = null;
   const t0 = Date.now();
   const res = { scene: name, status: 'ok', steps: (sc.steps ?? []).length };
   const cues = [];
@@ -742,7 +920,7 @@ async function playScene(lesson, name, sc, rec) {
     }
     res.status = e instanceof Unsupported ? 'unsupported' : e instanceof StepFailed ? 'failed' : 'error';
     res.where = e.where;
-    res.error = String(e.message).slice(0, 500);
+    res.error = String(e.message).slice(0, 2000);
     if (opt('--shots') && res.status !== 'unsupported') {
       fs.mkdirSync(opt('--shots'), { recursive: true });
       const file = path.resolve(opt('--shots'), `${lesson.id}-${name}.png`);
@@ -796,8 +974,12 @@ for (const l of lessons) {
     if (rec) await app.request('ui.agent_cursor', { show: true, speed: script.app?.cursor_speed ?? 1, follow_camera: false }).catch((e) => notes.push(`no agent cursor: ${e.message}`));
   };
   await stage();
+  let played = 0;
   for (const [name, sc] of Object.entries(script.scenes ?? {})) {
     if (opt('--scene') && opt('--scene') !== name) continue;
+    // A fresh app for every scene too, unless it continues the last one: a section left open, a
+    // dialog's scroll or the workspace carry over and made a scene pass alone and fail after another.
+    if (played++ && !sc.start?.after) { app = await d.launch(); await stage(); }
     let r;
     try { r = await playScene(lesson, name, sc, rec); } catch (e) { r = { scene: name, status: 'error', error: String(e.message) }; }
     if (r.status === 'error' && /control channel closed|no reply after/.test(r.error ?? '')) {

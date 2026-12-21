@@ -1,4 +1,4 @@
-# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+# Played against SolidCraft 0.68.0 (blocked: the vent's Perforate takes no sketch outline, and Export DXF stops at its save picker; see those steps).
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -9,112 +9,228 @@ scenes:
     intro: "Goal: a folded chassis with lips, a vent and four nuts, and its flat-pattern DXF."
     steps:
       - id: rule
-        caption: "Sheet Metal Rules: the shop's numbers. 1.5 mm, K 0.4, radius 1.5 mm, active."
+        caption: "Sheet Metal Rules: Rule, New rule…, named AL1.5: 1.5 mm, K 0.4, radius 1.5 mm. A new rule starts active."
         still: true
         do:
           - open: sheet.manage_rules
+          - click: dialog:Rule                # the Rule drop-down, then its last row
+          - pause: 400
+          - click: "dialog:Rule:New rule…"
+          - pause: 400
           - fill: {Name: AL1.5, Thickness: 1.5 mm, "K Factor": "0.4", "Bend Radius": 1.5 mm}
-          - check: {Active: true}
           - ok
       - id: base
-        caption: "A width × depth rectangle, then Flange makes the base plate."
+        caption: "A width × depth center rectangle on XY, then Flange makes the base plate from it. Rename the body Chassis."
         do:
           - open: sketch.create
-          - pick: {plane: XY}
-          - open: sketch.rectangle.center
+          - click: {plane: XY}
+          - click: family:Rectangle           # the arrow under Rectangle: its variants
+          - click: dropdown:sketch.rectangle.center
           - click: {sketch: [0, 0]}
-          - click: {sketch: [60, 40]}
-          - fill: {Width: width, Height: depth}
+          - hover: {sketch: [30, 20]}
+          - type: width
+          - key: Tab
+          - type: depth
+          - key: Enter
+          - wait: {ms: 600}                   # the rectangle is committed before Escape
+          - key: Escape                       # leaves the rectangle tool
           - open: sketch.finish
           - open: sheet.flange
-          - pick: {input: Profile, target: {sketch: [0, 0]}}
-          - fill: {Body name: Chassis}
+          - pick: {input: Profile / Edges, target: {world: [20, 10, 0]}}   # inside the rectangle
+          - pause: 1000
           - ok
+          - click: {target: "row:Body1", button: right}   # Flange has no name box: rename the body in the Browser
+          - hover: menu:Rename
+          - wait: {ms: 300}
+          - click: menu:Rename
+          - wait: {ms: 600}                   # the name box opens and takes the focus
+          - shortcut: Ctrl+A
+          - type: Chassis
+          - key: Enter
       - id: walls
-        caption: "Flange, Edge: both long edges, 90°, wall_h. A Then row bends the lip, 90°, lip."
+        caption: "Flange on both long top edges: wall_h at 90°. Add bend chains a second bend: 90°, lip."
         still: true
         do:
           - view: iso
+          - view: fit
           - open: sheet.flange
-          - choose: {Type: Edge}
-          - pick: {input: Edges, target: {edge: {body: Chassis, at: [0, -40, 1.5]}}}
-          - pick: {input: Edges, target: {edge: {body: Chassis, at: [0, 40, 1.5]}}}
+          - pick: {input: Profile / Edges, target: {edge: {body: Chassis, at: [0, -40, 1.5]}}}
+          - pick: {input: Profile / Edges, target: {edge: {body: Chassis, at: [0, 40, 1.5]}}}
+          - hover: dialog:title
+          - pause: 400
           - fill: {Height: wall_h, Angle: 90 deg}
-          - click: dialog:Then:add
-          - fill: {Then angle: 90 deg, Then height: lip}
+          - click: dialog:action:sm_add_bend
+          - pause: 600
+          - hover: dialog:title
+          - pause: 400
+          - fill: {Bend 2 angle: 90 deg, Bend 2 height: lip}
+          - pause: 1000
           - ok
       - id: vent
-        caption: "Perforate: Ø 4 at 7 mm pitch, staggered, inside a 60 × 40 sketch on the base, cut into the model."
+        caption: "A 60 × 40 sketch on the base, then Perforate: Ø 4 at 7 mm pitch, staggered, cut into the solid."
         do:
+          - view: top
           - open: sketch.create
-          - pick: {face: {body: Chassis, normal: +Z, at: [0, 0, 1.5]}}
-          - open: sketch.rectangle.center
+          - pick: {face: {body: Chassis, normal: +Z, at: [20, 15, 1.5]}}
+          - click: family:Rectangle
+          - click: dropdown:sketch.rectangle.center
           - click: {sketch: [0, 0]}
-          - click: {sketch: [30, 20]}
-          - fill: {Width: 60 mm, Height: 40 mm}
+          - hover: {sketch: [30, 20]}
+          - type: 60
+          - key: Tab
+          - type: 40
+          - key: Enter
+          - wait: {ms: 600}
+          - key: Escape
           - open: sketch.finish
           - open: sheet.perforate
+          - hover: dialog:title
+          - pause: 400
           - fill: {ui.diameter: 4 mm, ui.perforate_pitch: 7 mm}
-          - choose: {Pattern: Staggered, Cut: Model}
-          - ok
+          - check: {Cut into the solid: true}   # Pattern: Staggered is the default
+          - pause: 1500
+          # blocked: SolidCraft 0.68's Perforate dialog takes only a body or face (sheet.perforate
+          # sends no sketch), so the vent sketch can't bound the field: OK would perforate the whole
+          # sheet. The dialog is shown and cancelled; the vent and volume checks stay unmet.
+          - cancel
       - id: nuts
-        caption: "Press-in Hardware: M3 nuts at four points dimensioned from the origin with width/2 − inset and depth/2 − inset."
+        caption: "Four points on the base, each dimensioned from the axes: width/2 − inset and depth/2 − inset. Press-in Hardware, once per point, puts an M3 nut on each."
         do:
-          - cut_to: {reference_until: 29}   # the four dimensioned points; same moves as any sketch point
+          - view: top
+          - open: sketch.create
+          - pick: {face: {body: Chassis, normal: +Z, at: [20, 15, 1.5]}}
+          - open: sketch.point
+          - click: {sketch: [45, 25]}
+          - click: {sketch: [-45, 25]}
+          - click: {sketch: [45, -25]}
+          - click: {sketch: [-45, -25]}
+          - key: Escape
+          - click: eye:Origin                 # the Origin is hidden: its axes show only with it
+          - open: sketch.dimension
+          - click: {sketch: [45, 25]}
+          - click: {axis: Y}
+          - type: width/2 - inset
+          - key: Enter
+          - click: {sketch: [45, 25]}
+          - click: {axis: X}
+          - type: depth/2 - inset
+          - key: Enter
+          - click: {sketch: [-45, 25]}
+          - click: {axis: Y}
+          - type: width/2 - inset
+          - key: Enter
+          - click: {sketch: [-45, 25]}
+          - click: {axis: X}
+          - type: depth/2 - inset
+          - key: Enter
+          - click: {sketch: [45, -25]}
+          - click: {axis: Y}
+          - type: width/2 - inset
+          - key: Enter
+          - click: {sketch: [45, -25]}
+          - click: {axis: X}
+          - type: depth/2 - inset
+          - key: Enter
+          - click: {sketch: [-45, -25]}
+          - click: {axis: Y}
+          - type: width/2 - inset
+          - key: Enter
+          - click: {sketch: [-45, -25]}
+          - click: {axis: X}
+          - type: depth/2 - inset
+          - key: Enter
+          - key: Escape
+          - click: eye:Origin
+          - open: sketch.finish
           - open: sheet.hardware
-          - choose: {Kind: Nut, ui.hardware_thread: M3}
-          - pick: {input: Sketch points, target: {row: Nut points}}
+          - pick: {input: ui.hardware_place, target: {world: [45, 25, 1.5]}}   # a click on a point that lies on a face places one nut there: one Press-in Hardware per point
+          - choose: {ui.hardware_thread: M3}  # Type: Nut is the default
+          - pause: 800
           - ok
+          - open: sheet.hardware
+          - pick: {input: ui.hardware_place, target: {world: [-45, 25, 1.5]}}
+          - choose: {ui.hardware_thread: M3}
+          - pause: 800
+          - ok
+          - open: sheet.hardware
+          - pick: {input: ui.hardware_place, target: {world: [45, -25, 1.5]}}
+          - choose: {ui.hardware_thread: M3}
+          - pause: 800
+          - ok
+          - open: sheet.hardware
+          - pick: {input: ui.hardware_place, target: {world: [-45, -25, 1.5]}}
+          - choose: {ui.hardware_thread: M3}
+          - pause: 800
+          - ok
+          - expect: {check: {pass: [nuts]}}
       - id: flat
-        caption: "Create Flat Pattern: 120 × 169.19 mm, four bend lines."
+        caption: "Flat Pattern: the panel reads 120 × 169.2 mm, four bends, Up 90° R1.5, and the flat beside it."
         still: true
         do:
           - open: sheet.flat_pattern
+          - pick: {input: Body (last if none), target: "row:Chassis"}
+          - pause: 1500
           - view: top
-          - callout: {target: {world: [0, 0, 0]}, text: "120 × 169.19", ms: 2500}
+          - view: fit
+          - callout: {target: "dialog:row:Flat size Y", text: "120 × 169.19", ms: 2500}
       - id: dxf
-        caption: "Export Flat Pattern as DXF, layers by role, bend lines on. This is the file you hand in."
+        caption: "Export DXF writes the flat pattern, layers by role, bend lines on. This is the file you hand in."
         do:
-          - menu: {at: "row:Flat Pattern", pick: Export as DXF}
-          - type: chassis.dxf
-          - key: Enter
+          - cancel                            # closes Flat Pattern
+          - click: row:Chassis
+          - open: sheet.export_dxf
+          - pause: 1500
+          # blocked: Export DXF opens the save picker, which the player can't answer
+          # (file_dialog {save_as} saves the design instead).
+          - key: Escape
     end:
-      expect: {check: pass}
+      expect: {check: {pass: [bodies, rule, size, flat, params]}}   # vent, volume, wider, taller: the vent is blocked (see vent); dxf: blocked (see dxf)
 
   hint-walls:
     start: {reference_until: 10}   # parameters, rule, base
     steps:
       - id: edges
-        caption: "One Edge flange takes both long edges."
+        caption: "One Flange takes both long top edges: picking edges makes it an Edge flange."
         do:
           - view: iso
+          - view: fit
           - open: sheet.flange
-          - choose: {Type: Edge}
-          - pick: {input: Edges, target: {edge: {body: Chassis, at: [0, -40, 1.5]}}}
-          - pick: {input: Edges, target: {edge: {body: Chassis, at: [0, 40, 1.5]}}}
+          - pick: {input: Profile / Edges, target: {edge: {body: Chassis, at: [0, -40, 1.5]}}}
+          - pick: {input: Profile / Edges, target: {edge: {body: Chassis, at: [0, 40, 1.5]}}}
+          - hover: dialog:title
+          - pause: 400
           - fill: {Height: wall_h, Angle: 90 deg}
       - id: then
-        caption: "Then bends the far edge again, in the same feature."
+        caption: "Add bend bends the far edge again, in the same feature: Bend 2, 90°, lip."
         do:
-          - click: dialog:Then:add
-          - fill: {Then angle: 90 deg, Then height: lip}
+          - click: dialog:action:sm_add_bend
+          - pause: 600
+          - hover: dialog:title
+          - pause: 400
+          - fill: {Bend 2 angle: 90 deg, Bend 2 height: lip}
+          - pause: 1000
           - ok
 
   hint-flat:
     start: reference
     steps:
       - id: flat
-        caption: "The flat is worked out from the rule's K-factor; the folded part is not."
+        caption: "Flat Pattern: the flat is worked out from the rule's K-factor; the folded part is not."
         do:
           - open: sheet.flat_pattern
+          - pause: 1500
           - view: top
+          - view: fit
       - id: table
-        caption: "The bend table lists each bend's angle, direction and allowance."
+        caption: "The panel lists each bend: Up 90°, R1.5. Its allowance is π/2 · (1.5 + 0.4 · 1.5) = 3.299."
         do:
-          - open: sheet.export_bend_table
-          - callout: {target: dialog:Allowance, text: "π/2 · (1.5 + 0.4 · 1.5) = 3.299", ms: 2500}
-          - cancel
+          - callout: {target: "dialog:row:  Bend 1", text: "π/2 · (1.5 + 0.4 · 1.5) = 3.299", ms: 2500}
       - id: dxf
-        caption: "Export Flat Pattern as DXF writes the outline, cut-outs and bend lines on separate layers."
+        caption: "Export DXF writes the outline, cut-outs and bend lines on separate layers."
         do:
-          - menu: {at: "row:Flat Pattern", pick: Export as DXF}
+          - cancel                            # closes Flat Pattern
+          - click: row:Chassis
+          - open: sheet.export_dxf
+          - pause: 1500
+          # blocked: Export DXF opens the save picker, which the player can't answer.
+          - key: Escape

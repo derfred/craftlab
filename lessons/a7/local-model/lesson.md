@@ -33,7 +33,7 @@ At the end:
    capabilities for those that can; in LM Studio, look for the tool-use badge. SolidCraft's guide
    "Local models with the Assistant" has a table of results; with about 8 GB of graphics memory
    start with the one it recommends. Download it (`ollama pull <model>`).
-3. **Add it.** Preferences › AI › **Add agent…** › OpenAI-compatible API, preset Ollama
+3. **Add it.** Preferences › Assistant › **Add agent…** › API endpoint, OpenAI-compatible API, preset Ollama
    (`http://localhost:11434/v1`) or LM Studio. Pick the model, press **Test**, add it. If a
    warning under the model picker says it can only chat, pick another.
 4. **New design** (millimetres), open the Assistant, choose your endpoint in the agent switcher,
@@ -57,7 +57,7 @@ task and 14B models that never call a tool.
 
 ### Command
 
-Preferences › AI › Add agent…, the agent switcher under the Assistant's title, New chat.
+Preferences › Assistant › Add agent…, the agent switcher under the Assistant's title, New chat.
 
 ### Show me
 

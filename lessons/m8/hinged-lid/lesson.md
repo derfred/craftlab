@@ -53,7 +53,8 @@ other way: reverse it, or give the limits as −110 to 0 and say so to yourself.
 
 ### Command
 
-Assemble › New Component, then Move Bodies into it. Ground (right-click the occurrence).
+Assemble › New Component with the body picked (it moves into it). Select the occurrence, then
+Ground.
 Assemble › Joint, type Revolute, Flip on, then Limits. Drag the lid in the viewport or use
 Drive Joints to test it. Assemble › Exploded View.
 

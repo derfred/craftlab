@@ -1,3 +1,4 @@
+# Played against SolidCraft 0.68.0.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -28,7 +29,8 @@ scenes:
           - open: sketch.create
           - click: {plane: XY}
           - open: sketch.equation_curve
-          - choose: {Form: Parametric}
+          - click: dialog:Form                # the drop-down: Parametric (the default) or Explicit
+          - click: dialog:Form:Parametric
           - fill: {"x(t)": "(base_r + lift/2 - lift/2*cos(t)) * cos(t)", "y(t)": "(base_r + lift/2 - lift/2*cos(t)) * sin(t)"}
       - id: range
         caption: "t from 0 to 360: plain numbers in sin and cos are degrees."
@@ -79,6 +81,7 @@ scenes:
         caption: Parametric form, the two formulas, and a range in degrees.
         do:
           - open: sketch.equation_curve
-          - choose: {Form: Parametric}
+          - click: dialog:Form                # the drop-down: Parametric (the default) or Explicit
+          - click: dialog:Form:Parametric
           - fill: {"x(t)": "(base_r + lift/2 - lift/2*cos(t)) * cos(t)", "y(t)": "(base_r + lift/2 - lift/2*cos(t)) * sin(t)", Start: "0", End: "360"}
           - ok

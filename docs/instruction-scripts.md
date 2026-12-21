@@ -6,8 +6,9 @@ app through the control channel (`ui.*` methods, SolidCraft's `docs/control-prot
 the app's visible agent cursor, and writes the media into `media/`. Because the media come from a
 script, they are re-made when the interface changes instead of silently going stale.
 
-v1 is v0 plus what 83 drafted lessons needed. None of the scripts has been recorded yet (no
-desktop app in the authoring environment); see "Status" at the end.
+v1 is v0 plus what 83 drafted lessons needed. Every script has been played against SolidCraft
+0.68.0 (each file's top comment says so, and names any scene that doesn't play); see "Status" at
+the end.
 
 Three rules:
 
@@ -231,8 +232,17 @@ Translations: `script.<lang>.yaml` holds `{<scene>.<step id>: caption}` only.
   `assistant` actions that need an agent end as *unsupported* until `agent: replay` exists.
   An `ok` that leaves its dialog open fails the scene there (a missing pick or a refused value)
   instead of at the next step.
-  Each lesson gets a freshly started app, since session state (a drop-down's scroll, the sketch
-  camera) otherwise carries over and makes results depend on run order.
+  Each scene gets a freshly started app with an empty home (unless it continues the last one),
+  since session state (a drop-down's scroll, the sketch camera, a Browser folder or dialog
+  section left open) otherwise carries over and makes results depend on run order.
+  With 0.68.0, 151 of the 198 scenes play; 38 end *unsupported* (the Assistant and terminal
+  steps, `open … via: search`, `paper` targets, export save pickers, folder starts) and 9 don't:
+  m1.dxf-trace (AutoConstrain has no "Add dimensions" setting), m7.sheet-cover hint-bead (no Bead
+  command), m7.welded-frame hint-weld (the Weld panel can't pick yet), m10.scan-fit
+  hint-deviation (no Point Cloud Deviation in the UI), m6.repair-import hint-auto (no Repair Part
+  for that import), m4.copy-paste demo (the inline dimension editor drops the first edit after
+  start), m9.bracket-drawing hint-check (`$view` for views `drawing.create` makes), and
+  m8.gear-train's demo intermittently (Insert Gear's fields).
 - **The recorder: `--record <dir>`.** Plays each scene with the app's agent cursor and the
   script's theme, grabs the X display (ImageMagick `import`) at 10 frames a second into ffmpeg,
   and writes `<dir>/<lesson>/<scene>.mp4` (H.264, with a full ffmpeg) or `.webm` (VP9, with the

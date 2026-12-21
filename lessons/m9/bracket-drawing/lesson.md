@@ -74,9 +74,10 @@ finding too.
 
 ### Command
 
-New Drawing (with standard views). In the drawing: Model Dimensions on each view, Dimension for
-the rest, Drawing Properties for the title block fields, Check Drawing, Export › PDF. The
-design's part number and finish are design properties (File › Design Properties).
+File › New Drawing, then Layout › Base View and Place standard views. In the drawing: select a
+view in the Browser and Annotate › Model Dims., Annotate › Dimension for the rest, Review › Check
+Drawing, Review › Export (PDF). The part number, organisation and finish for the title block are
+design properties (File › Design Properties).
 
 ### Show me
 

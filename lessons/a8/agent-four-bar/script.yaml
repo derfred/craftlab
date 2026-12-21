@@ -1,9 +1,11 @@
+# Played against SolidCraft 0.68.0 up to its first Assistant step, which the player can't play yet
+# (`unsupported`); everything before it passes the dry run.
 # An Assistant run: not deterministic. The recorder keeps the last good recording unless asked
 # to re-record; the end check decides whether a new one is kept.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
-  - prefs: {assistant_permissions: allow_model_edits}   # provisional: set the A1 permission level offscreen
+  - prefs: {ai_permissions: edits}   # the A1 permission level (Make edits), set off screen
 
 scenes:
   demo:
@@ -14,8 +16,8 @@ scenes:
       - id: open
         caption: Open the Assistant panel.
         do:
-          - click: toolbar:assistant.toggle
-          - wait: {for: {handle: assistant:input}, timeout_ms: 5000}
+          - click: titlebar:assistant
+          - wait: {for: {handle: agent_chat:switcher}, timeout_ms: 5000}
       - id: send
         caption: The prompt gives pivots as points, names every joint, and asks for the joint list.
         still: true

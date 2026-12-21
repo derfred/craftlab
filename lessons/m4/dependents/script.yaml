@@ -1,3 +1,4 @@
+# Played against SolidCraft 0.68.0 with tools/play-script.mjs.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -8,18 +9,18 @@ scenes:
     intro: "Goal: take the boss off this plate and keep the hole that was drilled from its top."
     steps:
       - id: ask
-        caption: "Before deleting: right-click Boss, Feature Dependents."
+        caption: "Before deleting, ask: right-click Boss in the History, Delete. Delete Feature lists what would fail without it."
         still: true
         do:
           - view: iso
-          - menu: {at: {timeline: Boss}, pick: Feature Dependents}
-          - wait: {for: dialog}
+          - menu: {at: {timeline: Boss}, pick: Delete}
+          - wait: {handle: "dialog:report:will_fail"}   # Delete Feature has no title handle
           - pause: 2500
       - id: read
-        caption: The round goes with it, and BoreSketch and Bore would fail. The sketch sits on the boss's top face.
+        caption: "Will fail: Bore, BoreSketch, BossFillet. The sketch sits on the boss's top face. Cancel."
         do:
-          - callout: {target: {timeline: BoreSketch}, text: "on the boss's face", ms: 2500}
-          - ok
+          - callout: {target: "dialog:report:will_fail", text: "BoreSketch is on the boss's face", ms: 2500}
+          - cancel
       - id: redefine
         caption: "Right-click BoreSketch, Redefine Sketch Plane, and pick the plate's top face."
         still: true
@@ -58,11 +59,12 @@ scenes:
     start: start
     steps:
       - id: menu
-        caption: Feature Dependents is on the feature's right-click menu.
+        caption: "Right-click the feature, Delete: before anything is deleted, the dialog lists what would fail. Cancel."
         do:
-          - menu: {at: {timeline: Boss}, pick: Feature Dependents}
-          - wait: {for: dialog}
+          - menu: {at: {timeline: Boss}, pick: Delete}
+          - wait: {handle: "dialog:report:will_fail"}   # Delete Feature has no title handle
           - pause: 3000
+          - cancel
 
   hint-redefine:
     start: start

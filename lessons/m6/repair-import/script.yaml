@@ -1,4 +1,5 @@
-# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+# Played against SolidCraft 0.68.0: hint-untrim plays; the demo plays to its end check, blocked there
+# (see `end`); hint-auto is blocked (see its first step).
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -13,35 +14,47 @@ scenes:
         still: true
         do:
           - view: iso
+          - click: fold:start-model:1     # the import is a component: unfold it to see its body
           - hover: row:Cover
           - callout: {target: {world: [0, 22, 17]}, text: missing round, ms: 2000}
           - callout: {target: {world: [25, 0, 20]}, text: stray hole, ms: 2000}
       - id: untrim-top
-        caption: "Untrim the top face: only the stray hole's loop, not the bore's."
+        caption: "Untrim (Surface, Edit) the top face, Holes: Picked, only the stray hole's loop, not the bore's. In place on."
         still: true
         do:
           - open: surface.untrim
-          - pick: {input: Face, target: {face: {body: Cover, normal: +Z}}}
-          - pick: {input: Holes, target: {edge: {body: Cover, at: [30, 0, 20]}}}
-          - check: {In place: true}
+          - pick: {input: Face, target: {face: {body: Cover, normal: +Z}, at: [-30, 0, 20]}}
+          - pick: {input: Holes (edges on them), target: {edge: {body: Cover, at: [30, 0, 20]}}}
+          - click: dialog:Holes           # the drop-down; not All: the bore's loop must stay
+          - hover: dialog:Holes:Picked
+          - click: dialog:Holes:Picked
+          - check: {In place (surfaces): true}
           - ok
       - id: untrim-bottom
         caption: "The same on the bottom face."
         do:
           - view: bottom
           - open: surface.untrim
-          - pick: {input: Face, target: {face: {body: Cover, normal: -Z}}}
-          - pick: {input: Holes, target: {edge: {body: Cover, at: [30, 0, 0]}}}
-          - check: {In place: true}
+          - pick: {input: Face, target: {face: {body: Cover, normal: -Z}, at: [-30, 0, 0]}}
+          - pick: {input: Holes (edges on them), target: {edge: {body: Cover, at: [30, 0, 0]}}}
+          - click: dialog:Holes           # the drop-down; not All: the bore's loop must stay
+          - hover: dialog:Holes:Picked
+          - click: dialog:Holes:Picked
+          - check: {In place (surfaces): true}
           - ok
           - view: iso
       - id: arc
-        caption: "The round: a quarter circle R 6 on the end plane, centre 6 mm in from both faces."
+        caption: "The round: a plane 40 mm behind YZ, the end plane, and on it a quarter circle R 6, centre 6 mm in from both faces."
         do:
-          - open: sketch.create
+          - open: construct.plane
           - pick: {plane: YZ}
-          - fill: {Offset: -40 mm}
-          - open: sketch.arc.center_point
+          - fill: {Distance: -40 mm}
+          - ok
+          - open: sketch.create
+          - click: row:Plane1
+          - click: panel:SKETCH:CREATE
+          - click: create_family:Arc
+          - click: dropdown:sketch.arc.center_point
           - click: {sketch: [19, 14]}
           - click: {sketch: [25, 14]}
           - click: {sketch: [19, 20]}
@@ -50,43 +63,51 @@ scenes:
         caption: "Surface Extrude the arc 80 mm along the edge."
         do:
           - open: surface.extrude
-          - pick: {input: Curves, target: {world: [-40, 23.24, 18.24]}}
-          - fill: {Distance: 80 mm, Body name: Round}
+          - pick: {input: Profiles or curves, target: {world: [-40, 23.24, 18.24]}}
+          - fill: {Distance: 80 mm}
           - ok
       - id: stitch
-        caption: "Stitch the round into Cover. Nothing is open any more."
+        caption: "Stitch the round into Cover, Cover first. Nothing is open any more."
         still: true
         do:
           - open: surface.stitch
           - click: row:Cover
-          - {click: "row:Round", with: [ctrl]}
+          - {click: "row:Body1", with: [ctrl]}
           - ok
           - expect: {closed: Cover}
       - id: verify
-        caption: "Continuity Analysis on the round's long edges reads G1."
+        caption: "Continuity Analysis (Inspect, Surface Quality) shades the seams: the round's long edges read G1."
         do:
           - open: inspect.continuity
-          - pick: {edge: {body: Cover, at: [0, 25, 14]}}
-          - pick: {edge: {body: Cover, at: [0, 19, 20]}}
-          - ok
+          - pause: 2500
     end:
+      # blocked: every step plays and every check item passes but `shape`: the player's checker builds the
+      # comparison reference from reference.json alone (solidcraft-cli run reference.json), which starts
+      # from the import in start.json, so it fails with "no body `Cover`". It must run start.json first.
       expect: {check: pass}
 
   hint-auto:
     start: start
     steps:
       - id: repair
-        caption: "Repair Part with hole patching on."
+        caption: "Repair Part, from the body's context menu."
         do:
-          - open: body.repair
-          - click: row:Cover
-          - check: {Patch holes: true}
-          - ok
+          # blocked: SolidCraft 0.68.0 offers Repair Part (body.repair) only in the context menu of a part
+          # flagged as needing repair (refused_part::needs_repair), and this open import is not flagged:
+          # the menu ends at Save Named Selection. Not on the ribbon either; `open: {jump: true}` (ui.start)
+          # runs it without a body and fails ("`body` must name the part to repair"). It needs a visible
+          # path in SolidCraft, or the player a jump with params.
+          - hover: fold:start-model:1
+          - click: fold:start-model:1
+          - {click: row:Cover, button: right}
+          - scroll: {at: menu:Properties, delta: -600}    # Repair Part would be the menu's last row
+          - click: menu:Repair Part
+          - wait: idle
       - id: result
-        caption: "It refuses the missing round, and patches the bore's rim, which must stay open."
+        caption: "It cannot rebuild the missing round, and the bore's rim is a free loop it would patch too, though it must stay open."
         do:
           - view: iso
-          - callout: {target: {world: [0, 0, 20]}, text: bore closed over, ms: 2500}
+          - callout: {target: {world: [0, 0, 20]}, text: the bore is a free loop too, ms: 2500}
           - shortcut: Ctrl+Z
 
   hint-untrim:
@@ -97,10 +118,13 @@ scenes:
         do:
           - view: top
           - open: surface.untrim
-          - pick: {input: Face, target: {face: {body: Cover, normal: +Z}}}
+          - pick: {input: Face, target: {face: {body: Cover, normal: +Z}, at: [-30, 0, 20]}}
       - id: loop
-        caption: "Pick only the stray hole's edge. Leaving Holes empty means every hole, the bore too."
+        caption: "Holes: Picked, and only the stray hole's edge. Holes: All would take every hole, the bore too."
         do:
-          - pick: {input: Holes, target: {edge: {body: Cover, at: [30, 0, 20]}}}
-          - check: {In place: true}
+          - pick: {input: Holes (edges on them), target: {edge: {body: Cover, at: [30, 0, 20]}}}
+          - click: dialog:Holes           # the drop-down; not All: the bore's loop must stay
+          - hover: dialog:Holes:Picked
+          - click: dialog:Holes:Picked
+          - check: {In place (surfaces): true}
           - ok

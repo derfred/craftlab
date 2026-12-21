@@ -1,3 +1,4 @@
+# Played against SolidCraft 0.68.0.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -24,15 +25,24 @@ scenes:
           - type: wall = 3
           - key: Enter
       - id: cut
-        caption: Finish Sketch. Extrude the inner region as a cut, depth = 4, into the block.
+        caption: "Finish Sketch. Extrude the inner region, Operation Cut, Distance depth = 4: it cuts into the block."
         still: true
         do:
           - open: sketch.finish
           - open: solid.extrude
           - pick: {input: Profiles, target: {world: [0, 0, 10]}}
-          - choose: {Operation: Cut}
+          - wait: {ms: 800}                   # the dialog sets Join for a profile on a body: choose Cut after that
+          - hover: dialog:Operation           # the handles are current once the pointer moves
+          - wait: {ms: 300}
+          - click: dialog:Operation           # the drop-down: New Body, Join, Cut …
+          - hover: dialog:Operation:Cut
+          - wait: {ms: 300}
+          - click: dialog:Operation:Cut
+          - wait: {ms: 500}
+          - hover: dialog:Distance
+          - wait: {ms: 300}
           - fill: {Distance: depth = 4}
-          - choose: {Direction: Reverse}
+          - wait: {ms: 1000}                  # the preview rebuilds before OK
           - ok
       - id: follow
         caption: The test. length = 100 mm, and the pocket follows.
@@ -53,6 +63,7 @@ scenes:
       - id: offset
         caption: One edge picks the whole outline. The offset gets one dimension, named here.
         do:
+          - view: top                         # looking at the sketch: the dialog card covers the iso view's edge
           - open: sketch.offset
           - click: {sketch: [0, 30]}
           - click: {sketch: [0, 0]}

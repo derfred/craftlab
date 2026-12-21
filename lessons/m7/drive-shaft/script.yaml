@@ -1,4 +1,4 @@
-# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+# Played against SolidCraft 0.68.0.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -14,15 +14,45 @@ scenes:
         do:
           - view: front
       - id: spline
-        caption: "Shaft Spline: the Ø19 face, then the end it starts from. Involute, 18 teeth, module 1."
+        caption: "Shaft Spline (Model tab, Create): the Ø19 face, then the end it starts from. Involute, 18 teeth, length spline_l, module 1, side clearance 0.05 mm, and under Groove end, Round the ends off."
         do:
           - view: iso
-          - zoom: {world: [0, 0, 72], factor: 3}
+          - camera: {target: [0, 0, 72], distance: 90}
+          - key: Escape                       # nothing selected: a selected body would go into the Shaft pick
           - open: shaft_spline.insert
-          - pick: {input: Shaft face, target: {face: {body: Shaft, at: [9.5, 0, 72]}}}
-          - pick: {input: Start, target: {face: {body: Shaft, normal: +Z, at: [0, 0, 85]}}}
-          - choose: {shaft_spline.type: Involute}
-          - fill: {shaft_spline.teeth: 18, shaft_spline.module: 1, shaft_spline.length: spline_l, Side clearance: 0.05, Tip clearance: 0.2}
+          - pick: {input: shaft_spline.pick_shaft, target: {face: {body: Shaft, at: [9.5, 0, 72]}}}
+          - pick: {face: {body: Shaft, normal: +Z, at: [0, 0, 85]}}   # the first pick moves on to Start
+          # The card is long and the picks scroll it. Each scroll is followed by a hover, so the
+          # app draws a frame and the fields' places the player reads are current.
+          - scroll: {at: dialog:card, delta: 1000}   # to its top,
+          - pause: 500
+          - scroll: {at: dialog:card, delta: -250}   # then down to Teeth and Length, below the tooth picture
+          - pause: 400
+          - hover: dialog:title
+          - pause: 400
+          - fill: {dialog:shaft_spline:teeth: 18, dialog:shaft_spline:length: spline_l, dialog:shaft_spline:module: 1 mm}
+          - wait: {ms: 12000}   # the preview redraws the card when it is done
+          - scroll: {at: dialog:card, delta: -1000}  # to the card's foot,
+          - pause: 400
+          - scroll: {at: dialog:card, delta: 250}    # then back up to the Fit section
+          - pause: 400
+          - hover: dialog:title
+          - pause: 400
+          - fill: {dialog:shaft_spline.side_clearance: 0.05 mm}
+          # Groove end: the dialog rounds the tooth spaces' ends as a 40 mm cutter leaves them,
+          # which cuts into the shoulder. The lesson's spline stops square: Round the ends off.
+          - scroll: {at: dialog:card, delta: -1000}
+          - pause: 400
+          - hover: dialog:title
+          - pause: 400
+          - click: dialog:section:shaft_spline.groove_end
+          - pause: 400
+          - scroll: {at: dialog:card, delta: -1000}
+          - pause: 400
+          - hover: dialog:title
+          - pause: 400
+          - click: dialog:shaft_spline:cutter   # Round the ends: off
+          - wait: {ms: 15000}   # the preview takes several seconds; OK is disabled meanwhile
           - ok
       - id: figures
         caption: "Its result: pitch diameter 18 (teeth × module), major 19, minor 16.3."
@@ -30,27 +60,38 @@ scenes:
         do:
           - callout: {target: {world: [0, 0, 85]}, text: "pitch Ø18 = 18 × 1", ms: 2500}
       - id: pulley
-        caption: "Insert Pulley: GT2, 20 teeth, bore 8. It arrives at the origin, inside the shaft."
+        caption: "Pulley (Insert tab, Library): belt profile GT2 (2 mm), 20 grooves, hole 8 mm. It arrives at the origin, on the shaft's bottom end."
         do:
-          - zoom: fit
-          - open: pulley.insert
-          - choose: {Profile: GT2}
-          - fill: {Teeth: 20, Bore diameter: 8}
+          - view: fit
+          - wait: {for: idle, timeout_ms: 60000}
+          - click: tab:INSERT                 # Insert › Library › Insert Pulley
+          - click: panel:INSERT:LIBRARY
+          - click: menu:pulley.insert
+          - wait: dialog
+          # Belt profile: GT2 (2 mm) is the first and the default
+          - fill: {Grooves: 20, Hole diameter: 8 mm}
           - ok
       - id: move
-        caption: "Move the pulley's occurrence down by journal_l: the parameter, not 15."
+        caption: "Select the pulley (GT2 Pulley 20T 6mm:1) in the Browser, then Move (Assemble tab): Z Distance -journal_l, the parameter, not 15."
         do:
-          - click: "row:Pulley"
+          - click: "row:GT2 Pulley 20T 6mm:1"
           - open: occurrence.move
-          - fill: {Z: "-journal_l"}
+          - wait: dialog
+          - hover: dialog:title   # the card settles (it scrolls as it opens) before a field is clicked
+          - pause: 600
+          - fill: {Z Distance: "-journal_l"}
           - ok
       - id: check
-        caption: "Interference: none. The pulley sits on the journal's end."
+        caption: "Interference (Inspect tab), Compute with no bodies picked: none. The pulley sits on the journal's end."
         still: true
         do:
           - view: front
+          - wait: {for: idle, timeout_ms: 60000}
+          - click: tab:INSPECT
+          - pause: 500
           - open: inspect.interference
-          - click: "button:All bodies"
+          - click: dialog:action:interference_check   # Compute, with no bodies picked: all of them
+          - wait: {ms: 3000}
           - ok
           - expect: {interference: {count: 0}}
     end:
@@ -60,15 +101,45 @@ scenes:
     start: {reference_until: 7}
     steps:
       - id: faces
-        caption: "Two picks: the cylinder to cut, then the end face the spline starts from."
+        caption: "Two picks: the cylinder to cut, then the end face the spline starts from. 18 teeth, length spline_l, module 1, side clearance 0.05 mm, ends not rounded."
         do:
           - view: iso
-          - zoom: {world: [0, 0, 72], factor: 3}
+          - camera: {target: [0, 0, 72], distance: 90}
+          - key: Escape                       # nothing selected: a selected body would go into the Shaft pick
           - open: shaft_spline.insert
-          - pick: {input: Shaft face, target: {face: {body: Shaft, at: [9.5, 0, 72]}}}
-          - pick: {input: Start, target: {face: {body: Shaft, normal: +Z, at: [0, 0, 85]}}}
-          - choose: {shaft_spline.type: Involute}
-          - fill: {shaft_spline.teeth: 18, shaft_spline.module: 1, shaft_spline.length: spline_l}
+          - pick: {input: shaft_spline.pick_shaft, target: {face: {body: Shaft, at: [9.5, 0, 72]}}}
+          - pick: {face: {body: Shaft, normal: +Z, at: [0, 0, 85]}}   # the first pick moves on to Start
+          # The card is long and the picks scroll it. Each scroll is followed by a hover, so the
+          # app draws a frame and the fields' places the player reads are current.
+          - scroll: {at: dialog:card, delta: 1000}   # to its top,
+          - pause: 500
+          - scroll: {at: dialog:card, delta: -250}   # then down to Teeth and Length, below the tooth picture
+          - pause: 400
+          - hover: dialog:title
+          - pause: 400
+          - fill: {dialog:shaft_spline:teeth: 18, dialog:shaft_spline:length: spline_l, dialog:shaft_spline:module: 1 mm}
+          - wait: {ms: 12000}   # the preview redraws the card when it is done
+          - scroll: {at: dialog:card, delta: -1000}  # to the card's foot,
+          - pause: 400
+          - scroll: {at: dialog:card, delta: 250}    # then back up to the Fit section
+          - pause: 400
+          - hover: dialog:title
+          - pause: 400
+          - fill: {dialog:shaft_spline.side_clearance: 0.05 mm}
+          # Groove end: the dialog rounds the tooth spaces' ends as a 40 mm cutter leaves them,
+          # which cuts into the shoulder. The lesson's spline stops square: Round the ends off.
+          - scroll: {at: dialog:card, delta: -1000}
+          - pause: 400
+          - hover: dialog:title
+          - pause: 400
+          - click: dialog:section:shaft_spline.groove_end
+          - pause: 400
+          - scroll: {at: dialog:card, delta: -1000}
+          - pause: 400
+          - hover: dialog:title
+          - pause: 400
+          - click: dialog:shaft_spline:cutter   # Round the ends: off
+          - wait: {ms: 15000}   # the preview takes several seconds; OK is disabled meanwhile
           - ok
 
   hint-pulley:
@@ -80,9 +151,12 @@ scenes:
           - view: front
           - callout: {target: {world: [0, 0, 4.5]}, text: "inside the shaft", ms: 2000}
       - id: move
-        caption: "Move its occurrence by -journal_l. Change journal_l and it follows."
+        caption: "Select Pulley:1 in the Browser, Move, Z Distance -journal_l. Change journal_l and it follows."
         do:
-          - click: "row:Pulley"
+          - click: "row:Pulley:1"
           - open: occurrence.move
-          - fill: {Z: "-journal_l"}
+          - wait: dialog
+          - hover: dialog:title   # the card settles (it scrolls as it opens) before a field is clicked
+          - pause: 600
+          - fill: {Z Distance: "-journal_l"}
           - ok

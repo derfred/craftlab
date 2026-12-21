@@ -49,6 +49,27 @@ export class Control {
   close() { this.sock?.destroy(); }
 }
 
+/** An X display number nobody holds (no lock file): several players and the inventory can run at once. */
+export function freeDisplay() {
+  // A lock whose server is gone (an Xvfb killed with SIGKILL leaves it behind) doesn't count.
+  const held = (n) => {
+    const lock = `/tmp/.X${n}-lock`;
+    if (!fs.existsSync(lock)) return fs.existsSync(`/tmp/.X11-unix/X${n}`);
+    const pid = Number(fs.readFileSync(lock, 'utf8').trim());
+    try { process.kill(pid, 0); return true; } catch (e) {
+      if (e.code !== 'ESRCH') return true;
+      fs.rmSync(lock, { force: true });
+      fs.rmSync(`/tmp/.X11-unix/X${n}`, { force: true });
+      return false;
+    }
+  };
+  for (let i = 0; i < 400; i++) {
+    const n = 100 + Math.floor(Math.random() * 400);
+    if (!held(n)) return n;
+  }
+  throw new Error('no free X display between :100 and :499');
+}
+
 /**
  * Starts Xvfb once; `launch()` (re)starts the app on it and resolves to a connected Control.
  * @returns {{launch: () => Promise<Control>, display: number, work: string, shutdown: () => void, log: () => string}}
@@ -62,7 +83,7 @@ export async function desktop({ width = 1600, height = 1000 } = {}) {
     fs.rmSync(work, { recursive: true, force: true });
   };
   process.on('exit', shutdown);
-  const display = 60 + Math.floor(Math.random() * 30);
+  const display = freeDisplay();
   kids.push(spawn('Xvfb', [`:${display}`, '-screen', '0', `${width}x${height}x24`, '-nolisten', 'tcp'], { stdio: 'ignore' }));
   await sleep(800);
   fs.mkdirSync(path.join(work, 'home'));
@@ -79,9 +100,11 @@ export async function desktop({ width = 1600, height = 1000 } = {}) {
   async function launch() {
     if (proc && proc.exitCode === null) { proc.kill('SIGKILL'); await sleep(400); }
     app?.close();
-    // A restart in the same home would offer to recover the designs the last session left open
-    // ("Recover unsaved design?") and report its crash: start each session clean.
-    for (const d of ['recovery', 'crashes']) fs.rmSync(path.join(env.HOME, '.local', 'share', 'solidcraft', d), { recursive: true, force: true });
+    // Each session starts from an empty home: a restart in the same one would offer to recover
+    // the last session's designs ("Recover unsaved design?"), and the UI state it saves (a Browser
+    // folder or a dialog section left open) made a scene pass alone and fail after another.
+    fs.rmSync(env.HOME, { recursive: true, force: true });
+    fs.mkdirSync(env.HOME);
     const port = 28_000 + Math.floor(Math.random() * 1500);
     const log = fs.openSync(logFile, 'w');
     proc = spawn(APP, ['--control', String(port)], { env, stdio: ['ignore', log, log] });

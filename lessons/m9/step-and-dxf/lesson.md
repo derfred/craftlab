@@ -51,7 +51,7 @@ current design?" without opening it.
 
 ### Command
 
-File › Export › STEP (tick Stamp). In the browser, right-click the sketch `Profile` › Export
+File › Export › CAD & 2D › STEP… (tick Stamp). In the browser, right-click the sketch `Profile` › Export
 DXF. File › Verify Export, then pick the STEP.
 
 ### Show me

@@ -23,7 +23,8 @@ A round fillet meets its faces tangent (G1): no edge, but the curvature jumps fr
 1/radius, and reflections show a kink. **Zebra Analysis** (Inspect) makes that visible as stripes
 that bend sharply at the seam; **Curvature Map** shows the jump as a colour step. **Continuity
 Analysis** puts a number on each seam: its order (G0 to G4) and the size of each jump. The Fillet
-feature's **Curvature** type (between flat faces along straight edges) gives G2 or better.
+feature's **Continuity** set to Curvature (G2) (between flat faces along straight edges) gives G2 or
+better.
 
 ## Spec
 
@@ -47,8 +48,9 @@ setback stays `blend_r`, so the blend's footprint doesn't move.
 
 ### Command
 
-**Zebra Analysis** and **Continuity Analysis** (Inspect). Edit the fillet (double-click it in the
-timeline) and set **Type** to Curvature.
+**Zebra Analysis** and **Continuity Analysis** (Inspect, Surface Quality; click a seam for its
+numbers). Edit the fillet (double-click it in the timeline) and set **Continuity** to Curvature (G2);
+the switch puts 2 mm in its Equivalent Radius, so type `blend_r` there again.
 
 ### Show me
 

@@ -1,3 +1,4 @@
+# Played against SolidCraft 0.68.0 with tools/play-script.mjs.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -16,17 +17,24 @@ scenes:
         caption: "Midplane (Construct group): pick the two end faces."
         still: true
         do:
-          - open: construct.plane.midplane
-          - pick: {input: a, target: {face: {body: Clevis, normal: -X}}}
-          - pick: {input: b, target: {face: {body: Clevis, normal: +X}}}
-          - fill: {name: Mid}
+          - wait: {for: idle}
+          - click: "panel:MODEL:CONSTRUCT"        # Construct › Midplane (open drops a menu click while the app is busy)
+          - wait: {handle: "menu:construct.plane.midplane"}
+          - click: "menu:construct.plane.midplane"
+          - orbit: {yaw: 180}                # round to the far end face
+          - pick: {input: First plane, target: {face: {body: Clevis, normal: -X}}}
+          - view: iso                        # back to the near one
+          - pick: {input: Second plane, target: {face: {body: Clevis, normal: +X}}}
+          - fill: {Name: Mid}
           - ok
       - id: sketch
         caption: Sketch on the new plane. Its x runs along the width, its y up.
         do:
           - open: sketch.create
-          - click: {row: Mid}
+          - click: row:Mid
           - wait: {for: {handle: "toolbar:sketch.finish"}}
+          - view: fit
+          - zoom: 0.5                        # room round the block for the slot's rectangle and the dimensions
       - id: slot-rect
         caption: "A rectangle wider than the block, from slot_depth below the top to above it: width + 10 mm, slot_depth + 5 mm."
         still: true
@@ -44,15 +52,19 @@ scenes:
           - type: slot_depth + 5 mm
           - key: Enter
       - id: slot-place
-        caption: "Tie its corner to the origin: 5 mm across, height - slot_depth up."
+        caption: "Tie its corner to the origin, the Sketch Palette's Dimension set to Horizontal, then Vertical: 5 mm across, height - slot_depth up."
         do:
           - click: {sketch: [0, 0]}
           - click: {sketch: [-5, 10]}
+          - click: sketch_palette:dim_orientation   # Sketch Palette › Dimension: Horizontal (Auto makes it aligned)
+          - click: sketch_palette:dim_orientation:horizontal
           - click: {sketch: [-3, -6]}
           - type: 5 mm
           - key: Enter
           - click: {sketch: [0, 0]}
           - click: {sketch: [-5, 10]}
+          - click: sketch_palette:dim_orientation   # Sketch Palette › Dimension: Vertical (Auto makes it aligned)
+          - click: sketch_palette:dim_orientation:vertical
           - click: {sketch: [-11, 5]}
           - type: height - slot_depth
           - key: Enter
@@ -63,14 +75,22 @@ scenes:
         still: true
         do:
           - open: solid.extrude
-          - choose: {Operation: Cut, Direction: Symmetric}
+          - click: "dialog:Operation"
+          - pause: 600                       # the list settles before its row is clicked
+          - choose: {Operation: Cut}
+          - click: "dialog:Direction"
+          - pause: 600                       # the list settles before its row is clicked
+          - choose: {Direction: Symmetric}
           - fill: {Distance: slot_w}
           - ok
       - id: hole
         caption: "The cross hole on the same plane: a circle pin_d at width / 2 across, height - 8 mm up, extruded symmetric through."
         do:
           - open: sketch.create
-          - click: {row: Mid}
+          - click: row:Mid
+          - wait: {for: {handle: "toolbar:sketch.finish"}}
+          - view: fit
+          - zoom: 0.5                        # framed as the slot's sketch
           - open: sketch.circle.center
           - click: {sketch: [20, 22]}
           - click: {sketch: [24, 22]}
@@ -81,17 +101,26 @@ scenes:
           - key: Enter
           - click: {sketch: [0, 0]}
           - click: {sketch: [20, 22]}
+          - click: sketch_palette:dim_orientation   # Sketch Palette › Dimension: Horizontal (Auto makes it aligned)
+          - click: sketch_palette:dim_orientation:horizontal
           - click: {sketch: [10, -6]}
           - type: width / 2
           - key: Enter
           - click: {sketch: [0, 0]}
           - click: {sketch: [20, 22]}
+          - click: sketch_palette:dim_orientation   # Sketch Palette › Dimension: Vertical (Auto makes it aligned)
+          - click: sketch_palette:dim_orientation:vertical
           - click: {sketch: [-6, 11]}
           - type: height - 8 mm
           - key: Enter
           - click: toolbar:sketch.finish
           - open: solid.extrude
-          - choose: {Operation: Cut, Direction: Symmetric}
+          - click: "dialog:Operation"
+          - pause: 600                       # the list settles before its row is clicked
+          - choose: {Operation: Cut}
+          - click: "dialog:Direction"
+          - pause: 600                       # the list settles before its row is clicked
+          - choose: {Direction: Symmetric}
           - fill: {Distance: length + 2 mm}
           - ok
       - id: test
@@ -103,7 +132,7 @@ scenes:
           - ok
           - wait: {for: idle}
           - view: front
-          - callout: {target: {row: Mid}, text: "still halfway", ms: 2500}
+          - callout: {target: row:Mid, text: "still halfway", ms: 2500}
       - id: back
         caption: Back to 60 mm.
         do:
@@ -121,8 +150,10 @@ scenes:
         do:
           - view: iso
           - open: construct.plane.midplane
-          - pick: {input: a, target: {face: {body: Clevis, normal: -X}}}
-          - pick: {input: b, target: {face: {body: Clevis, normal: +X}}}
+          - orbit: {yaw: 180}                # round to the far end face
+          - pick: {input: First plane, target: {face: {body: Clevis, normal: -X}}}
+          - view: iso                        # back to the near one
+          - pick: {input: Second plane, target: {face: {body: Clevis, normal: +X}}}
           - ok
       - id: follows
         caption: Change length, and the plane stays halfway.
@@ -147,6 +178,11 @@ scenes:
         do:
           - click: toolbar:sketch.finish
           - open: solid.extrude
-          - choose: {Operation: Cut, Direction: Symmetric}
+          - click: "dialog:Operation"
+          - pause: 600                       # the list settles before its row is clicked
+          - choose: {Operation: Cut}
+          - click: "dialog:Direction"
+          - pause: 600                       # the list settles before its row is clicked
+          - choose: {Direction: Symmetric}
           - fill: {Distance: slot_w}
           - callout: {target: dialog:Direction, text: "half each side", ms: 2500}

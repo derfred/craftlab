@@ -1,3 +1,5 @@
+# Played against SolidCraft 0.68.0 up to its first terminal step, which the player can't play yet
+# (`unsupported`); everything before it passes the dry run.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 terminal: {width: 100, height: 28, cwd: shelf-family}   # provisional
 setup:
@@ -9,13 +11,13 @@ scenes:
     intro: "Goal: six brackets in one design, and checks that fail when one of them is wrong."
     steps:
       - id: table
-        caption: One design, six rows. Activating a row rebuilds that family member.
+        caption: One design, six rows in the Configuration Table. Activate a row and that family member rebuilds.
         still: true
         do:
           - open: config.table
-          - click: "dialog:table:config:row:B200"
+          - click: "config:activate:B200"
           - pause: 1500
-          - click: "dialog:table:config:row:B060"
+          - click: "config:activate:B060"
           - pause: 1500
           - ok
       - id: accept

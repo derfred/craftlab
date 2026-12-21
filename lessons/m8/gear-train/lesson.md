@@ -27,7 +27,8 @@ so they mesh where you join them; a collision check over the motion shows it.
 
 ## Spec
 
-Spur gears, module 1, 20° pressure angle, 6 mm face width, 5 mm bore, made with Insert › Gear:
+Spur gears, module 1, 20° pressure angle, 6 mm face width, 5 mm bore, made with
+Insert › Library › Insert Gear:
 
 | Component | Teeth | Shaft centre | Face from z | Joint to the frame |
 |---|---|---|---|---|
@@ -55,9 +56,9 @@ collision check rather than by eye.
 
 ### Command
 
-Insert › Gear (four times), then move each into place. Assemble › Joint (revolute for the
-shafts, rigid for the compound pair). Assemble › Gear, twice. Motion Study, then its Check
-collisions button.
+Insert › Library › Insert Gear (four times), then Move/Copy each into place. Assemble ›
+As-Built Joint on each axle hole (revolute for the shafts, rigid for the compound pair).
+Assemble › Gear, twice. Motion Study, then its Check collisions button.
 
 ### Show me
 

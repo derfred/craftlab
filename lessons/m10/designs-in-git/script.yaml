@@ -1,3 +1,4 @@
+# Played against SolidCraft 0.68.0 up to the first terminal step: the player does not play terminal steps.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 terminal: {width: 100, height: 28, cwd: cover-plate}   # provisional: a recorded shell beside the app
 setup:
@@ -9,10 +10,11 @@ scenes:
     intro: "Goal: a design in git whose diff shows the parameter that changed."
     steps:
       - id: save
-        caption: Save the design into the repository folder as cover.sc.
+        caption: "File › Save As…: into the repository folder, as cover.sc."
         do:
-          - open: file.save_as
-          - file_dialog: {path: cover-plate/cover.sc}     # provisional action
+          - click: appbar:file
+          - click: "menu:Save As…"
+          - file_dialog: {save_as: cover.sc}   # the stand-in saves into its own work folder, which has no cover-plate/ (it does not make folders)
       - id: attributes
         caption: "The repository's half: .gitattributes names the diff driver for *.sc."
         still: true

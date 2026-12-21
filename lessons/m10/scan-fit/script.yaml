@@ -1,3 +1,4 @@
+# Played against SolidCraft 0.68.0, except the deviation (demo step score, scene hint-deviation): 0.68 has no Point Cloud Deviation in the UI.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -8,29 +9,40 @@ scenes:
     intro: "Goal: align a scan, model the block it shows, and prove the fit with a deviation measure."
     steps:
       - id: insert
-        caption: Insert Point Cloud (Insert tab). The points join the design; they never become a body.
+        caption: "Insert › Point Clouds, scan.xyz. The points join the design; they never become a body."
         do:
           - open: pointcloud.insert
-          - file_dialog: {path: scan.xyz}          # provisional action
+          - file_dialog: {path: scan.xyz}
           - wait: {for: idle, timeout_ms: 20000}
           - view: top
       - id: align
-        caption: "Align Scan: plane XY, a direction along the long edge, the corner as origin."
+        caption: "Align Scan: the Primary plane XY, two points along the long edge as the Direction, the corner as the Origin."
         still: true
         do:
+          - view: top
+          - view: fit
+          - camera: {target: [140, 60, 0], distance: 260}   # the scan's long edge clear of the dialog
           - open: scan.align
-          - choose: {Plane: XY}
-          - pick: {input: Direction from, target: {world: [100, 50, 0]}}
-          - pick: {input: Direction to, target: {world: [158.69, 62.47, 0]}}
+          - wait: dialog
+          - hover: dialog:title
+          - pause: 400
+          - click: fold:Origin                # the origin planes, in the Browser: XY is not in view
+          - pause: 500
+          - pick: {input: Primary plane, target: "row:XY"}
+          - pick: {input: Direction, target: {world: [100, 50, 0]}}
+          - pick: {target: {world: [158.689, 62.475, 0]}, with: [ctrl]}   # Ctrl adds the second point
           - pick: {input: Origin, target: {world: [100, 50, 0]}}
+          - pause: 1000
           - ok
           - view: fit
       - id: measure
         caption: Measure on the aligned points. Round to 0.5 mm.
         do:
+          - view: iso
+          - view: fit
           - open: inspect.measure
           - click: {world: [0, 20, 15]}
-          - click: {world: [60, 20, 15]}
+          - click: {target: {world: [60, 20, 15]}, with: [ctrl]}
           - pause: 2000
           - key: Escape
       - id: model
@@ -43,54 +55,89 @@ scenes:
           - {key: Tab}
           - {type: 60 mm}
           - {key: Enter}
+          - pause: 500
+          - click: dialog:table:parameters:add
           - {type: width}
           - {key: Tab}
           - {type: 40 mm}
           - {key: Enter}
+          - pause: 500
+          - click: dialog:table:parameters:add
           - {type: height}
           - {key: Tab}
           - {type: 15 mm}
           - {key: Enter}
+          - pause: 500
+          - click: dialog:table:parameters:add
           - {type: bore_d}
           - {key: Tab}
           - {type: 20 mm}
           - {key: Enter}
+          - pause: 500
           - ok
-          - open: solid.box
-          - fill: {ui.length: length, ui.width: width, ui.height: height, ui.body_name: Block}
+          - click: tab:MODEL                  # Model › Create › Box
+          - pause: 500
+          - click: panel:MODEL:CREATE
+          - pause: 300
+          - hover: menu:solid.box
+          - pause: 300
+          - click: menu:solid.box
+          - wait: dialog
+          - hover: dialog:title
+          - pause: 400
+          - fill: {ui.length: length, ui.width: width, ui.height: height, X: "0", Y: "0", Z: "0"}
+          - fill: {ui.body_name: Block}
+          - pause: 800
           - ok
+          - click: eye:scan                   # the points out of the way of the picks
           - open: solid.hole
-          - pick: {face: {body: Block, normal: +Z, at: [30, 20, 15]}}
-          - fill: {X: length / 2, Y: width / 2, Diameter: bore_d}
+          - pick: {face: {body: Block, normal: +Z, at: [20, 15, 15]}}
+          - pick: {input: Reference 1, target: {edge: {body: Block, at: [0, 20, 15]}}}
+          - pick: {input: Reference 2, target: {edge: {body: Block, at: [30, 0, 15]}}}
+          - hover: dialog:title
+          - pause: 400
+          - fill: {Distance 1: length / 2, Distance 2: width / 2, Diameter: bore_d}
           - ok
+          - click: eye:scan
       - id: score
         caption: Point Cloud Deviation (Inspect). RMS 0.03 mm, the scan's own noise.
         still: true
         do:
-          - open: pointcloud.deviation
-          - pick: {input: Body, target: {face: {body: Block, normal: +Z}}}
-          - ok
+          # blocked: SolidCraft 0.68 has no Point Cloud Deviation in the UI (pointcloud.deviation
+          # is on no ribbon, not in command search, and has no dialog), so the deviation isn't
+          # shown; the fit check stays unmet.
+          - view: iso
           - pause: 2500
     end:
-      expect: {check: pass}
+      expect: {check: {pass: [bodies, cloud-kept, aligned, params, longer]}}   # fit: the deviation is blocked (see score)
 
   hint-align:
     start: {reference_until: 1}
     steps:
       - id: align
-        caption: Pick the plane, then two points along the edge, then the corner.
+        caption: "Align Scan: the Primary plane XY, then two points along the edge as the Direction, then the corner as the Origin."
         do:
           - view: top
+          - view: fit
+          - camera: {target: [140, 60, 0], distance: 260}   # the scan's long edge clear of the dialog
           - open: scan.align
-          - choose: {Plane: XY}
-          - pick: {input: Direction from, target: {world: [100, 50, 0]}}
-          - pick: {input: Direction to, target: {world: [158.69, 62.47, 0]}}
+          - wait: dialog
+          - hover: dialog:title
+          - pause: 400
+          - click: fold:Origin                # the origin planes, in the Browser: XY is not in view
+          - pause: 500
+          - pick: {input: Primary plane, target: "row:XY"}
+          - pick: {input: Direction, target: {world: [100, 50, 0]}}
+          - pick: {target: {world: [158.689, 62.475, 0]}, with: [ctrl]}   # Ctrl adds the second point
           - pick: {input: Origin, target: {world: [100, 50, 0]}}
+          - pause: 1000
           - ok
 
   hint-deviation:
     start: reference
     steps:
+      # blocked: SolidCraft 0.68 has no Point Cloud Deviation in the UI (pointcloud.deviation is on
+      # no ribbon, not in command search, and has no dialog), so this scene can't play.
       - id: deviation
         caption: Deviation colours each point by its distance. Look at RMS and the worst point.
         do:

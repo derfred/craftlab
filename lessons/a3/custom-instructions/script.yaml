@@ -1,7 +1,9 @@
+# Played against SolidCraft 0.68.0 up to its first Assistant step, which the player can't play yet
+# (`unsupported`); everything before it passes the dry run.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
-  - prefs: {ai_custom_instructions: ""}        # provisional pref key
+  - prefs: {agent_instructions: ""}
 
 scenes:
   demo:
@@ -13,13 +15,16 @@ scenes:
         caption: Preferences › Assistant.
         do:
           - click: titlebar:preferences
+          - wait: {handle: prefs:page:Assistant}
+          - pause: 600                        # the window fades in; a click before that is lost
           - click: prefs:page:Assistant
+          - wait: {handle: prefs:agent_instructions}
       - id: write
-        caption: Custom instructions hold rules for every chat, not this part.
+        caption: Custom instructions hold rules for every chat, not this part. OK keeps them.
         still: true
         do:
           - fill: {prefs:agent_instructions: "Every size and position comes from named user parameters. Use the names the request gives. Write positions as expressions of those parameters, never as numbers you worked out. Name each feature after what it makes."}
-          - key: Escape
+          - click: prefs:ok
       - id: new-chat
         caption: They apply from the next chat. Open the Assistant, New chat.
         do:

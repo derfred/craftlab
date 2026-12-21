@@ -59,8 +59,8 @@ the two bodies overlap.
 ### Command
 
 Box and Hole for the plate (a Rectangular Pattern for the four screw holes). Insert Design
-(Insert tab) for the fan. In the Browser, right-click the fan's occurrence: Unground, then Move with
-Z = `plate_t`.
+(Assemble tab, Insert) for the fan. In the Browser, right-click the fan's occurrence: Placement ›
+Unground, then Move/Copy with Z Distance = `plate_t`.
 
 ### Show me
 

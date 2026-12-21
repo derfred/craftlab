@@ -1,6 +1,12 @@
-# Written from the docs, not recorded. Drawing workspace handles are assumed: views are
-# targeted by their label with a provisional `drawing_view:<label>` target, and paper points
-# with `paper: [x, y]` (mm from the sheet's lower-left corner).
+# Played against SolidCraft 0.68.0 up to the first point on the sheet: the player can't target the
+# drawing sheet yet (`paper` points are unsupported; `ui.at` has no sheet coordinates), and a
+# dimension's or base view's picks and placement are all on the sheet. Paper points are mm from
+# the sheet's lower-left corner, estimated from a screenshot of the standard views (A3, 1.5:1):
+# front view lower left, top view above it, right view to its right. Views are selected by their
+# Browser rows (Front View, Top View, Right View). File › New Drawing has no dialog: it opens a
+# blank A3 sheet, and Base View's "Place standard views" adds the others once the front is placed.
+# There is no Drawing Properties dialog in 0.68.0: part number, organisation and finish are set in
+# File › Design Properties….
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -11,85 +17,87 @@ scenes:
     intro: "Goal: a one-sheet drawing of the L-bracket that Check Drawing passes, exported as PDF."
     steps:
       - id: create
-        caption: New Drawing, ISO A3 part template, with the standard views.
+        caption: "File › New Drawing opens an A3 sheet. Base View, Front, click the sheet, then Place standard views."
         still: true
         do:
-          - open: drawing.create
-          - fill: {Name: Bracket drawing}
-          - choose: {Template: ISO A3 part}
-          - check: {Standard views: true}
-          - ok
+          - click: appbar:file
+          - click: menu:New Drawing
+          - wait: {ms: 1500}
+          - open: drawing.view.base.planned
+          - click: dialog:button::Front
+          - click: {paper: [120, 90]}
+          - click: dialog:button::Place standard views
+          - click: dialog:button::Finish
       - id: model-dims
-        caption: Model Dimensions on each view brings in what the model already knows.
+        caption: "Select each view in the Browser, then Annotate › Model Dims. brings in what the model already knows."
         do:
-          - click: drawing_view:Front
-          - open: drawing.dimension.from_model
-          - click: drawing_view:Above Front
-          - open: drawing.dimension.from_model
-          - click: drawing_view:Right of Front
-          - open: drawing.dimension.from_model
+          - click: row:Front View
+          - open: drawing.dimension.from_model.planned
+          - click: row:Top View
+          - open: drawing.dimension.from_model.planned
+          - click: row:Right View
+          - open: drawing.dimension.from_model.planned
       - id: check-1
-        caption: Check Drawing. Coverage is full already, but sizes are missing and two title block fields are empty.
+        caption: Review › Check Drawing says in the status bar what is left to fix.
         still: true
         do:
-          - open: drawing.check
+          - open: drawing.check.planned
           - pause: 2500
       - id: spacing
-        caption: "On the top view: the hole spacing, centre to centre, and 15 from the back edge."
+        caption: "On the top view, Annotate › Dimension: the hole spacing, centre to centre, and 15 from the back edge."
         do:
-          - open: drawing.dimension.add
-          - pick: {input: First, target: {edge: {body: Bracket, at: [-14.7, 38, 5]}}}
-          - pick: {input: Second, target: {edge: {body: Bracket, at: [21.3, 38, 5]}}}
-          - click: {paper: [200, 250]}
-          - open: drawing.dimension.add
-          - pick: {input: First, target: {edge: {body: Bracket, at: [21.3, 38, 5]}}}
-          - pick: {input: Second, target: {world: [22, 50, 5]}}
-          - click: {paper: [240, 260]}
+          - open: drawing.dimension
+          - click: {paper: [79, 241]}
+          - click: {paper: [138, 241]}
+          - click: {paper: [108, 262]}
+          - open: drawing.dimension
+          - click: {paper: [138, 241]}
+          - click: {paper: [148, 262]}
+          - click: {paper: [160, 252]}
       - id: chamfer-gusset
         caption: "Still on the top view: the 8 × 8 chamfer and the gusset's thickness."
         do:
-          - open: drawing.dimension.add
-          - pick: {input: First, target: {world: [22, 50, 5]}}
-          - pick: {input: Second, target: {world: [30, 42, 5]}}
-          - click: {paper: [260, 275]}
-          - open: drawing.dimension.add
-          - pick: {input: First, target: {face: {body: Bracket, at: [2.5, 10, 10]}}}
-          - pick: {input: Second, target: {face: {body: Bracket, at: [-2.5, 10, 10]}}}
-          - click: {paper: [215, 205]}
+          - open: drawing.dimension
+          - click: {paper: [146, 260]}
+          - click: {paper: [160, 248]}
+          - click: {paper: [165, 268]}
+          - open: drawing.dimension
+          - click: {paper: [109, 225]}
+          - click: {paper: [113, 225]}
+          - click: {paper: [111, 205]}
       - id: overall
         caption: "On the right view: overall base and height, the plate thickness, the gusset's top."
         still: true
         do:
-          - open: drawing.dimension.add
-          - pick: {input: First, target: {edge: {body: Bracket, at: [30, 0, 25]}}}
-          - pick: {input: Second, target: {edge: {body: Bracket, at: [30, 50, 2.5]}}}
-          - click: {paper: [330, 120]}
-          - open: drawing.dimension.add
-          - pick: {input: First, target: {world: [2.5, 5, 30]}}
-          - pick: {input: Second, target: {world: [30, 10, 0]}}
-          - click: {paper: [360, 150]}
+          - open: drawing.dimension
+          - click: {paper: [237, 90]}
+          - click: {paper: [311, 90]}
+          - click: {paper: [274, 75]}
+          - open: drawing.dimension
+          - click: {paper: [237, 150]}
+          - click: {paper: [237, 90]}
+          - click: {paper: [225, 120]}
       - id: properties
-        caption: Drawing Properties for the part number and owner; the finish is a design property.
+        caption: "File › Design Properties…: the part number, the organisation and the finish for the title block."
         do:
-          - open: drawing.properties.set
+          - click: appbar:file
+          - click: menu:Design Properties…
           - fill: {Part number: CL-M3-001, Organization: craftlab}
-          - ok
-          - open: document.metadata.set
-          - fill: {Finish: Clear anodised}
+          - choose: {Finish: "Anodized, clear"}
           - ok
       - id: check-2
         caption: Check Drawing again. Nothing left.
         still: true
         do:
-          - open: drawing.check
+          - open: drawing.check.planned
           - expect: {check: {pass: [check-clean, coverage, dims-present, title-block]}}
           - pause: 2000
       - id: pdf
-        caption: Export the sheet as PDF. The stamp ties it to this version of the design.
+        caption: "Review › Export, Format PDF, then Export… and where to save it. The stamp ties it to this version of the design."
         do:
           - open: drawing.export
           - choose: {Format: PDF}
-          - ok
+          - click: dialog:button::Export…      # blocked (player): the save picker's path isn't played
     end:
       expect: {check: {pass: [part-unchanged, drawing, check-clean, coverage, dims-present, title-block]}}
 
@@ -97,17 +105,19 @@ scenes:
     start: {reference_until: 25}       # the drawing with its views, no dimensions
     steps:
       - id: front
-        caption: Select a view, then Model Dimensions.
+        caption: Select a view in the Browser, then Annotate › Model Dims.
         do:
-          - click: drawing_view:Front
-          - open: drawing.dimension.from_model
+          - click: row:Front View
+          - open: drawing.dimension.from_model.planned
           - pause: 1500
 
   hint-check:
     start: {reference_until: 40}       # all dimensions, title block not filled
     steps:
       - id: check
-        caption: Check Drawing lists the empty title block fields by name.
+        caption: Review › Check Drawing says in the status bar what is left to fix.
         do:
-          - open: drawing.check
+          # blocked (player): this start doesn't build: the reference's `{"$view": "Front"}`
+          # isn't mapped to the views drawing.create made with standard_views.
+          - open: drawing.check.planned
           - pause: 2500

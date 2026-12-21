@@ -1,4 +1,4 @@
-# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+# Played against SolidCraft 0.68.0.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -9,45 +9,57 @@ scenes:
     intro: "Goal: the 2 mm tray turned into a 3 mm tray through its midsurface."
     steps:
       - id: look
-        caption: "Tray: 2 mm walls, no history. Sectioned, so the walls show."
+        caption: "Tray: 2 mm walls, no history. A Section Analysis (Inspect) through XZ shows the walls."
         do:
           - view: iso
           - open: inspect.section
           - pick: {plane: XZ}
           - ok
+          - pause: 1500
+          # Off again: its status pill over the view covers the Surface tab's Create menu.
+          - click: viewport_status:Section:inspect.section:close
       - id: param
         caption: "Add wall = 3 mm."
         do:
           - open: parameters.change
-          - click: dialog:table:parameters:add
+          - click: dialog:table:parameters:add   # a new row; click its Name cell to type in it
+          - click: param:new:name
           - {type: wall}
           - {key: Tab}
           - {type: 3 mm}
           - {key: Enter}
           - ok
       - id: mid
-        caption: "Midsurface of Tray: one sheet halfway through each wall and the floor."
+        caption: "Midsurface (Surface, Create) of Tray: one sheet halfway through each wall and the floor. Rename it Mid."
         still: true
         do:
           - open: surface.midsurface
+          - wait: dialog
           - click: row:Tray
-          - fill: {Body name: Mid}
+          - wait: idle          # it looks for the wall pairs first
           - ok
+          - {click: row:Body1, button: right}   # the new sheet's context menu
+          - click: menu:Rename
+          - hover: row:Bodies
+          - type: Mid
+          - key: Enter
           - click: eye:Tray
       - id: thicken
-        caption: "Thicken Mid by wall, Symmetric, as a new body."
+        caption: "Thicken (Surface, Create) Mid by wall, Direction Symmetric, as a new body."
         still: true
         do:
+          - click: row:Mid      # selected first: the dialog takes it as its Surfaces
           - open: surface.thicken
-          - click: row:Mid
+          - wait: dialog
           - fill: {Thickness: wall}
-          - check: {Symmetric: true}
-          - choose: {Operation: New body}
+          - click: dialog:Direction:Symmetric
           - ok
       - id: rename
         caption: "Rename it Tray 3mm, and show the old tray again to compare."
         do:
-          - menu: {at: "row:Body1", pick: Rename}
+          - {click: row:Body2, button: right}
+          - click: menu:Rename
+          - hover: row:Bodies
           - {type: Tray 3mm}
           - {key: Enter}
           - click: eye:Tray
@@ -63,9 +75,11 @@ scenes:
         do:
           - view: iso
           - open: surface.midsurface
+          - wait: dialog
           - click: row:Tray
+          - wait: idle          # it looks for the wall pairs
       - id: done
-        caption: "Five walls, five pairs; the reply lists anything it could not pair."
+        caption: "One card per pair of faces across a wall; OK builds the ticked pairs into one sheet."
         do:
           - ok
           - click: eye:Tray
@@ -77,13 +91,14 @@ scenes:
         caption: "Without Symmetric, all 3 mm go to one side and the tray shrinks."
         do:
           - view: front
+          - click: row:Mid      # selected first: the dialog takes it as its Surfaces
           - open: surface.thicken
-          - click: row:Mid
+          - wait: dialog
           - fill: {Thickness: wall}
           - callout: {target: {world: [-49, 0, 15]}, text: "3 mm inwards", ms: 2000}
       - id: symmetric
-        caption: "With Symmetric, 1.5 mm each side of the midplane."
+        caption: "With Direction Symmetric, 1.5 mm each side of the midplane."
         do:
-          - check: {Symmetric: true}
+          - click: dialog:Direction:Symmetric
           - callout: {target: {world: [-49, 0, 15]}, text: "1.5 + 1.5 mm", ms: 2000}
           - ok

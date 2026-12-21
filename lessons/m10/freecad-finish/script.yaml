@@ -1,49 +1,84 @@
+# Played against SolidCraft 0.68.0, except the open picker (see the demo's open step: the file is opened by the start).
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
 
 scenes:
   demo:
-    start: blank
+    start: start                                  # the .FCStd opened offscreen: see the open step
     intro: "Goal: open a FreeCAD bracket, name its dimensions, make the bore follow them, add two counterbored holes."
     steps:
       - id: open
-        caption: Open the .FCStd file. Its sketches and features arrive as SolidCraft features.
+        caption: "File › Open…, the .FCStd file. Its sketches and features arrive as SolidCraft features."
         still: true
         do:
-          - open: file.open
-          - file_dialog: {path: start.FCStd}       # provisional action
-          - wait: {for: idle, timeout_ms: 20000}
+          # blocked: the player can't answer File › Open…'s picker, and its file_dialog stand-in
+          # inserts the file as a component (ui.file insert: true) instead of opening it. The menu
+          # is shown; the scene starts with the file already open.
+          - click: appbar:file
+          - hover: "menu:Open…"
+          - pause: 1200
+          - key: Escape
           - view: iso
+          - view: fit
           - callout: {target: "timeline:Pad", text: "rebuilt, not an Import", ms: 2500}
       - id: rename
-        caption: Change Parameters. The sketch dimensions came in as d1, d2, … Rename the ones you'll use.
+        caption: "Change Parameters, Dimensions: the sketch dimensions came in as d1, d2, … Name it on the ones you'll use."
         still: true
         do:
           - open: parameters.change
-          - click: {double: true, target: "dialog:table:parameters:name:d1"}
-          - {type: length}
-          - {key: Enter}
-          - click: {double: true, target: "dialog:table:parameters:name:d2"}
-          - {type: width}
-          - {key: Enter}
-          - click: {double: true, target: "dialog:table:parameters:name:d4"}
-          - {type: bore_d}
-          - {key: Enter}
+          - click: "dialog::Dimensions"
+          - pause: 500
+          - click: dialog:section:Profile
+          - pause: 400
+          - click: dialog:section:HoleSketch
+          - pause: 400
+          - hover: dialog:title
+          - pause: 400
+          - click: "param:name_it:d1"
+          - type: length
+          - key: Enter
+          - pause: 600
+          - click: "dialog::Dimensions"       # naming one switches to Named: back to the dimensions
+          - pause: 500
+          - hover: dialog:title
+          - pause: 400
+          - click: "param:name_it:d2"
+          - type: width
+          - key: Enter
+          - pause: 600
+          - click: "dialog::Dimensions"       # naming one switches to Named: back to the dimensions
+          - pause: 500
+          - hover: dialog:title
+          - pause: 400
+          - click: "param:name_it:d4"
+          - type: bore_d
+          - key: Enter
+          - pause: 600
       - id: centre
-        caption: "The bore sits at a fixed 20 mm. Make d5 = length / 2 and d6 = width / 2."
+        caption: "The bore sits at a fixed 20 mm. Make d5 = length / 2 and d6 = width / 2, then add height and inset."
         do:
+          - click: "dialog::Dimensions"
+          - pause: 500
+          - hover: dialog:title
+          - pause: 400
           - fill: {param:d5: length / 2, param:d6: width / 2}
+          - click: "dialog::Named"
+          - pause: 500
           - click: dialog:table:parameters:add
           - {type: height}
           - {key: Tab}
           - {type: 10 mm}
           - {key: Enter}
+          - pause: 500
+          - click: dialog:table:parameters:add
           - {type: inset}
           - {key: Tab}
           - {type: 6 mm}
           - {key: Enter}
+          - pause: 500
           - ok
+          - expect: {params: {height: 10 mm, inset: 6 mm}}
       - id: pad
         caption: The Pad's 10 mm was a feature value, not a dimension. Edit Pad and type height.
         do:
@@ -51,20 +86,42 @@ scenes:
           - fill: {Distance: height}
           - ok
       - id: hole
-        caption: "A counterbored hole inset from the left end, on the centre line."
+        caption: "Hole, Counterbore, Extents All: on the top face, inset from the left end and width / 2 from the front edge."
         do:
+          - view: iso
+          - view: fit
           - open: solid.hole
           - pick: {face: {body: Bracket, normal: +Z, at: [6, 10, 10]}}
-          - choose: {Type: Counterbore}
-          - fill: {X: inset, Y: width / 2, Diameter: "3.4", CB diameter: "6.5", CB depth: "3.3"}
+          - pick: {input: Reference 1, target: {edge: {body: Bracket, at: [0, 10, 10]}}}
+          - pick: {input: Reference 2, target: {edge: {body: Bracket, at: [20, 0, 10]}}}
+          - hover: dialog:title
+          - pause: 400
+          - fill: {Distance 1: inset, Distance 2: width / 2}
+          - choose: {Extents: All}             # through, so a taller bracket stays drilled through
+          - choose: {Hole Type: Counterbore}
+          - hover: dialog:title
+          - pause: 400
+          - fill: {Diameter: "3.4"}
+          - scroll: {at: dialog:title, delta: 600}        # the counterbore rows below the card's edge
+          - pause: 500
+          - hover: dialog:title
+          - pause: 400
+          - fill: {Counterbore Ø: "6.5", Counterbore depth: "3.3"}
           - ok
       - id: mirror
-        caption: Mirror it about the plane at length / 2.
+        caption: "A plane at length / 2 from YZ, then Mirror the hole feature about it."
         still: true
         do:
+          - open: construct.plane
+          - pick: {plane: YZ}
+          - hover: dialog:title
+          - pause: 400
+          - fill: {Distance: length / 2}
+          - ok
           - open: solid.mirror
-          - pick: {input: Features, target: "timeline:MountHole"}
-          - fill: {Plane origin X: length / 2}
+          - choose: {Object Type: Features}
+          - pick: {input: Features, target: {timeline: Hole1}}
+          - pick: {input: Mirror Plane, target: {timeline: Plane1}}
           - ok
           - expect: {check: {pass: [bodies, volume, holes, params]}}
       - id: test
@@ -83,28 +140,45 @@ scenes:
       expect: {check: pass}
 
   hint-rename:
-    start: {file: start.FCStd}                    # provisional: open the start file offscreen
+    start: {file: start.FCStd}
     steps:
       - id: used-by
-        caption: Used by tells you what each d drives. d1 is the sketch's long side.
+        caption: "Change Parameters, Dimensions: each d says what it measures. d1 is the sketch's long side."
         do:
           - open: parameters.change
-          - hover: "dialog:table:parameters:used_by:d1"
-          - pause: 1500
+          - click: "dialog::Dimensions"
+          - pause: 500
+          - click: dialog:section:Profile
+          - pause: 400
+          - hover: dialog:title
+          - pause: 400
+          - callout: {target: "dialog:cell:d1", text: "Distance, x: the long side", ms: 2000}
       - id: rename
-        caption: Double-click a name to rename it. Expressions that use it follow.
+        caption: "Name it gives it a name. Expressions that use it follow."
         do:
-          - click: {double: true, target: "dialog:table:parameters:name:d1"}
-          - {type: length}
-          - {key: Enter}
+          - click: "param:name_it:d1"
+          - type: length
+          - key: Enter
+          - pause: 800
 
   hint-pad:
-    start: {reference_until: 7}
+    start:                                        # the .FCStd, then reference.json's first 7 commands (names and the centring)
+      file: start.FCStd
+      then:
+        - {command: parameters.rename, params: {name: d1, new_name: length}}
+        - {command: parameters.rename, params: {name: d2, new_name: width}}
+        - {command: parameters.rename, params: {name: d4, new_name: bore_d}}
+        - {command: parameters.add, params: {name: height, expression: 10 mm}}
+        - {command: parameters.add, params: {name: inset, expression: 6 mm}}
+        - {command: parameters.change, params: {name: d5, expression: length / 2}}
+        - {command: parameters.change, params: {name: d6, expression: width / 2}}
     steps:
       - id: edit
         caption: Double-click Pad in the History; the distance field takes an expression.
         do:
           - edit: Pad
+          - hover: dialog:title
+          - pause: 400
           - fill: {Distance: height}
           - callout: {target: "dialog:Distance", text: a parameter, ms: 2000}
           - ok

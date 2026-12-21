@@ -56,8 +56,8 @@ of the true surface, so a fit that is right has a mean signed distance near zero
 
 ### Command
 
-Insert Point Cloud (Insert tab), Align Scan with plane XY, a direction from the near corner along
-the long edge, and that corner as the origin. Measure with Measure on the points. Box and Hole for
+Point Clouds (Insert tab), Align Scan with XY as the Primary plane, a Direction of two points from
+the near corner along the long edge (Ctrl adds the second), and that corner as the Origin. Measure with Measure on the points. Box and Hole for
 the part, then Point Cloud Deviation (Inspect) to see your own score before the check does.
 
 ### Show me

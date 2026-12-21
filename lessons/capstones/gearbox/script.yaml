@@ -1,3 +1,4 @@
+# Played against SolidCraft 0.68.0: every scene passes the dry run.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -12,27 +13,34 @@ scenes:
         still: true
         do:
           - view: top
-          - callout: {target: "row:Pinion", text: 16 teeth, ms: 1500}
-          - callout: {target: "row:Wheel", text: 48 teeth, ms: 1500}
+          - view: fit
+          - callout: {target: "row:Pinion:1", text: 16 teeth, ms: 1500}
+          - callout: {target: "row:Wheel:1", text: 48 teeth, ms: 1500}
       - id: play
-        caption: The study turns the input once; the output turns a third, the other way.
+        caption: Motion Study, study Turn. Its last step has turned the input once; the output a third, the other way.
         do:
           - open: motion.study
-          - click: {target: "row:Turn", double: true}
-          - click: motion:chart_end
+          - click: dialog:Study               # the Study drop-down: the design's studies
+          - wait: {handle: "dialog:Study:Turn"}
+          - click: "dialog:Study:Turn"
+          # The playback buttons have no handles in 0.68.0: step the study to its last sample instead.
+          - fill: {Step: "72"}
           - pause: 3000
       - id: check
-        caption: Check collisions samples the whole motion. None.
+        caption: Check collisions samples the whole study. None.
         still: true
         do:
-          - click: motion:check
+          - click: "dialog:button::Check collisions"
           - wait: {for: idle, timeout_ms: 60000}
           - pause: 2000
           - cancel
       - id: explode
-        caption: The exploded view for the manual.
+        caption: The exploded view for the manual. The browser's Exploded Views switch it on.
         do:
-          - open: explode.show
+          - key: Escape
+          - click: radio:Exploded             # 0.68.0 has no ribbon button for an existing exploded view
+          - view: iso
+          - view: fit
           - pause: 2500
     end:
       expect: {check: {pass: [ratio, motion-clear, exploded]}}
@@ -61,6 +69,8 @@ scenes:
         caption: In the study, Check collisions tests every sample, not only the pose you see.
         do:
           - open: motion.study
-          - click: {target: "row:Turn", double: true}
-          - click: motion:check
+          - click: dialog:Study               # the Study drop-down: the design's studies
+          - wait: {handle: "dialog:Study:Turn"}
+          - click: "dialog:Study:Turn"
+          - click: "dialog:button::Check collisions"
           - wait: {for: idle, timeout_ms: 60000}

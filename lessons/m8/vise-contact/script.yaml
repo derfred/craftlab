@@ -1,5 +1,9 @@
-# Written from the docs, not recorded. reference.json steps: 0-7 bodies, 8-15 components,
-# 16 ground, 17-18 joints, 19 screw coupling, 20 workpiece seat, 21-22 contact set.
+# Played against SolidCraft 0.68.0 (with the player's hyphenated-handle fix for joint-kind:).
+# reference.json steps: 0-7 bodies, 8-15 components, 16 ground, 17-18 joints, 19 screw coupling,
+# 20 workpiece seat, 21-22 contact set. The parts already sit in place, so the joints are
+# As-Built: the slide on the jaw's inner face (axis −X), the screw on its round face (also −X, so
+# a positive turn closes the jaw, as in the reference). The site checker doesn't grade the
+# assembly checks yet, so the scenes pass on volume.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -10,24 +14,34 @@ scenes:
     intro: "Goal: ten turns of the handle close the vise on the workpiece, and no further."
     steps:
       - id: slide
-        caption: "Slider Jaw slide: the jaw on the body, along −X, 0 to 60 mm."
+        caption: "The parts already sit in place: As-Built Joint, Slider, Jaw slide, on the jaw's inner face (along −X), 0 to 60 mm."
         do:
-          - view: iso
-          - open: joint.create
-          - choose: {Type: Slider}
-          - pick: {input: Component 1, target: {world: [80, 0, 10]}}
-          - pick: {input: Component 2, target: {face: {body: Jaw, normal: -Z}}}
-          - check: {Flip: true}
-          - fill: {Name: Jaw slide, Min: 0, Max: 60}
+          - camera: {yaw: 0.785, pitch: 0.6}
+          - open: joint.as_built
+          - wait: {ms: 800}
+          - click: joint-kind:slider
+          - click: "row:Body:1"
+          - click: "row:Moving jaw:1"
+          - pick: {input: Position, target: {face: {body: Jaw, normal: -X}}}
+          - fill: {Name: Jaw slide}
+          - click: dialog:section:Limits
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
+          - click: dialog:checkbox:Distance limits
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
+          - fill: {"  Minimum": 0, "  Maximum": 60}
           - ok
       - id: turn
-        caption: "Revolute Screw turn: the screw turns in the jaw, so it travels with it."
+        caption: "As-Built Joint, Revolute, Screw turn: the screw turns in the jaw, on the screw's round face, so it travels with the jaw."
         do:
-          - open: joint.create
-          - choose: {Type: Revolute}
-          - pick: {input: Component 1, target: {face: {body: Jaw, normal: +X}}}
-          - pick: {input: Component 2, target: {edge: {body: Screw, at: [80, 5, 25]}}}
-          - check: {Flip: true}
+          - view: iso
+          - open: joint.as_built
+          - wait: {ms: 800}
+          - click: joint-kind:revolute
+          - click: "row:Moving jaw:1"
+          - click: "row:Screw:1"
+          - pick: {input: Position, target: {face: {body: Screw, largest: true}, at: [95, 0, 30]}}
           - fill: {Name: Screw turn}
           - ok
       - id: screw
@@ -35,48 +49,51 @@ scenes:
         still: true
         do:
           - open: joint.screw
-          - choose: {Joint 1: Screw turn, Joint 2: Jaw slide}
+          - scroll: {at: dialog:card, delta: 1000}    # it may open scrolled down, as last left
+          - wait: {ms: 600}
+          - choose: {Screw: Screw turn (Revolute), Nut: Jaw slide (Slider)}
           - fill: {Pitch: 2}
           - ok
           - expect: {check: {pass: [screw, jaw-travel]}}
       - id: seat
-        caption: The workpiece gets a rigid as-built joint, so it does not float.
+        caption: The workpiece gets a rigid as-built joint to the body, so it does not float.
         do:
           - open: joint.as_built
-          - choose: {Type: Rigid}
-          - pick: {input: Component 1, target: {face: {body: Base, normal: +Z}, at: [100, 0, 10]}}
-          - pick: {input: Component 2, target: {face: {body: Block, normal: +Z}}}
+          - wait: {ms: 800}
+          - click: joint-kind:rigid
+          - click: "row:Body:1"
+          - click: "row:Workpiece:1"
           - fill: {Name: Workpiece seat}
           - ok
       - id: through
-        caption: Without contact, the jaw drives straight through the workpiece.
+        caption: Without contact, driving the screw 5000° takes the jaw straight through the workpiece.
         do:
           - open: joint.drive
-          - choose: {Joint: Screw turn}
-          - fill: {Value: 5000}
-          - ok
-          - callout: {target: {face: {body: Jaw, normal: -X}}, text: through the part, ms: 2500}
-          - shortcut: Ctrl+Z
+          - choose: {Joint: Screw turn (Revolute)}
+          - fill: {Angle: 5000}
+          - pause: 1500
+          - callout: {target: {face: {body: Block, normal: +Z}}, text: through the part, ms: 2500}
+          - cancel
       - id: contact
         caption: A contact set of the jaw and the workpiece, then Enable Contact Sets.
         still: true
         do:
           - open: contact.create
-          - pick: {input: Occurrences, target: {face: {body: Jaw, normal: +Z}}}
-          - pick: {input: Occurrences, target: {face: {body: Block, normal: +Z}}}
+          - click: "row:Moving jaw:1"
+          - click: "row:Workpiece:1"
           - fill: {Name: Jaws on part}
           - ok
           - open: contact.enable_sets
       - id: stop
-        caption: The same drive now stops at 3600 degrees, the jaw on the workpiece.
+        caption: The same drive now stops with the jaw on the workpiece.
         still: true
         do:
           - open: joint.drive
-          - choose: {Joint: Screw turn}
-          - fill: {Value: 5000}
-          - ok
-          - callout: {target: {face: {body: Block, normal: +X}}, text: stopped by contact, ms: 2500}
-          - shortcut: Ctrl+Z
+          - choose: {Joint: Screw turn (Revolute)}
+          - fill: {Angle: 5000}
+          - pause: 1500
+          - callout: {target: {face: {body: Block, normal: +Z}}, text: stopped by contact, ms: 2500}
+          - cancel
     end:
       expect: {check: pass}
 
@@ -87,7 +104,9 @@ scenes:
         caption: A screw coupling joins a revolute and a slider; the pitch is the travel per turn.
         do:
           - open: joint.screw
-          - choose: {Joint 1: Screw turn, Joint 2: Jaw slide}
+          - scroll: {at: dialog:card, delta: 1000}    # it may open scrolled down, as last left
+          - wait: {ms: 600}
+          - choose: {Screw: Screw turn (Revolute), Nut: Jaw slide (Slider)}
           - fill: {Pitch: 2}
           - ok
 
@@ -98,7 +117,7 @@ scenes:
         caption: Only the parts that meet go in the set.
         do:
           - open: contact.create
-          - pick: {input: Occurrences, target: {face: {body: Jaw, normal: +Z}}}
-          - pick: {input: Occurrences, target: {face: {body: Block, normal: +Z}}}
+          - click: "row:Moving jaw:1"
+          - click: "row:Workpiece:1"
           - ok
           - open: contact.enable_sets

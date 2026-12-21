@@ -26,9 +26,9 @@ the flat, and that the folded part looks the same whatever K-factor you typed.
 
 The workflow is the one you know: a rule, a base flange from a sketch, edge flanges, then the
 flat pattern. Three things to know here. The rule lives in **Sheet Metal Rules**, and a flange
-takes no thickness or radius of its own. A flange's **Then** list bends the far edge again in
+takes no thickness or radius of its own. A flange's **Add bend** (Further Bends) bends the far edge again in
 the same feature, so a wall with a lip is one flange. And the flat pattern is not a separate
-document: **Create Flat Pattern** shows it, **Export Flat Pattern as DXF** writes it, with the
+document: **Flat Pattern** shows it, **Export DXF** writes it, with the
 bend lines on their own layers.
 
 ## Spec
@@ -43,7 +43,7 @@ the active rule.
 - **Vent:** a staggered perforation, holes Ø 4 at 7 mm pitch, cut into the model, inside a
   60 × 40 mm rectangle centred on the base.
 - **Nuts:** four M3 press-in nuts on the base, at ±(`width`/2 − `inset`), ±(`depth`/2 − `inset`).
-- **Hand in:** the flat pattern as `chassis.dxf` (Export Flat Pattern as DXF, layers by role,
+- **Hand in:** the flat pattern as `chassis.dxf` (Export DXF, layers by role,
   bend lines on).
 
 | Parameter | Value | Drives |
@@ -70,9 +70,9 @@ each wall leg 40 − 3 − 3 = 34; each lip leg 10 − 3 = 7. The flat is 120 by
 
 ### Command
 
-Sheet Metal tab: **Sheet Metal Rules**, **Flange** (base from the sketch; then Edge, with a
-Then row for the lip), **Perforate**, **Press-in Hardware**, **Create Flat Pattern**, then
-**Export Flat Pattern as DXF** from the flat pattern's menu.
+Sheet Metal tab: **Sheet Metal Rules**, **Flange** (base from the sketch; then on the edges, with
+**Add bend** for the lip), **Perforate**, **Press-in Hardware**, **Flat Pattern**, then
+**Export DXF**.
 
 ### Show me
 

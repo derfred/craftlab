@@ -1,4 +1,9 @@
-# Written from the docs, not recorded. Export dialog field names are assumed.
+# Played against SolidCraft 0.68.0, except what 0.68.0 doesn't offer by hand (see the `# blocked`
+# notes): the STEP export has no Stamp option (File › Export › CAD & 2D › STEP… goes straight to
+# the save picker, and a stamp is only `file.export_step` with `stamp: true`, from an agent or a
+# script), and there is no Verify Export in the app at all (File › Verify Signature checks the
+# design's signature, not an export). The player can't type a path into an export's save picker
+# either: its `file_dialog` stand-in only saves the design.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -9,32 +14,31 @@ scenes:
     intro: "Goal: a stamped STEP of the solid and a millimetre DXF of the profile."
     steps:
       - id: save
-        caption: Save first; the stamp records the saved design.
+        caption: "Save first (File › Save); the stamp records the saved design."
         do:
-          - open: file.save
-          - ok
+          - click: appbar:file
+          - click: menu:Save
+          - file_dialog: {save_as: L-bracket.sc}
       - id: step
-        caption: Export STEP with Stamp ticked.
+        caption: "File › Export › CAD & 2D › STEP…, then where to save it."
         still: true
         do:
-          - open: file.export_step
-          - check: {Stamp: true}
-          - fill: {File name: L-bracket}
-          - ok
+          # blocked (SolidCraft 0.68.0): no Stamp option here; the picker's path isn't played.
+          - click: appbar:file
+          - click: menu:Export
+          - click: menu:CAD & 2D
+          - click: menu:STEP…
       - id: dxf
-        caption: The DXF comes from the sketch, not the solid.
+        caption: "The DXF comes from the sketch, not the solid: right-click Profile › Export DXF…. It is in the design's units, mm."
         do:
+          # blocked (player): the save picker's path isn't played.
           - menu: {at: row:Profile, pick: Export DXF…}
-          - choose: {Units: mm}
-          - fill: {File name: profile}
-          - ok
       - id: verify
         caption: Verify Export reads the stamp and compares it with the saved design.
         still: true
         do:
-          - open: file.verify_export
-          - fill: {File: L-bracket.step}
-          - ok
+          # blocked (SolidCraft 0.68.0): Verify Export is not in the app, not even in command search.
+          - open: {command: file.verify_export, via: search}
           - pause: 2500
     end:
       expect: {check: {pass: [part-unchanged]}}
@@ -43,8 +47,8 @@ scenes:
     start: start
     steps:
       - id: dxf
-        caption: Right-click the sketch in the browser, Export DXF, units mm.
+        caption: "Right-click the sketch in the browser, Export DXF…. The file is in the design's units, mm."
         do:
+          # blocked (player): the save picker's path isn't played.
           - menu: {at: row:Profile, pick: Export DXF…}
-          - choose: {Units: mm}
-          - ok
+          - pause: 1500

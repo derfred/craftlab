@@ -1,3 +1,4 @@
+# Played against SolidCraft 0.68.0.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -16,13 +17,15 @@ scenes:
         caption: "Center Rectangle from the origin. Type the names with the values: length = 90, width = 50."
         still: true
         do:
-          - open: sketch.rectangle.center
+          - click: family:Rectangle           # the arrow under Rectangle: its variants
+          - click: dropdown:sketch.rectangle.center
           - click: {sketch: [0, 0]}
           - hover: {sketch: [25, 15]}         # the full corner (45, 25) is under the view cube at this zoom
           - type: length = 90
           - key: Tab
           - type: width = 50
           - key: Enter
+          - wait: {ms: 600}                   # the rectangle is committed before Escape
           - key: Escape                       # leaves the rectangle tool
       - id: corners
         caption: "Select the four sides (Shift adds), then Fillet rounds all four corners: Radius corner_r = 8."
@@ -46,15 +49,16 @@ scenes:
           - click: {sketch: [13, 0]}
           - key: Escape
       - id: inspect
-        caption: Inspect Sketch. The bolt holes are still free.
+        caption: Sketch Report (Inspect group). The bolt holes are still free.
         still: true
         do:
           - open: sketch.inspect
           - pause: 2500
           - click: dialog:Close
       - id: symmetric
-        caption: Symmetry, the two bolt holes about the vertical axis. Horizontal, the origin and one bolt centre.
+        caption: Show the Origin (its eye in the Browser) so its axes can be picked. Symmetry, the two bolt holes about the vertical axis. Horizontal, the origin and one bolt centre.
         do:
+          - click: eye:Origin                 # a hidden Origin's axes can't be picked in a sketch
           - open: sketch.constraint.symmetry
           - click: {sketch: [-30.5, 0.5]}
           - click: {sketch: [39.5, 1]}
@@ -82,7 +86,7 @@ scenes:
           - key: Enter
           - key: Escape
       - id: zero
-        caption: Inspect Sketch again. Nothing is free.
+        caption: Sketch Report again. Nothing is free.
         do:
           - open: sketch.inspect
           - pause: 2000
@@ -107,7 +111,8 @@ scenes:
         do:
           - open: sketch.create
           - click: {plane: XY}
-          - open: sketch.rectangle.center
+          - click: family:Rectangle           # the arrow under Rectangle: its variants
+          - click: dropdown:sketch.rectangle.center
           - click: {sketch: [0, 0]}
           - hover: {sketch: [25, 15]}         # the full corner (45, 25) is under the view cube at this zoom
           - type: length = 90
@@ -120,7 +125,7 @@ scenes:
     start: {reference_until: 6}       # outline, corners and three circles, nothing tying the holes
     steps:
       - id: open
-        caption: Inspect Sketch lists each point and whether it is fully constrained.
+        caption: Sketch Report (Inspect group) lists each point and whether it is fully constrained.
         do:
           - open: sketch.inspect
           - pause: 1500

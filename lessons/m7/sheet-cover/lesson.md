@@ -57,9 +57,9 @@ You should get 98.29 mm.
 
 ### Command
 
-Sheet Metal tab: **Sheet Metal Rules**, **Flange** (base), **Hem**, **Path Flange** (pick the
-edge, then the sketch lines), **Bead** (a sketch line on the panel's top face), then **Create
-Flat Pattern** and **Export Bend Table**.
+Sheet Metal tab: **Sheet Metal Rules**, **Flange** (base), **Hem**, **Path** (pick the
+Edge, then the sketch lines as the Path), **Bead** (a sketch line on the panel's top face), then
+**Flat Pattern** (its panel lists the bends) or **Bend Table**.
 
 ### Show me
 

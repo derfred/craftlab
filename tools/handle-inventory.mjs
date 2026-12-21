@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { freeDisplay } from './lib/app.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, dflt) => {
@@ -128,7 +129,7 @@ async function main() {
   process.on('exit', cleanup);
   process.on('SIGINT', () => process.exit(130));
 
-  const display = 70 + Math.floor(Math.random() * 20);
+  const display = freeDisplay();
   kids.push(spawn('Xvfb', [`:${display}`, '-screen', '0', `${WIDTH}x${HEIGHT}x24`, '-nolisten', 'tcp'], { stdio: 'ignore' }));
   await sleep(800);
   fs.mkdirSync(path.join(work, 'home'));
@@ -174,6 +175,17 @@ async function main() {
     await sleep(250);
     return true;
   };
+  const settle = async () => {
+    let last = '';
+    for (let i = 0; i < 20; i++) {
+      await sleep(150);
+      const h = await app.request('ui.handles', { prefix: 'toolbar:' });
+      await app.request('ui.move', { x: 5 + (i % 2), y: HEIGHT - 5 }).catch(() => {});
+      const sig = h.map((x) => `${x.name}@${Math.round(x.x)},${Math.round(x.y)}`).join();
+      if (sig && sig === last) return;
+      last = sig;
+    }
+  };
   const escape = async () => { await app.request('ui.key', { key: 'Escape' }).catch(() => {}); await sleep(150); };
 
   let version = 'unknown';
@@ -207,7 +219,9 @@ async function main() {
     const tabs = (await handles()).filter((n) => /^tab:[A-Z][A-Z ]*$/.test(n));
     for (const tab of tabs) {
       if (!(await click(tab))) continue;
-      await sleep(200);
+      // The tab's buttons are drawn a frame or few after the click, later on a busy machine:
+      // read them once they hold still, or a tab gets the last one's buttons.
+      await settle();
       const names = await handles();
       const buttons = names.filter((n) => n.startsWith('toolbar:')).map((n) => n.slice(8));
       const panels = {};

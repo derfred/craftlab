@@ -1,4 +1,4 @@
-# Played against SolidCraft 0.59.0 with tools/play-script.mjs.
+# Played against SolidCraft 0.68.0 with tools/play-script.mjs.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -13,47 +13,65 @@ scenes:
         still: true
         do:
           - open: solid.coil
+          - wait: dialog
+          - pause: 800                       # the card settles before its first field is clicked
           - fill: {ui.diameter: mean_d, ui.revolutions: coils, ui.pitch: pitch}
+          - click: "dialog:Section"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Section: Circular}
-          - fill: {ui.section_size: wire_d, ui.body_name: Spring}
+          - fill: {ui.section_size: wire_d}
           - ok
           - view: front
           - expect: {volume: 1579.14, tol: 0.05%}
       - id: grind-bottom
-        caption: "Bottom end: a rectangle bigger than the spring on XY, cut downwards by wire_d."
+        caption: "Bottom end: a rectangle bigger than the spring on XY, Extrude Cut wire_d with Reverse Direction (Options): downwards."
         do:
           - view: iso                        # XY is edge-on from the front
           - open: sketch.create
           - click: {plane: XY}
-          - open: sketch.rectangle.center
+          - click: family:Rectangle                 # the Rectangle button's arrow: open does not try split buttons
+          - wait: {handle: "menu:sketch.rectangle.center"}
+          - click: "menu:sketch.rectangle.center"
           - click: {sketch: [0, 0]}
           - click: {sketch: [15, 15]}
           - key: Escape
           - open: sketch.finish
           - open: solid.extrude              # the sketch's only profile is already picked
+          - click: "dialog:Operation"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Operation: Cut}
-          - check: {Reverse Direction: true}
           - fill: {Distance: wire_d}
+          - scroll: {at: "dialog:card", delta: -300}   # Options' rows sit below the card's edge
+          - pause: 600                       # the card glides to its new scroll
+          - wait: {handle: "dialog:checkbox:Reverse Direction"}
+          - check: {Reverse Direction: true}
           - ok
       - id: grind-top
-        caption: "Top end: a construction plane offset coils * pitch from XY, the same rectangle on it, cut upwards."
+        caption: "Top end: an Offset Plane coils * pitch from XY, the same rectangle on it (Snap off), cut upwards."
         still: true
         do:
           - view: iso
           - view: fit
-          - open: construct.plane
-          - choose: {Type: Offset Plane}
+          - wait: {for: idle}
+          - click: "panel:MODEL:CONSTRUCT"        # Construct › Offset Plane (open drops a menu click while the app is busy)
+          - wait: {handle: "menu:construct.plane.offset"}
+          - click: "menu:construct.plane.offset"
           - pick: {input: Plane, target: {plane: XY}}
           - fill: {Distance: coils * pitch}
           - ok
           - open: sketch.create
           - click: row:Plane1
-          - open: sketch.rectangle.center
+          - click: "sketch_palette:toggle:snap"          # Snap off: the centre would catch the coil's end and follow it
+          - click: family:Rectangle                 # the Rectangle button's arrow: open does not try split buttons
+          - wait: {handle: "menu:sketch.rectangle.center"}
+          - click: "menu:sketch.rectangle.center"
           - click: {sketch: [0, 0]}
           - click: {sketch: [15, 15]}
           - key: Escape
           - open: sketch.finish
           - open: solid.extrude              # the sketch's only profile is already picked
+          - click: "dialog:Operation"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Operation: Cut}
           - fill: {Distance: wire_d}
           - ok
@@ -62,7 +80,9 @@ scenes:
         caption: Steel.
         do:
           - open: material.assign
-          - pick: {input: Bodies, target: row:Spring}
+          - pick: {input: Bodies, target: row:Body1}
+          - click: "dialog:Material"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Material: Steel}
           - ok
       - id: change
@@ -87,7 +107,11 @@ scenes:
         caption: "Two of Revolutions, Height and Pitch. Pick Revolutions and Pitch so the length follows both."
         do:
           - open: solid.coil
+          - wait: dialog
+          - pause: 800                       # the card settles before its first field is clicked
           - fill: {ui.diameter: mean_d, ui.revolutions: coils, ui.pitch: pitch}
+          - click: "dialog:Section"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Section: Circular}
           - fill: {ui.section_size: wire_d}
           - callout: {target: dialog:ui.revolutions, text: "a count parameter", ms: 2500}
@@ -102,8 +126,10 @@ scenes:
         do:
           - view: iso
           - view: fit
-          - open: construct.plane
-          - choose: {Type: Offset Plane}
+          - wait: {for: idle}
+          - click: "panel:MODEL:CONSTRUCT"        # Construct › Offset Plane (open drops a menu click while the app is busy)
+          - wait: {handle: "menu:construct.plane.offset"}
+          - click: "menu:construct.plane.offset"
           - pick: {input: Plane, target: {plane: XY}}
           - fill: {Distance: coils * pitch}
           - callout: {target: dialog:Distance, text: "not 48", ms: 2500}

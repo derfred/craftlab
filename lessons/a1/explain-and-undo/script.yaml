@@ -1,3 +1,5 @@
+# Played against SolidCraft 0.68.0 up to its first Assistant step, which the player can't play yet
+# (`unsupported`); everything before it passes the dry run.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}

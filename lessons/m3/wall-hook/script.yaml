@@ -1,5 +1,4 @@
-# Written from the docs, not yet recorded. Loft, Pipe and Combine dialog field names follow their
-# command parameters (Sections, Path, Diameter, Target Body, Tool Bodies); confirm with ui.handles.
+# Played against SolidCraft 0.68.0 with tools/play-script.mjs.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -14,17 +13,27 @@ scenes:
         do:
           - open: sketch.create
           - click: {plane: XY}
-          - open: sketch.rectangle.center
+          - click: family:Rectangle                 # the Rectangle button's arrow: open does not try split buttons
+          - wait: {handle: "menu:sketch.rectangle.center"}
+          - click: "menu:sketch.rectangle.center"
           - click: {sketch: [0, 0]}
           - click: {sketch: [25, 15]}
           - open: sketch.finish
       - id: front
-        caption: "Its front: 44 × 24 on a plane 6 mm out."
+        caption: "Its front: an Offset Plane 6 mm out, and a 44 × 24 rectangle on it."
         do:
+          - wait: {for: idle}
+          - click: "panel:MODEL:CONSTRUCT"        # Construct › Offset Plane (open drops a menu click while the app is busy)
+          - wait: {handle: "menu:construct.plane.offset"}
+          - click: "menu:construct.plane.offset"
+          - pick: {input: Plane, target: {plane: XY}}
+          - fill: {Distance: 6}
+          - ok
           - open: sketch.create
-          - click: {plane: XY}
-          - fill: {Offset: 6}
-          - open: sketch.rectangle.center
+          - click: row:Plane1
+          - click: family:Rectangle                 # the Rectangle button's arrow: open does not try split buttons
+          - wait: {handle: "menu:sketch.rectangle.center"}
+          - click: "menu:sketch.rectangle.center"
           - click: {sketch: [0, 0]}
           - click: {sketch: [22, 12]}
           - open: sketch.finish
@@ -33,8 +42,10 @@ scenes:
         still: true
         do:
           - open: solid.loft
-          - pick: {sketch: [24, 0]}
-          - pick: {sketch: [21, 0]}
+          - pick: {world: [0, -14, 0]}      # the back rectangle, on its strip nearest the viewer, outside the front one
+          - pick: {world: [0, 0, 6]}        # the front rectangle
+          - scroll: {at: "dialog:card", delta: -300}   # the Body name row sits below the card's edge
+          - pause: 600                       # the card glides to its new scroll
           - fill: {ui.body_name: Hook}
           - ok
           - view: iso
@@ -42,13 +53,18 @@ scenes:
         caption: "The rod's path on YZ: reach straight out, a tangent arc of hook_r, tip back."
         still: true
         do:
+          - view: right                      # YZ face-on (from iso the XZ plane is in front of it)
+          - click: eye:Plane1                # the offset plane has done its job (edge-on it would catch clicks at z = 6)
           - open: sketch.create
           - click: {plane: YZ}
+          - click: eye:Origin                 # show the Origin: the path starts on its Z axis
           - open: sketch.line
           - click: {sketch: [0, 6]}
           - click: {sketch: [0, 36]}
           - key: Escape
-          - open: sketch.arc.tangent
+          - click: family:Arc                 # the Arc button's arrow: open does not try split buttons
+          - wait: {handle: "menu:sketch.arc.tangent"}
+          - click: "menu:sketch.arc.tangent"
           - click: {sketch: [0, 36]}
           - click: {sketch: [20, 36]}
           - open: sketch.line
@@ -56,8 +72,9 @@ scenes:
           - click: {sketch: [20, 26]}
           - key: Escape
       - id: path-dims
-        caption: "Dimension them: reach, hook_r, tip."
+        caption: "Dimension them: reach, hook_r, tip, and the start 6 mm up, on the plate's face. The start straight above the origin."
         do:
+          - view: fit                        # the arc's top was under the ribbon
           - open: sketch.dimension
           - click: {sketch: [0, 20]}
           - type: reach
@@ -68,15 +85,28 @@ scenes:
           - click: {sketch: [20, 31]}
           - type: tip
           - key: Enter
+          - click: {sketch: [0, 6]}          # the start, held on the plate, so reach grows only outwards
+          - click: {axis: Y}
+          - type: 6 mm
+          - key: Enter
+          - key: Escape
+          - open: sketch.constraint.vertical # and straight above the origin, so the bend grows outwards
+          - click: {sketch: [0, 6]}          # the start
+          - click: {sketch: [0, 0]}          # the origin
+          - key: Escape
           - open: sketch.finish
+          - expect: {sketch: {name: Sketch3}}   # fully constrained: the change tests move nothing loose
       - id: pipe
         caption: "Pipe along the three curves, Diameter rod_d, as a New Body."
         do:
+          - view: fit                        # the whole path on screen: its arc was under the ribbon
           - open: solid.pipe
-          - pick: {sketch: [0, 20]}
-          - pick: {sketch: [10, 46]}
-          - pick: {sketch: [20, 31]}
+          - pick: {world: [0, 0, 20]}       # the path's line
+          - pick: {world: [0, 10, 46]}      # its arc
+          - pick: {world: [0, 20, 31]}      # its tip
           - fill: {Diameter: rod_d}
+          - click: "dialog:Operation"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Operation: New Body}
           - ok
           - expect: {body_count: 2}
@@ -84,12 +114,16 @@ scenes:
         caption: "Combine, Join: the plate is the target, the rod the tool. One body."
         still: true
         do:
+          - view: iso                        # the plate's top is edge-on from the right
           - open: solid.combine
-          - pick: {input: Target Body, target: {face: {body: Hook, normal: -Z}}}
+          - pick: {input: Target Body, target: {face: {body: Hook, normal: +Z, at: [-15, -8, 6]}}}
           - pick: {input: Tool Bodies, target: {world: [0, 0, 20]}}
+          - click: "dialog:Operation"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Operation: Join}
           - ok
           - expect: {body_count: 1}
+          - expect: {volume: 11221.75, tol: 0.05%}   # plate and rod, before the holes
       - id: holes
         caption: "One screw hole 17 mm from the centre, mirrored. PLA."
         do:
@@ -98,11 +132,16 @@ scenes:
           - fill: {Diameter: 4.5}
           - ok
           - open: solid.mirror
+          - click: "dialog:Object Type"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Object Type: Features}
-          - click: timeline:Screw hole
-          - pick: {input: Mirror Plane, target: {plane: YZ}}
+          - click: timeline:Hole1
+          - pick: {input: Mirror Plane, target: {world: [0, 7, 8.5]}}   # the YZ square where it stands clear of plate and rod (its middle is inside the plate)
           - ok
           - open: material.assign
+          - pick: {input: Bodies, target: row:Hook}
+          - click: "dialog:Material"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Material: PLA}
           - ok
       - id: change
@@ -125,9 +164,12 @@ scenes:
         caption: "Loft: click the two profiles in order. Straight sections give flat, tapered sides."
         do:
           - view: iso
+          - view: fit
           - open: solid.loft
-          - pick: {sketch: [24, 0]}
-          - pick: {sketch: [21, 0]}
+          - wait: dialog
+          - pause: 600
+          - pick: {world: [0, -14, 0]}      # the back rectangle, on its strip nearest the viewer, outside the front one
+          - pick: {world: [0, 0, 6]}        # the front rectangle
           - ok
 
   hint-pipe:
@@ -138,17 +180,22 @@ scenes:
         do:
           - view: right
           - open: solid.pipe
-          - pick: {sketch: [0, 20]}
-          - pick: {sketch: [10, 46]}
-          - pick: {sketch: [20, 31]}
+          - pick: {world: [0, 0, 20]}       # the path's line
+          - pick: {world: [0, 10, 46]}      # its arc
+          - pick: {world: [0, 20, 31]}      # its tip
           - fill: {Diameter: rod_d}
+          - click: "dialog:Operation"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Operation: New Body}
           - ok
       - id: join
         caption: "Combine joins it to the plate."
         do:
+          - view: iso                        # the plate's top is edge-on from the right
           - open: solid.combine
-          - pick: {input: Target Body, target: {face: {body: Hook, normal: -Z}}}
+          - pick: {input: Target Body, target: {face: {body: Hook, normal: +Z, at: [-15, -8, 6]}}}
           - pick: {input: Tool Bodies, target: {world: [0, 0, 20]}}
+          - click: "dialog:Operation"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Operation: Join}
           - ok

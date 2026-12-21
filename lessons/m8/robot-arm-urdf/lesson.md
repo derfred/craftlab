@@ -45,7 +45,7 @@ simulator will take literally. A revolute joint without limits is written as `co
 | `Shoulder` | Turret, Upper arm | (0, 0, 60) along Y | −90 … 90 | 20 N·m | 1.5 rad/s |
 | `Elbow` | Upper arm, Forearm | (0, 0, 180) along Y | −135 … 135 | 10 N·m | 2 rad/s |
 
-Export the arm as `arm.urdf` (File › Export › URDF, meshes next to it) with the arm in the pose
+Export the arm as `arm.urdf` (File › Export URDF…, meshes next to it) with the arm in the pose
 above, and hand in the folder.
 
 ## Steps
@@ -67,8 +67,9 @@ properties, set once per joint; they don't change how the design moves.
 
 ### Command
 
-Assemble › Joint (Revolute, Flip, Limits). Right-click a joint › Joint Dynamics. File › Export ›
-URDF.
+Assemble › As-Built Joint (Revolute, Limits), since the parts already sit in place. Right-click a
+joint › Edit Joint, Dynamics section. File › Export URDF…, or Export URDF with Options from command
+search.
 
 ### Show me
 

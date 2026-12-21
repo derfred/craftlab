@@ -60,8 +60,9 @@ Zebra stripes.
 
 ### Command
 
-Surface tab: **Blend Surface** (pick an edge on each body; Continuity G2, G2; Stitch on),
-**Match Surface** (the body to change, the target body, an edge of the target; order G2),
+Surface tab: **Blend Surface** (pick an edge on each body; Start and End continuity Curvature (G2);
+Stitch to both bodies on), **Match Surface** (the body to change, the target body, an edge of the
+target; Continuity Curvature (G2)),
 **Stitch**, then **Thicken** and Rename. Check with **Continuity Analysis** on `Ramp`.
 
 ### Show me

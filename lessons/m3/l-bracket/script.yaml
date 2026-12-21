@@ -1,4 +1,4 @@
-# Played against SolidCraft 0.59.0 with tools/play-script.mjs.
+# Played against SolidCraft 0.68.0 with tools/play-script.mjs.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -44,8 +44,13 @@ scenes:
         caption: "Extrude, Symmetric, distance width: the plate sits centred on the origin."
         do:
           - open: solid.extrude
+          - click: "dialog:Direction"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Direction: Symmetric}
-          - fill: {Distance: width, Name: Bracket, ui.body_name: Bracket}
+          - fill: {Distance: width}
+          - scroll: {at: "dialog:card", delta: -300}   # the Body name row sits below the card's edge
+          - pause: 600                       # the card glides to its new scroll
+          - fill: {ui.body_name: Bracket}
           - ok
           - view: iso
       - id: bends
@@ -72,6 +77,7 @@ scenes:
           - click: {sketch: [5, 30]}
           - click: {sketch: [30, 5]}
           - key: Escape
+          - click: eye:Origin                 # the Origin is hidden: its axes show only with it
           - open: sketch.dimension           # each end from the two axes, so the legs follow thickness
           - click: {sketch: [5, 30]}
           - click: {axis: Y}
@@ -108,17 +114,21 @@ scenes:
           - pick: {input: Reference 2, target: {edge: {body: Bracket, at: [20, 50, 5]}}}
           - fill: {Distance 1: inset, Distance 2: inset, Diameter: hole_d}
           - ok
-          - view: fit
+          - view: front                      # the upright face-on: its side and top edges are plain lines
           - open: solid.hole
           - pick: {face: {body: Bracket, normal: -Y, at: [18, 0, 28]}}
-          - pick: {input: Reference 1, target: {edge: {body: Bracket, at: [30, 0, 18]}}}
+          - pause: 600                       # the card lays out its rows for the face
+          - pick: {input: Reference 1, target: {edge: {body: Bracket, at: [30, 0, 34]}}}   # above the Diameter label
           - pick: {input: Reference 2, target: {edge: {body: Bracket, at: [20, 0, 40]}}}
           - fill: {Distance 1: inset, Distance 2: inset, Diameter: hole_d}
           - ok
       - id: mirror
         caption: "… then Mirror the two hole features about the YZ plane."
         do:
+          - view: iso                        # the YZ plane is edge-on from the front
           - open: solid.mirror
+          - click: "dialog:Object Type"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Object Type: Features}
           - click: timeline:Hole1
           - click: {with: [ctrl], target: timeline:Hole2}
@@ -139,6 +149,8 @@ scenes:
           - view: iso
           - open: material.assign
           - pick: {input: Bodies, target: row:Bracket}
+          - click: "dialog:Material"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Material: Aluminum}
           - ok
       - id: change
@@ -179,8 +191,13 @@ scenes:
           - click: {sketch: [0, 0]}
           - open: sketch.finish
           - open: solid.extrude
+          - click: "dialog:Direction"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Direction: Symmetric}
-          - fill: {Distance: width, ui.body_name: Bracket}
+          - fill: {Distance: width}
+          - scroll: {at: "dialog:card", delta: -300}   # the Body name row sits below the card's edge
+          - pause: 600                       # the card glides to its new scroll
+          - fill: {ui.body_name: Bracket}
           - ok
       - id: bend
         caption: "Inside bend: bend_r. Outside bend: bend_r + thickness. Same centre, even wall."
@@ -211,6 +228,7 @@ scenes:
           - click: {sketch: [5, 30]}
           - click: {sketch: [30, 5]}
           - key: Escape
+          - click: eye:Origin                 # the Origin is hidden: its axes show only with it
           - open: sketch.dimension           # each end from the two axes, so the legs follow thickness
           - click: {sketch: [5, 30]}
           - click: {axis: Y}
@@ -257,7 +275,10 @@ scenes:
         caption: "Mirror copies the feature; edit the original and the copy follows."
         do:
           - open: solid.mirror
+          - click: "dialog:Object Type"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Object Type: Features}
           - click: timeline:Hole1
+          - click: eye:Origin                 # the Origin is hidden: its planes show only with it
           - pick: {input: Mirror Plane, target: {plane: YZ}}
           - ok

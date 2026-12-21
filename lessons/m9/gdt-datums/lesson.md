@@ -51,8 +51,8 @@ and needs one.
 
 ### Command
 
-In the drawing: Annotate › Datum Feature, then Annotate › Feature Control Frame. Pick the edge
-in the view, place the box, choose the characteristic and tolerance, and add datum letters.
+In the drawing: Annotate › Datum, then Annotate › GD&T (the Feature Control Frame). Pick the
+edge in the view, place the box, choose the type and tolerance, and the datum letters.
 
 ### Show me
 

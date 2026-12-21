@@ -62,7 +62,7 @@ where the spec says "centred" or "10 mm from the end"? Put the values back after
 Edit the pocket's sketch and dimension its rectangle: its width and height, and one corner from
 the sketch origin as `length / 2 - 15 mm` and `width / 2 - 10 mm` (or draw a centre rectangle
 and dimension its centre point as `length / 2`, `width / 2`). Edit the Pocket extrude: depth `thickness - 3 mm`.
-Edit each Hole: its position takes expressions (`length - 10 mm`, `width / 2`, `thickness`).
+Edit each Hole: pick an end edge and the front edge as its References, Distance 1 `10 mm` and Distance 2 `width / 2`, so it follows the plate.
 **Parameter Sweep** (Inspect) tries a parameter across its range on a copy and lists what fails
 at each value, without changing your design.
 

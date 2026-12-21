@@ -60,9 +60,9 @@ top face.
 
 ### Command
 
-**Interference** (Inspect), all bodies. Double-click the feature that cuts Block B's bore and look
-at its diameter. **Change Parameters** for `pulley_d`. **Clearance** with Pulley and Base to see
-the gap.
+**Interference** (Inspect, Check), all bodies, then **Compute**. Double-click the feature that cuts
+Block B's bore and look at its diameter. **Change Parameters** for `pulley_d`. Interference again
+with Pulley and Base picked and a **Clearance** of 5 mm to see the gap.
 
 ### Show me
 

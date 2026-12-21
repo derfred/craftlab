@@ -1,3 +1,9 @@
+# Not played yet against SolidCraft 0.68.0: both scenes stop at Auto Constrain.
+# blocked: SolidCraft 0.68.0's AutoConstrain (SKETCH › Constrain menu) has no dialog: it runs at
+# once with dimensions on (sketch.auto_constrain's `dimensions` defaults to true and the ribbon
+# can't set it), so there is no "Add dimensions" box to untick and the auto dimensions are the
+# ones wrong/auto-dimensions.json shows failing. The scene needs SolidCraft to offer the option
+# (or a redesign: constrain by hand, or delete the auto dimensions).
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -18,7 +24,7 @@ scenes:
           - file_dialog: {asset: bracket.dxf}
           - view: fit
       - id: inspect
-        caption: Inspect Sketch. Every point is free.
+        caption: Sketch Report (Inspect group). Every point is free.
         do:
           - open: sketch.inspect
           - pause: 2000
@@ -27,7 +33,7 @@ scenes:
         caption: Auto Constrain with Add dimensions off. Lines become horizontal and vertical, the arc tangent.
         do:
           - open: sketch.auto_constrain
-          - check: {Add dimensions: false}
+          - check: {Add dimensions: false}    # blocked: no such option in 0.68.0 (see the top)
           - ok
       - id: dims
         caption: "Your dimensions: length = 80 on the bottom edge, the arms, the round, hole_d = 8."
@@ -108,7 +114,7 @@ scenes:
         do:
           - edit: Drawing
           - open: sketch.auto_constrain
-          - check: {Add dimensions: false}
+          - check: {Add dimensions: false}    # blocked: no such option in 0.68.0 (see the top)
           - ok
       - id: left
         caption: What is left are sizes and positions, and those you choose.

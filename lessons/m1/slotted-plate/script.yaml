@@ -1,3 +1,4 @@
+# Played against SolidCraft 0.68.0.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -12,19 +13,24 @@ scenes:
         do:
           - open: sketch.create
           - click: {plane: XY}
-          - open: sketch.rectangle.center
+          - click: family:Rectangle           # the arrow under Rectangle: its variants
+          - click: dropdown:sketch.rectangle.center
           - click: {sketch: [0, 0]}
           - hover: {sketch: [25, 15]}         # the full corner (50, 30) is under the view cube at this zoom
           - type: length = 100
           - key: Tab
           - type: width = 60
           - key: Enter
+          - wait: {ms: 600}                   # the rectangle is committed before Escape
           - key: Escape                       # leaves the rectangle tool
       - id: slot
         caption: Overall Slot, end to end along Y. Name its length and width in the value boxes as you go.
         still: true
         do:
-          - open: sketch.slot.overall
+          - click: panel:SKETCH:CREATE        # Create › Slot › Overall Slot
+          - click: create_family:Slot
+          - hover: dropdown:sketch.slot.overall
+          - click: dropdown:sketch.slot.overall
           - click: {sketch: [30, -15]}
           - hover: {sketch: [30, 15]}
           - type: slot_len = 30
@@ -34,8 +40,9 @@ scenes:
           - key: Enter
           - key: Escape                       # leaves the slot tool
       - id: centre
-        caption: Symmetry, the slot's two arc centres about the horizontal axis.
+        caption: Show the Origin (its eye in the Browser) so its axes can be picked. Symmetry, the slot's two arc centres about the horizontal axis.
         do:
+          - click: eye:Origin                 # a hidden Origin's axes can't be picked in a sketch
           - open: sketch.constraint.symmetry
           - click: {sketch: [30, -10.75]}
           - click: {sketch: [30, 10.75]}
@@ -89,8 +96,9 @@ scenes:
     start: {reference_until: 3}        # the plate rectangle and one slot, in the open sketch
     steps:
       - id: centre
-        caption: Symmetry keeps the slot centred on the horizontal axis.
+        caption: Show the Origin, then Symmetry keeps the slot centred on the horizontal axis.
         do:
+          - click: eye:Origin                 # a hidden Origin's axes can't be picked in a sketch
           - open: sketch.constraint.symmetry
           - click: {sketch: [30, -10.75]}
           - click: {sketch: [30, 10.75]}

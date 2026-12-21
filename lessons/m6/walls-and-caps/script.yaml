@@ -1,5 +1,4 @@
-# Written from docs/control-protocol.md and the command registry; not recorded yet (no desktop
-# app in the authoring environment). Dialog field labels are plausible, check them on first record.
+# Played against SolidCraft 0.68.0.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -13,71 +12,96 @@ scenes:
         caption: "Parameters first: w, d, h and r."
         do:
           - open: parameters.change
-          - click: dialog:table:parameters:add
+          - click: dialog:table:parameters:add   # a new row; click its Name cell to type in it
+          - click: param:new:name
           - {type: w}
           - {key: Tab}
           - {type: 60 mm}
           - {key: Enter}
+          - click: param:new:name
           - {type: d}
           - {key: Tab}
           - {type: 40 mm}
           - {key: Enter}
+          - click: param:new:name
           - {type: h}
           - {key: Tab}
           - {type: 30 mm}
           - {key: Enter}
+          - click: param:new:name
           - {type: r}
           - {key: Tab}
           - {type: 8 mm}
           - {key: Enter}
           - ok
       - id: outline
-        caption: "A sketch on XY, and a Rounded Rectangle from (−w/2, −d/2) to (w/2, d/2) with radius r."
+        caption: "A sketch on XY. Sketch, Create, Rectangle, Rounded Rectangle: from the origin, then w, d and r typed into its boxes."
         still: true
         do:
           - open: sketch.create
           - pick: {plane: XY}
-          - open: sketch.rectangle.rounded
-          - click: {sketch: [-30, -20]}
-          - click: {sketch: [30, 20]}
-          - fill: {"Corner 1 X": -w/2, "Corner 1 Y": -d/2, "Corner 2 X": w/2, "Corner 2 Y": d/2, Radius: r}
+          - click: panel:SKETCH:CREATE
+          - click: create_family:Rectangle
+          - click: dropdown:sketch.rectangle.rounded
+          - click: {sketch: [0, 0]}     # snaps to the origin: both outlines start at exactly the same point
+          - hover: {sketch: [20, 15]}
+          - type: w
+          - key: Tab
+          - type: d
+          - key: Tab
+          - type: r
           - key: Enter
           - open: sketch.finish
       - id: walls
-        caption: "Surface tab, Surface Extrude, distance h. The walls are an open tube."
+        caption: "Surface tab, Surface Extrude: the outline, distance h. The walls are an open tube; rename the body Block."
         still: true
         do:
           - open: surface.extrude
-          - pick: {input: Profile, target: {sketch: [0, -20]}}
-          - fill: {Distance: h, Body name: Block}
+          - pick: {input: Profiles or curves, target: {world: [40, 12, 0]}}   # the region inside the outline
+          - fill: {Distance: h}
           - ok
+          - {click: row:Body1, button: right}   # the body's context menu
+          - click: menu:Rename
+          - hover: row:Bodies
+          - type: Block
+          - key: Enter
           - view: iso
           - callout: {target: {face: {body: Block, normal: -Y}}, text: "open: no volume yet", ms: 2500}
       - id: bottom
-        caption: "Patch the region of the same sketch for the bottom."
+        caption: "Patch (Surface, Create): the region of the same sketch for the bottom."
         do:
+          - view: top
           - open: surface.patch
-          - pick: {input: Sketch region, target: {sketch: [0, 0]}}
-          - fill: {Body name: Bottom}
+          - pick: {input: Boundary, target: {world: [40, 12, 0]}}   # the region, clear of the construction diagonal
           - ok
+          - view: iso
       - id: lid-sketch
-        caption: "The top needs its own outline, on XY offset by h, so it moves when h changes."
+        caption: "The top needs its own outline, on a plane h above XY (Construct, Plane), so it moves when h changes."
         do:
-          - open: sketch.create
+          - open: construct.plane
           - pick: {plane: XY}
-          - fill: {Offset: h}
-          - open: sketch.rectangle.rounded
-          - click: {sketch: [-30, -20]}
-          - click: {sketch: [30, 20]}
-          - fill: {"Corner 1 X": -w/2, "Corner 1 Y": -d/2, "Corner 2 X": w/2, "Corner 2 Y": d/2, Radius: r}
+          - fill: {Distance: h}
+          - ok
+          - open: sketch.create
+          - click: row:Plane1
+          - click: panel:SKETCH:CREATE
+          - click: create_family:Rectangle
+          - click: dropdown:sketch.rectangle.rounded
+          - click: {sketch: [0, 0]}
+          - hover: {sketch: [20, 15]}
+          - type: w
+          - key: Tab
+          - type: d
+          - key: Tab
+          - type: r
           - key: Enter
           - open: sketch.finish
       - id: top
         caption: "Patch that region for the top."
         do:
+          - view: iso      # from above, the bottom sketch's region lies under this one
           - open: surface.patch
-          - pick: {input: Sketch region, target: {world: [0, 0, 30]}}
-          - fill: {Body name: Top}
+          - pick: {input: Boundary, target: {world: [40, 12, 30]}}
           - ok
           - expect: {body_count: {solid: 0, surface: 3}}
       - id: stitch
@@ -86,8 +110,8 @@ scenes:
         do:
           - open: surface.stitch
           - click: row:Block
-          - {click: "row:Bottom", with: [ctrl]}
-          - {click: "row:Top", with: [ctrl]}
+          - {click: "row:Body2", with: [ctrl]}
+          - {click: "row:Body3", with: [ctrl]}
           - ok
           - expect: {closed: Block}
       - id: measure
@@ -95,7 +119,7 @@ scenes:
         do:
           - open: inspect.measure
           - click: row:Block
-          - callout: {target: dialog:Volume, text: 70 351.86 mm³, ms: 2500}
+          - pause: 2500
           - key: Escape
     end:
       expect: {check: pass}
@@ -108,25 +132,34 @@ scenes:
         do:
           - open: sketch.create
           - pick: {plane: XY}
-          - open: sketch.rectangle.rounded
-          - click: {sketch: [-30, -20]}
-          - click: {sketch: [30, 20]}
-          - fill: {"Corner 1 X": -w/2, "Corner 1 Y": -d/2, "Corner 2 X": w/2, "Corner 2 Y": d/2, Radius: r}
+          - click: panel:SKETCH:CREATE
+          - click: create_family:Rectangle
+          - click: dropdown:sketch.rectangle.rounded
+          - click: {sketch: [0, 0]}
+          - hover: {sketch: [20, 15]}
+          - type: w
+          - key: Tab
+          - type: d
+          - key: Tab
+          - type: r
           - key: Enter
           - open: sketch.finish
       - id: walls
         caption: "Surface Extrude makes walls only, no caps."
         do:
           - open: surface.extrude
-          - pick: {input: Profile, target: {sketch: [0, -20]}}
+          - pick: {input: Profiles or curves, target: {world: [40, 12, 0]}}
           - fill: {Distance: h}
           - ok
+          - view: iso
       - id: bottom
         caption: "Patch fills the sketch region: a flat bottom."
         do:
+          - view: top
           - open: surface.patch
-          - pick: {input: Sketch region, target: {sketch: [0, 0]}}
+          - pick: {input: Boundary, target: {world: [40, 12, 0]}}
           - ok
+          - view: iso
 
   hint-stitch:
     start: {reference_until: 13}  # everything but the stitch

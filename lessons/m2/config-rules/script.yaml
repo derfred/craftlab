@@ -1,7 +1,11 @@
-# Rule editor handles from crates/ui-egui/src/configuration_rules_ui.rs and
-# manage_dialogs_tests.rs: dialog:section:Add or edit rule, dialog:row:Rule name / When / Then,
-# config:save_rule, config:preview_row, config:preview:param:<name>. The When/Then drop-downs
-# are addressed as dialog:row:<label> with choose; their inner field names are guesses.
+# Played against SolidCraft 0.68.0.
+# The rule editor (crates/ui-egui/src/configuration_rules_ui.rs): "Add or edit rule" is a folded
+# section under the rules list; its fields are dialog:row:Rule name, the drop-downs When, Then,
+# Operator (options dialog:When:Always …) and the two Parameter drop-downs, addressed by their
+# own handles config:choice:condition_parameter / config:choice:effect_parameter (range_parameter,
+# allowed_parameter) since both are labelled Parameter. Save Rule keeps the saved rule in the
+# editor: New starts the next one. A drop-down's rows are hovered before the click: the
+# popup's handles are only current once the pointer moves over it.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -12,82 +16,245 @@ scenes:
     intro: "Goal: rules that refuse sizes you don't stock and pick the head from the diameter."
     steps:
       - id: open
-        caption: The bolt family from the last lesson. Open Configurations.
+        caption: The bolt family from the last lesson. Open Config Table.
         do:
           - view: iso
           - view: fit
           - open: config.table
           - wait: {for: dialog}
+          - wait: {ms: 500}                   # laid out before the wheel scrolls it
       - id: sizes
-        caption: "Add or edit rule: always, d may only be 5, 6 or 8 mm."
+        caption: "Add or edit rule: When Always, Then Allowed values: d may only be 5, 6 or 8 mm."
         still: true
         do:
+          - scroll: {at: dialog:card, delta: -400}   # down to the rules, under the table
+          - wait: {ms: 1200}                  # the scroll glides: click the section where it stops
+          - hover: dialog:section:Add or edit rule
+          - wait: {ms: 300}
           - click: dialog:section:Add or edit rule
-          - fill: {dialog:row:Rule name: Diameters we stock}
-          - choose: {dialog:row:When: Always}
-          - choose: {dialog:row:Then: Allowed values}
-          - choose: {dialog:rule:parameter: d}
-          - fill: {dialog:rule:values: "5 mm, 6 mm, 8 mm"}
+          - wait: {ms: 600}
+          - fill: {"dialog:row:Rule name": "Diameters we stock"}
+          - wait: {ms: 300}
+          - scroll: {at: dialog:card, delta: -400}   # and down to the opened editor
+          - wait: {ms: 1200}
+          - hover: dialog:When
+          - wait: {ms: 300}
+          - click: dialog:When
+          - hover: "dialog:When:Always"
+          - wait: {ms: 300}
+          - click: "dialog:When:Always"
+          - wait: {ms: 500}
+          - hover: dialog:Then
+          - wait: {ms: 300}
+          - click: dialog:Then
+          - hover: "dialog:Then:Allowed values"
+          - wait: {ms: 300}
+          - click: "dialog:Then:Allowed values"
+          - wait: {ms: 500}
+          - hover: config:choice:allowed_parameter
+          - wait: {ms: 300}
+          - click: config:choice:allowed_parameter
+          - hover: "dialog:Parameter:d"
+          - wait: {ms: 300}
+          - click: "dialog:Parameter:d"
+          - wait: {ms: 500}
+          - fill: {"dialog:Allowed expressions, separated by semicolons": "5 mm; 6 mm; 8 mm"}
+          - wait: {ms: 300}
           - click: config:save_rule
+          - wait: {ms: 500}
       - id: lengths
-        caption: "Lengths we stock: L between 10 and 40 mm."
+        caption: "New, then Lengths we stock: Then Range, L from 10 to 40 mm."
         do:
-          - fill: {dialog:row:Rule name: Lengths we stock}
-          - choose: {dialog:row:When: Always}
-          - choose: {dialog:row:Then: Range}
-          - choose: {dialog:rule:parameter: L}
-          - fill: {dialog:rule:minimum: 10 mm, dialog:rule:maximum: 40 mm}
+          - click: dialog:button::New
+          - wait: {ms: 500}
+          - scroll: {at: dialog:card, delta: 120}    # up a little: Rule name is above the card's edge
+          - wait: {ms: 800}
+          - fill: {"dialog:row:Rule name": "Lengths we stock"}
+          - wait: {ms: 300}
+          - scroll: {at: dialog:card, delta: -400}
+          - wait: {ms: 800}
+          - hover: dialog:Then
+          - wait: {ms: 300}
+          - click: dialog:Then
+          - hover: "dialog:Then:Range"
+          - wait: {ms: 300}
+          - click: "dialog:Then:Range"
+          - wait: {ms: 500}
+          - hover: config:choice:range_parameter
+          - wait: {ms: 300}
+          - click: config:choice:range_parameter
+          - hover: "dialog:Parameter:L"
+          - wait: {ms: 300}
+          - click: "dialog:Parameter:L"
+          - wait: {ms: 500}
+          - fill: {"dialog:Minimum": "10 mm"}
+          - wait: {ms: 300}
+          - fill: {"dialog:Maximum": "40 mm"}
+          - wait: {ms: 300}
           - click: config:save_rule
+          - wait: {ms: 500}
       - id: m8-head
-        caption: "A drive: when d = 8 mm, s = 13 mm."
+        caption: "A drive: New, When Parameter d = 8 mm; Then stays Drive parameter: s, Value 13 mm."
         still: true
         do:
-          - fill: {dialog:row:Rule name: M8 head}
-          - choose: {dialog:row:When: Parameter}
-          - choose: {dialog:rule:condition_parameter: d}
-          - choose: {dialog:rule:operator: "="}
-          - fill: {dialog:rule:condition_value: 8 mm}
-          - choose: {dialog:row:Then: Drive parameter}
-          - choose: {dialog:rule:parameter: s}
-          - fill: {dialog:rule:expression: 13 mm}
+          - click: dialog:button::New
+          - wait: {ms: 500}
+          - scroll: {at: dialog:card, delta: 120}    # up a little: Rule name is above the card's edge
+          - wait: {ms: 800}
+          - fill: {"dialog:row:Rule name": "M8 head"}
+          - wait: {ms: 300}
+          - scroll: {at: dialog:card, delta: -400}
+          - wait: {ms: 800}
+          - hover: dialog:When
+          - wait: {ms: 300}
+          - click: dialog:When
+          - hover: "dialog:When:Parameter"
+          - wait: {ms: 300}
+          - click: "dialog:When:Parameter"
+          - wait: {ms: 500}
+          - hover: config:choice:condition_parameter
+          - wait: {ms: 300}
+          - click: config:choice:condition_parameter
+          - hover: "dialog:Parameter:d"
+          - wait: {ms: 300}
+          - click: "dialog:Parameter:d"
+          - wait: {ms: 500}
+          - hover: dialog:Operator
+          - wait: {ms: 300}
+          - click: dialog:Operator
+          - hover: "dialog:Operator:="
+          - wait: {ms: 300}
+          - click: "dialog:Operator:="
+          - wait: {ms: 500}
+          - fill: {"dialog:Expression": "8 mm"}
+          - wait: {ms: 300}
+          # Then: Drive parameter is what New starts with
+          - hover: config:choice:effect_parameter
+          - wait: {ms: 300}
+          - click: config:choice:effect_parameter
+          - hover: "dialog:Parameter:s"
+          - wait: {ms: 300}
+          - click: "dialog:Parameter:s"
+          - wait: {ms: 500}
+          - fill: {"dialog:Value": "13 mm"}
+          - wait: {ms: 300}
           - click: config:save_rule
+          - wait: {ms: 500}
       - id: other-heads
         caption: The same for M5 (8 mm) and M6 (10 mm).
         do:
-          - fill: {dialog:row:Rule name: M5 head}
-          - choose: {dialog:row:When: Parameter}
-          - choose: {dialog:rule:condition_parameter: d}
-          - choose: {dialog:rule:operator: "="}
-          - fill: {dialog:rule:condition_value: 5 mm}
-          - choose: {dialog:row:Then: Drive parameter}
-          - choose: {dialog:rule:parameter: s}
-          - fill: {dialog:rule:expression: 8 mm}
+          - click: dialog:button::New
+          - wait: {ms: 500}
+          - scroll: {at: dialog:card, delta: 120}    # up a little: Rule name is above the card's edge
+          - wait: {ms: 800}
+          - fill: {"dialog:row:Rule name": "M5 head"}
+          - wait: {ms: 300}
+          - scroll: {at: dialog:card, delta: -400}
+          - wait: {ms: 800}
+          - hover: dialog:When
+          - wait: {ms: 300}
+          - click: dialog:When
+          - hover: "dialog:When:Parameter"
+          - wait: {ms: 300}
+          - click: "dialog:When:Parameter"
+          - wait: {ms: 500}
+          - hover: config:choice:condition_parameter
+          - wait: {ms: 300}
+          - click: config:choice:condition_parameter
+          - hover: "dialog:Parameter:d"
+          - wait: {ms: 300}
+          - click: "dialog:Parameter:d"
+          - wait: {ms: 500}
+          - hover: dialog:Operator
+          - wait: {ms: 300}
+          - click: dialog:Operator
+          - hover: "dialog:Operator:="
+          - wait: {ms: 300}
+          - click: "dialog:Operator:="
+          - wait: {ms: 500}
+          - fill: {"dialog:Expression": "5 mm"}
+          - wait: {ms: 300}
+          # Then: Drive parameter is what New starts with
+          - hover: config:choice:effect_parameter
+          - wait: {ms: 300}
+          - click: config:choice:effect_parameter
+          - hover: "dialog:Parameter:s"
+          - wait: {ms: 300}
+          - click: "dialog:Parameter:s"
+          - wait: {ms: 500}
+          - fill: {"dialog:Value": "8 mm"}
+          - wait: {ms: 300}
           - click: config:save_rule
-          - fill: {dialog:row:Rule name: M6 head}
-          - choose: {dialog:row:When: Parameter}
-          - choose: {dialog:rule:condition_parameter: d}
-          - choose: {dialog:rule:operator: "="}
-          - fill: {dialog:rule:condition_value: 6 mm}
-          - choose: {dialog:row:Then: Drive parameter}
-          - choose: {dialog:rule:parameter: s}
-          - fill: {dialog:rule:expression: 10 mm}
+          - wait: {ms: 500}
+          - click: dialog:button::New
+          - wait: {ms: 500}
+          - scroll: {at: dialog:card, delta: 120}    # up a little: Rule name is above the card's edge
+          - wait: {ms: 800}
+          - fill: {"dialog:row:Rule name": "M6 head"}
+          - wait: {ms: 300}
+          - scroll: {at: dialog:card, delta: -400}
+          - wait: {ms: 800}
+          - hover: dialog:When
+          - wait: {ms: 300}
+          - click: dialog:When
+          - hover: "dialog:When:Parameter"
+          - wait: {ms: 300}
+          - click: "dialog:When:Parameter"
+          - wait: {ms: 500}
+          - hover: config:choice:condition_parameter
+          - wait: {ms: 300}
+          - click: config:choice:condition_parameter
+          - hover: "dialog:Parameter:d"
+          - wait: {ms: 300}
+          - click: "dialog:Parameter:d"
+          - wait: {ms: 500}
+          - hover: dialog:Operator
+          - wait: {ms: 300}
+          - click: dialog:Operator
+          - hover: "dialog:Operator:="
+          - wait: {ms: 300}
+          - click: "dialog:Operator:="
+          - wait: {ms: 500}
+          - fill: {"dialog:Expression": "6 mm"}
+          - wait: {ms: 300}
+          # Then: Drive parameter is what New starts with
+          - hover: config:choice:effect_parameter
+          - wait: {ms: 300}
+          - click: config:choice:effect_parameter
+          - hover: "dialog:Parameter:s"
+          - wait: {ms: 300}
+          - click: "dialog:Parameter:s"
+          - wait: {ms: 500}
+          - fill: {"dialog:Value": "10 mm"}
+          - wait: {ms: 300}
           - click: config:save_rule
+          - wait: {ms: 500}
       - id: try-bad
-        caption: "Now a row with d = 7 mm. It is refused, and the message names the rule."
+        caption: "Now d = 7 mm in the M6x30 row. It is refused, and the message names the rule."
         still: true
         do:
-          - click: dialog:table:configuration_table:add
-          - type: M7x20
-          - key: Tab
-          - fill: {config:new:cell:param:d: 7 mm}
-          - key: Enter
-          - callout: {target: dialog:table:configuration_table:new, text: "Diameters we stock", ms: 2500}
-          - key: Escape
+          - scroll: {at: dialog:card, delta: 1000}   # back up to the table
+          - wait: {ms: 1000}
+          - fill: {config:cell:M6x30:param:d: 7 mm}
+          - callout: {target: config:cell:M6x30:param:d, text: "Diameters we stock", ms: 2500}
       - id: preview
-        caption: Preview Row on M8x25 shows the head rule matching, without changing the design.
+        caption: "Preview: Configuration M8x25, Preview Row. Its result (Preview: M8x25) shows the head rule matching, without changing the design."
         do:
-          - click: config:name:M8x25
+          - scroll: {at: dialog:card, delta: -1000}  # down to Preview, under the rules
+          - wait: {ms: 1000}
+          - hover: config:choice:preview_configuration
+          - wait: {ms: 300}
+          - click: config:choice:preview_configuration
+          - hover: "dialog:Configuration:M8x25"
+          - wait: {ms: 300}
+          - click: "dialog:Configuration:M8x25"
+          - wait: {ms: 500}
           - click: config:preview_row
+          - wait: {ms: 800}
+          - click: "dialog:section:Preview: M8x25"   # the result opens folded
+          - wait: {ms: 400}
+          - scroll: {at: dialog:card, delta: -600}
+          - wait: {ms: 1000}
           - callout: {target: config:preview:param:s, text: "driven by M8 head", ms: 2500}
           - ok
     end:
@@ -97,12 +264,33 @@ scenes:
     start: start
     steps:
       - id: where
-        caption: "Add or edit rule is under the table. When: Always; Then: Allowed values."
+        caption: "Add or edit rule is under the rules. When: Always; Then: Allowed values."
         do:
           - open: config.table
+          - wait: {for: dialog}
+          - wait: {ms: 500}                   # laid out before the wheel scrolls it
+          - scroll: {at: dialog:card, delta: -400}   # down to the rules, under the table
+          - wait: {ms: 1200}                  # the scroll glides: click the section where it stops
+          - hover: dialog:section:Add or edit rule
+          - wait: {ms: 300}
           - click: dialog:section:Add or edit rule
-          - choose: {dialog:row:When: Always}
-          - choose: {dialog:row:Then: Allowed values}
+          - wait: {ms: 600}
+          - scroll: {at: dialog:card, delta: -400}   # and down to the opened editor
+          - wait: {ms: 1200}
+          - hover: dialog:When
+          - wait: {ms: 300}
+          - click: dialog:When
+          - hover: "dialog:When:Always"
+          - wait: {ms: 300}
+          - click: "dialog:When:Always"
+          - wait: {ms: 500}
+          - hover: dialog:Then
+          - wait: {ms: 300}
+          - click: dialog:Then
+          - hover: "dialog:Then:Allowed values"
+          - wait: {ms: 300}
+          - click: "dialog:Then:Allowed values"
+          - wait: {ms: 500}
           - pause: 1500
           - cancel
 

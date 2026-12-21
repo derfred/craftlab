@@ -123,7 +123,7 @@ kinds:
   sheet_rule:   {mechanism: analysis, cost: instant, forms: [keys], keys: [body, thickness, k_factor, bend_radius]}
   dxf:          {mechanism: analysis, cost: seconds, forms: [list, keys]}
   plastic_rule: {mechanism: analysis, cost: seconds, forms: [keys], keys: [bodies, rule, thickness]}
-  welds:        {mechanism: analysis, cost: instant, forms: [keys], keys: [count, status, type]}
+  welds:        {mechanism: analysis, cost: instant, forms: [keys], keys: [count, status, type, size]}
 
   # output
   drawing_views: {mechanism: analysis, cost: instant, forms: [keys], keys: [drawing, min, views_of, min_views], expect: [base, projected]}

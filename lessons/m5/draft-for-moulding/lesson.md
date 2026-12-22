@@ -51,9 +51,9 @@ cover.
 
 ### Command
 
-**Draft Analysis** (Inspect). **Draft** (Modify): pick the face, Neutral XY, Angle `draft`. For the
-boss, a second Draft with its neutral plane at z = 20 (an offset plane, or a plane given by origin
-and normal).
+**Draft Analysis** (Inspect, Check). **Draft** (Model, Modify): pick the face, Neutral plane XY,
+Angle `draft`. For the boss, a second Draft with its neutral plane at z = 20: the cover's top face,
+or an offset plane.
 
 ### Show me
 

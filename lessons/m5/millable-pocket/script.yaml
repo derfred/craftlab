@@ -1,3 +1,5 @@
+# Played against SolidCraft 0.68.0, except Check Machinability (demo steps report and again,
+# hint-report): blocked, see the comments.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -8,19 +10,19 @@ scenes:
     intro: "Goal: make this housing millable with a 6 mm and a 10 mm cutter, from the top."
     steps:
       - id: reach
-        caption: "Accessibility Analysis (Inspect), from +Z, shades what a cutter from the top can't reach. It says nothing about cutter size."
+        caption: "Accessibility Analysis (Inspect, Check), from Z, shades what a cutter from the top can't reach. It says nothing about cutter size."
         do:
           - view: iso
-          - open: inspect.accessibility
-          - ok
+          - open: inspect.accessibility    # an analysis: it shows at once, no dialog ("from Z")
           - pause: 2000
-          - open: inspect.accessibility
-          - check: {Clear: true}
-          - ok
+          - click: viewport_status:SurfaceAnalysis:inspect.accessibility:close   # and off again
       - id: report
         caption: "Check Machinability: 3-axis, tools 6 and 10 mm, minimum inside radius 3 mm."
         still: true
         do:
+          # blocked: no visible path plays. Check Machinability is only in command search, which the
+          # player does not drive yet ("open via search: not played yet"); and started directly
+          # (ui.start) in 0.68.0 it shows nothing: no dialog, no report, no message.
           - open: {command: inspect.machinability, via: search}
           - choose: {Machine: 3-axis}
           - fill: {Tools: "6, 10", Minimum inside radius: 3 mm}
@@ -37,12 +39,18 @@ scenes:
         caption: "Fillet the four vertical inside corners, R4 mm."
         do:
           - open: solid.fillet
-          - pick: {edge: {body: Housing, at: [15, 12, 14]}}
-          - pick: {edge: {body: Housing, at: [55, 12, 14]}}
+          - view: iso
+          # Each corner shows whole only from its own side: turn the part a quarter between picks.
           - pick: {edge: {body: Housing, at: [15, 48, 14]}}
+          - orbit: {yaw: 90}
           - pick: {edge: {body: Housing, at: [55, 48, 14]}}
+          - orbit: {yaw: 90}
+          - pick: {edge: {body: Housing, at: [55, 12, 14]}}
+          - orbit: {yaw: 90}
+          - pick: {edge: {body: Housing, at: [15, 12, 14]}}
           - fill: {Radius: 4 mm}
           - ok
+          - view: iso
       - id: slot
         caption: "slot_w = 6.5 mm: the 6 mm cutter fits, with its R3.25 ends."
         do:
@@ -54,6 +62,9 @@ scenes:
         caption: The report again. Nothing.
         still: true
         do:
+          # blocked: no visible path plays. Check Machinability is only in command search, which the
+          # player does not drive yet ("open via search: not played yet"); and started directly
+          # (ui.start) in 0.68.0 it shows nothing: no dialog, no report, no message.
           - open: {command: inspect.machinability, via: search}
           - ok
           - wait: {for: idle}
@@ -68,6 +79,9 @@ scenes:
       - id: before
         caption: Each issue says what it is and the cutter it would need.
         do:
+          # blocked: no visible path plays. Check Machinability is only in command search, which the
+          # player does not drive yet ("open via search: not played yet"); and started directly
+          # (ui.start) in 0.68.0 it shows nothing: no dialog, no report, no message.
           - open: {command: inspect.machinability, via: search}
           - choose: {Machine: 3-axis}
           - fill: {Tools: "6, 10", Minimum inside radius: 3 mm}

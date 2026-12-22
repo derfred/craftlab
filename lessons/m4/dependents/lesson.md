@@ -19,8 +19,9 @@ feature survives.
 
 ## Coming from another CAD tool
 
-**Feature Dependents** on a feature's menu lists what would be deleted with it and what would
-fail without it. A sketch made on a face depends on the feature that made the face. **Redefine
+**Delete** on a feature's right-click menu first lists what would fail without it (Delete
+Feature), and you can still Cancel; **Inspect › History › Dependents** asks the same of the
+selected feature. A sketch made on a face depends on the feature that made the face. **Redefine
 Sketch Plane** moves it to another face or plane and keeps its curves and dimensions; the sketch
 is then independent of the old face.
 
@@ -52,13 +53,13 @@ on the boss but its own round.
 
 ### Command
 
-Right-click Boss in the timeline, **Feature Dependents**. Then right-click BoreSketch,
+Right-click Boss in the History, **Delete**: read what would fail, then **Cancel**. Then right-click BoreSketch,
 **Redefine Sketch Plane**, and pick the plate's top face. Then select Boss and BossFillet and
 delete them.
 
 ### Show me
 
-[Watch Feature Dependents](script:hint-dependents) ·
+[Watch Delete list the dependents](script:hint-dependents) ·
 [Watch the sketch move to the plate's face](script:hint-redefine)
 
 ## With the Assistant

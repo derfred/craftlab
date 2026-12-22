@@ -57,9 +57,9 @@ meets the workpiece: 20 / 2 = 10 turns.
 
 ### Command
 
-Assemble › Joint (Slider, Revolute), As-Built Joint (Rigid) for the workpiece, Assemble › Screw
-(revolute + slider, pitch). Assemble › Contact Set, then Enable Contact Sets. Sweep Joint
-to see where the handle stops.
+Assemble › As-Built Joint (Slider, Revolute, since the parts already sit in place; Rigid for the
+workpiece), Assemble › Screw (revolute + slider, pitch). Assemble › Contact Set, then Enable
+Contact Sets. Sweep Joint to see where the handle stops.
 
 ### Show me
 

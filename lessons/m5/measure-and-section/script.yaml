@@ -1,3 +1,5 @@
+# Played against SolidCraft 0.68.0, except Compare Bodies: it plays but shows nothing (demo step compare,
+# hint-compare; see the blocked comments).
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -13,54 +15,64 @@ scenes:
           - view: iso
           - click: eye:Rev A
       - id: section
-        caption: "Section Analysis (Inspect): the YZ plane, moved to x = 20, through the bore's axis."
+        caption: "Section Analysis (Inspect, Section): the YZ plane, Distance −20 mm (to x = 20), through the bore's axis."
         still: true
         do:
           - open: inspect.section
-          - choose: {Plane: YZ}
-          - fill: {Offset: 20 mm}
-          - ok
-          - view: right
+          - hover: fold:Origin      # YZ from the Browser (a click straight after the dialog opens is sometimes lost)
+          - click: fold:Origin
+          - click: row:YZ
+          - fill: {Distance: -20 mm}   # YZ faces -X here: -20 puts it at x = 20
+          - click: dialog:Apply
+          - click: dialog:Done
+          - view: iso
       - id: depth
         caption: "Measure: the front face, then the bore's end. 32 mm."
         still: true
         do:
           - open: inspect.measure
-          - pick: {face: {body: Rev B, normal: -Y}}
-          - pick: {face: {body: Rev B, normal: -Y, at: [20, 32, 12]}}
+          - pick: {face: {body: Rev B, normal: -Y, at: [8, 0, 24]}}       # the front face, beside the bore
+          - pick: {face: {body: Rev B, normal: -Y, at: [16, 32, 12]}}     # the bore's end, seen through the cut
           - pause: 2000
           - key: Escape
       - id: wall
-        caption: "The bore and the bottom face: 4 mm, the thinnest wall."
+        caption: "The bore, then (turned over) the bottom face: 4 mm, the thinnest wall."
         do:
           - open: inspect.measure
-          - pick: {face: {body: Rev B, type: cylinder, at: [20, 16, 4]}}
-          - pick: {face: {body: Rev B, normal: -Z}}
+          - pick: {face: {body: Rev B, type: cylinder, at: [16, 16, 5.07]}}   # the bore's floor, through the cut
+          - view: bottom             # turn the part over for the bottom face
+          - pick: {face: {body: Rev B, normal: -Z, at: [10, 20, 0]}}
           - pause: 2000
           - key: Escape
+          - view: iso
       - id: compare
-        caption: "Show Rev A again. Compare Bodies (Inspect), Rev A against Rev B: 804.248 mm³ only in Rev A."
+        caption: "Show Rev A again. Select Rev A and Rev B, Compare Bodies (Inspect, Check): 804.248 mm³ only in Rev A."
         still: true
         do:
           - click: eye:Rev A
-          - open: {command: inspect.compare, via: search}
-          - pick: {input: a, target: {row: Rev A}}
-          - pick: {input: b, target: {row: Rev B}}
-          - ok
+          # blocked: in 0.68.0 Compare Bodies (Inspect, Check menu) shows nothing with Rev A and Rev B
+          # selected: no dialog, no message, no colouring (ui.inspect status, dialog and windows stay
+          # empty; tried a hover before the menu click too). The steps play, but the frame shows no result.
+          - click: row:Rev A        # Compare takes the two selected bodies
+          - {click: "row:Rev B", with: [ctrl]}
+          - open: inspect.compare
           - pause: 2500
       - id: answers
         caption: "Hand the answers in as parameters: answer_bore_depth, answer_min_wall, answer_diff_volume."
         do:
           - open: parameters.change
-          - click: dialog:table:parameters:add
+          - click: dialog:table:parameters:add   # a new row; click its Name cell to type in it
+          - click: param:new:name
           - type: answer_bore_depth
           - key: Tab
           - type: 32 mm
           - key: Enter
+          - click: param:new:name
           - type: answer_min_wall
           - key: Tab
           - type: 4 mm
           - key: Enter
+          - click: param:new:name
           - type: answer_diff_volume
           - key: Tab
           - type: "804.25"
@@ -77,16 +89,19 @@ scenes:
         do:
           - click: eye:Rev A
           - open: inspect.section
-          - choose: {Plane: YZ}
-          - fill: {Offset: 20 mm}
-          - ok
-          - view: right
+          - hover: fold:Origin      # YZ from the Browser (a click straight after the dialog opens is sometimes lost)
+          - click: fold:Origin
+          - click: row:YZ
+          - fill: {Distance: -20 mm}   # YZ faces -X here: -20 puts it at x = 20
+          - click: dialog:Apply
+          - click: dialog:Done
+          - view: iso
       - id: measure
         caption: Measure from face to face on the cut.
         do:
           - open: inspect.measure
-          - pick: {face: {body: Rev B, normal: -Y}}
-          - pick: {face: {body: Rev B, normal: -Y, at: [20, 32, 12]}}
+          - pick: {face: {body: Rev B, normal: -Y, at: [8, 0, 24]}}       # the front face, beside the bore
+          - pick: {face: {body: Rev B, normal: -Y, at: [16, 32, 12]}}     # the bore's end, seen through the cut
 
   hint-compare:
     start: start
@@ -94,8 +109,10 @@ scenes:
       - id: compare
         caption: Compare Bodies reports each region where only one body has material.
         do:
-          - open: {command: inspect.compare, via: search}
-          - pick: {input: a, target: {row: Rev A}}
-          - pick: {input: b, target: {row: Rev B}}
-          - ok
+          # blocked: in 0.68.0 Compare Bodies (Inspect, Check menu) shows nothing with Rev A and Rev B
+          # selected: no dialog, no message, no colouring (ui.inspect status, dialog and windows stay
+          # empty; tried a hover before the menu click too). The steps play, but the frame shows no result.
+          - click: row:Rev A        # Compare takes the two selected bodies
+          - {click: "row:Rev B", with: [ctrl]}
+          - open: inspect.compare
           - pause: 3000

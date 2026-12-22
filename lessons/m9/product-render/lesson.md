@@ -50,8 +50,9 @@ a fully metallic body looks black, which is why the spec asks for a non-metallic
 
 ### Command
 
-Select the body, then Appearance (right-click › Appearance…). Render › Render Setup to save the
-camera and size as `Catalogue`; Render › Render Image to make it, Export Render Image to save it.
+Right-click the body › Appearance. In the Render workspace, Output sets the size (Custom… for
+800 × 600) and Shots + saves the view and size as `Catalogue`; Render Image makes it, Export PNG…
+saves it.
 
 ### Show me
 

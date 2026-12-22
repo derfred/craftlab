@@ -1,3 +1,4 @@
+# Played against SolidCraft 0.68.0.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -13,6 +14,7 @@ scenes:
         do:
           - open: parameters.change
           - click: dialog:table:parameters:add
+          - wait: {ms: 500}                   # the new row's name box has the focus
           - type: od
           - key: Tab
           - type: 80 mm
@@ -43,7 +45,14 @@ scenes:
           - type: n
           - key: Tab
           - type: "4"
-          - choose: {param:new:unit: none}
+          - click: param:new:unit             # the Unit drop-down: none is at the end of its long list
+          - wait: {ms: 400}
+          - scroll: {at: "dialog:Unit:cm", delta: -900}
+          - wait: {ms: 1000}
+          - hover: dialog:Unit:none
+          - wait: {ms: 300}
+          - click: dialog:Unit:none
+          - wait: {ms: 300}
           - click: param:new:comment
           - type: whole number, 3 to 8
           - key: Enter
@@ -80,13 +89,29 @@ scenes:
         do:
           - open: solid.hole
           - pick: {face: {body: Body1, normal: +Z, at: [27.5, 0, 8]}}
+          - wait: {ms: 600}                   # the dialog grows once the face is picked
+          - hover: dialog:Reference 1
+          - wait: {ms: 300}
           - pick: {input: Reference 1, target: {edge: {body: Body1, at: [0, -15, 8]}}}
-          - fill: {Offset X: bcd / 2, Offset Y: "0", Diameter: hole_d}
-          - choose: {Extents: All}
+          - fill: {Offset X: bcd / 2, Offset Y: "0"}
+          - scroll: {at: dialog:card, delta: -300}   # down to Diameter
+          - wait: {ms: 1200}                  # the scroll glides: fill once it stops
+          - hover: dialog:Diameter
+          - wait: {ms: 300}
+          - fill: {Diameter: hole_d}
+          - wait: {ms: 1000}                  # the field takes the value before the next one
+          - hover: dialog:Extents
+          - wait: {ms: 300}
+          - click: dialog:Extents             # the drop-down: Distance, All …
+          - hover: dialog:Extents:All
+          - wait: {ms: 300}
+          - click: dialog:Extents:All
+          - wait: {ms: 1000}                  # the preview rebuilds before OK
           - ok
       - id: pattern
-        caption: "Circular Pattern of Features: the hole, around Z, Quantity n."
+        caption: "Show the Origin, then Circular Pattern of Features: the hole, around the Z axis, Quantity n."
         do:
+          - click: eye:Origin                 # its Z axis is the pattern's axis
           - open: solid.pattern.circular
           - choose: {Object Type: Features}
           - pick: {input: Features, target: {timeline: Hole1}}
@@ -122,10 +147,18 @@ scenes:
         do:
           - open: parameters.change
           - click: dialog:table:parameters:add
+          - wait: {ms: 500}                   # the new row's name box has the focus
           - type: n
           - key: Tab
           - type: "4"
-          - choose: {param:new:unit: none}
+          - click: param:new:unit             # the Unit drop-down: none is at the end of its long list
+          - wait: {ms: 400}
+          - scroll: {at: "dialog:Unit:cm", delta: -900}
+          - wait: {ms: 1000}
+          - hover: dialog:Unit:none
+          - wait: {ms: 300}
+          - click: dialog:Unit:none
+          - wait: {ms: 300}
           - callout: {target: param:new:unit, text: "no unit: a count", ms: 2500}
           - cancel
 
@@ -136,8 +169,12 @@ scenes:
         caption: "The hole's offset from the bore is an expression of two parameters, so it follows both."
         do:
           - view: iso
+          - view: fit
           - open: solid.hole
           - pick: {face: {body: Flange, normal: +Z, at: [27.5, 0, 8]}}
+          - wait: {ms: 600}                   # the dialog grows once the face is picked
+          - hover: dialog:Reference 1
+          - wait: {ms: 300}
           - pick: {input: Reference 1, target: {edge: {body: Flange, at: [0, -15, 8]}}}
           - fill: {Offset X: bcd / 2, Offset Y: "0"}
           - callout: {target: dialog:Offset X, text: "(od + bore_d) / 4, not 27.5", ms: 2500}

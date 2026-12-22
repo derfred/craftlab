@@ -1,3 +1,4 @@
+# Played against SolidCraft 0.68.0.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -8,41 +9,47 @@ scenes:
     intro: "Goal: a front edge that blends into the top without a kink in its reflections."
     steps:
       - id: zebra
-        caption: "Zebra Analysis (Inspect). Orbit slowly: the stripes bend sharply where the fillet meets the top."
+        caption: "Zebra (Inspect, Surface Quality). Orbit slowly: the stripes bend sharply where the fillet meets the top."
         still: true
         do:
           - view: iso
-          - open: inspect.zebra
-          - ok
+          - open: inspect.zebra       # an analysis: it shows at once, no dialog
           - orbit: {yaw: 30, pitch: -10, over_ms: 3000}
       - id: measure
-        caption: "Continuity Analysis on both seams: G1, the curvature jumps by 0.125 /mm, that is 1 / 8 mm."
+        caption: "Continuity Analysis, then click each seam for its numbers: G1, the curvature jumps by 0.125 /mm, that is 1 / 8 mm."
         still: true
         do:
-          - open: inspect.continuity
-          - pick: {input: Edges, target: {edge: {body: Rest, at: [30, 8, 20]}}}
-          - pick: {input: Edges, target: {edge: {body: Rest, at: [30, 0, 12]}}}
-          - ok
+          - click: viewport_status:SurfaceAnalysis:inspect.zebra:close   # the stripes off
+          - view: iso
+          - open: inspect.continuity  # colours every edge at once; a click on one shows its numbers
+          - click: {edge: {body: Rest, at: [30, 8, 20]}}
+          - pause: 1500
+          - click: {edge: {body: Rest, at: [30, 0, 12]}}
           - pause: 2500
       - id: edit
-        caption: "Edit the fillet: Type, Curvature. The setback stays blend_r."
+        caption: "Edit the fillet: Continuity, Curvature (G2), and Equivalent Radius blend_r again (the switch resets it)."
         still: true
         do:
           - edit: FrontBlend
-          - choose: {Type: Curvature}
+          # Curvature is a Continuity of the round fillet now; the list by hand, with a hover on
+          # the row before the click (`choose` loses the click at times).
+          - click: dialog:Continuity
+          - hover: dialog:Continuity:Curvature (G2)
+          - click: dialog:Continuity:Curvature (G2)
+          # The switch puts 2 mm in the Radius field, renamed Equivalent Radius: blend_r again.
+          - fill: {Equivalent Radius: blend_r}
           - ok
           - wait: {for: idle}
       - id: after
-        caption: Continuity again. G3 on both seams, no jump. The stripes run through.
+        caption: "Continuity again: the seams' colours change, no jump now. The stripes run through."
         still: true
         do:
-          - open: inspect.continuity
-          - pick: {input: Edges, target: {edge: {body: Rest, at: [30, 8, 20]}}}
-          - pick: {input: Edges, target: {edge: {body: Rest, at: [30, 0, 12]}}}
-          - ok
+          # The analysis still on, its colours redrawn. The smooth seams are no longer drawn as
+          # edges, and a click there picks the face: no numbers to click for.
+          - pause: 2500
           - expect: {continuity: {body: Rest, edges_at: [[30, 8, 20], [30, 0, 12]], min_order: g2}}
+          - click: viewport_status:SurfaceAnalysis:inspect.continuity:close
           - open: inspect.zebra
-          - ok
           - orbit: {yaw: -30, pitch: 10, over_ms: 3000}
     end:
       expect: {check: pass}
@@ -54,13 +61,18 @@ scenes:
         caption: A round fillet. The stripes kink at the seam.
         do:
           - view: iso
-          - open: inspect.zebra
-          - ok
+          - open: inspect.zebra       # an analysis: it shows at once, no dialog
           - orbit: {yaw: 20, pitch: 0, over_ms: 2000}
       - id: after
-        caption: Curvature type. The stripes bend smoothly.
+        caption: Continuity Curvature (G2). The stripes bend smoothly.
         do:
           - edit: FrontBlend
-          - choose: {Type: Curvature}
+          # Curvature is a Continuity of the round fillet now; the list by hand, with a hover on
+          # the row before the click (`choose` loses the click at times).
+          - click: dialog:Continuity
+          - hover: dialog:Continuity:Curvature (G2)
+          - click: dialog:Continuity:Curvature (G2)
+          # The switch puts 2 mm in the Radius field, renamed Equivalent Radius: blend_r again.
+          - fill: {Equivalent Radius: blend_r}
           - ok
           - orbit: {yaw: -20, pitch: 0, over_ms: 2000}

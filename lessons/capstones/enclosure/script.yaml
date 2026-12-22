@@ -1,3 +1,4 @@
+# Played against SolidCraft 0.68.0: every scene passes the dry run.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -14,11 +15,14 @@ scenes:
         still: true
         do:
           - view: iso
-          - callout: {target: "row:Board", text: given, ms: 2000}
+          - callout: {target: "row:Board:1", text: given, ms: 2000}
           - callout: {target: {face: {body: USB access, normal: +X}}, text: keep-out, ms: 2500}
       - id: interference
         caption: Interference against the board. Nothing overlaps; the standoffs only touch.
         do:
+          - click: tab:INSPECT                # the tab first: the player's open clicks before a tab switch draws
+          - wait: {handle: "toolbar:inspect.interference"}
+          - pause: 500
           - open: inspect.interference
           - ok
           - pause: 2500
@@ -31,6 +35,7 @@ scenes:
           - fill: {param:board_l: 100 mm, param:board_w: 60 mm}
           - ok
           - view: top
+          - view: fit
           - pause: 2000
           - open: parameters.change
           - fill: {param:board_l: 80 mm, param:board_w: 50 mm}
@@ -44,12 +49,22 @@ scenes:
       - id: pattern
         caption: One standoff placed from board_l/2 − hole_inset, then a 2 × 2 pattern spaced board_l − 2·hole_inset.
         do:
-          - view: top
+          - camera: {fit: true, zoom: 1.4}
           - open: solid.pattern.rectangular
+          - click: dialog:Object Type         # choose: reads the drop-down before it draws on a busy machine
+          - wait: {handle: "dialog:Object Type:Features"}
+          - click: "dialog:Object Type:Features"
           - pick: {input: Features, target: "timeline:Standoff"}
           - pick: {input: Features, target: "timeline:Pilot", with: [ctrl]}
-          - fill: {Count 1: "2", Spacing 1: board_l - 2*hole_inset, Count 2: "2", Spacing 2: board_w - 2*hole_inset}
+          - pick: {input: Direction, target: {edge: {body: Case, at: [0, -28, 16.6]}}}
+          - click: "dialog:Alignment:Flip direction"     # towards −X: the standoff sits at the +X, +Y corner
+          - fill: {Quantity: "2", ui.pattern_pitch: board_l - 2*hole_inset}
+          - pick: {input: Direction 2, target: {edge: {body: Case, at: [-43, 0, 16.6]}}}
+          - click: "dialog:Alignment 2:Flip direction"   # towards −Y
+          - fill: {Quantity 2: "2", ui.pattern_pitch_2: board_w - 2*hole_inset}
           - ok
+          # The standoffs check (coaxial) isn't graded in the app yet: the reference's Case at this point instead.
+          - expect: {volume: {body: Case, value: 22022.51, tol: 0.1%}, center_of_mass: {body: Case, at: [0, 0, 0.463], tol: 0.05}}
 
   hint-keepout:
     start: {reference_until: 9}     # the start design, then the whole reference but the USB opening
@@ -57,6 +72,9 @@ scenes:
       - id: overlap
         caption: Without an opening, Interference finds the case in the keep-out.
         do:
+          - click: tab:INSPECT                # the tab first: the player's open clicks before a tab switch draws
+          - wait: {handle: "toolbar:inspect.interference"}
+          - pause: 500
           - open: inspect.interference
           - ok
           - callout: {target: {face: {body: USB access, normal: -X}}, text: overlap, ms: 2500}

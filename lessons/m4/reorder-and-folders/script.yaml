@@ -1,3 +1,4 @@
+# Played against SolidCraft 0.68.0 with tools/play-script.mjs.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -17,7 +18,7 @@ scenes:
         caption: Drag Corners to just after Block. The round now runs before the shell.
         still: true
         do:
-          - drag: {from: {timeline: Corners}, to: {timeline_gap: [Block, Shell]}}
+          - drag: {from: {timeline: Corners}, to: {timeline_gap: {after: Block}}}
           - wait: {for: idle}
           - expect: {rebuild: clean}
       - id: inside
@@ -27,17 +28,18 @@ scenes:
       - id: drag-boss
         caption: Drag Boss to before ScrewHole. The hole now cuts through the boss.
         do:
-          - drag: {from: {timeline: Boss}, to: {timeline_gap: [Shell, ScrewHole]}}
+          - drag: {from: {timeline: Boss}, to: {timeline_gap: {after: Shell}}}
           - wait: {for: idle}
           - view: iso
           - expect: {face_types: {cylinder: 10}}
       - id: folder-tray
-        caption: "Select Block, Corners and Shell; right-click, New Feature Folder: Tray."
+        caption: "Select Block, Corners and Shell; right-click, Group Features: Tray."
         still: true
         do:
           - click: {timeline: Block}
           - click: {timeline: Shell, with: [shift]}
-          - menu: {at: {timeline: Corners}, pick: New Feature Folder}
+          - menu: {at: {timeline: Corners}, pick: Group Features}
+          - pause: 1000                      # the new folder's name field takes the keys a moment later
           - type: Tray
           - key: Enter
       - id: folder-mounting
@@ -45,7 +47,8 @@ scenes:
         do:
           - click: {timeline: Boss}
           - click: {timeline: ScrewHole, with: [shift]}
-          - menu: {at: {timeline: Boss}, pick: New Feature Folder}
+          - menu: {at: {timeline: Boss}, pick: Group Features}
+          - pause: 1000                      # the new folder's name field takes the keys a moment later
           - type: Mounting
           - key: Enter
       - id: test
@@ -66,17 +69,18 @@ scenes:
       - id: drag
         caption: Drag the feature along the timeline and drop it between Block and Shell.
         do:
-          - drag: {from: {timeline: Corners}, to: {timeline_gap: [Block, Shell]}}
+          - drag: {from: {timeline: Corners}, to: {timeline_gap: {after: Block}}}
           - view: top
 
   hint-folder:
     start: start
     steps:
       - id: select
-        caption: Select a run of neighbouring features; New Feature Folder is on their menu.
+        caption: Select a run of neighbouring features; Group Features is on their right-click menu.
         do:
           - click: {timeline: Block}
           - click: {timeline: Corners, with: [shift]}
-          - menu: {at: {timeline: Block}, pick: New Feature Folder}
+          - menu: {at: {timeline: Block}, pick: Group Features}
+          - pause: 1000                      # the new folder's name field takes the keys a moment later
           - type: Tray
           - key: Enter

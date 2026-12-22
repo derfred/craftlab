@@ -1,4 +1,4 @@
-# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+# Played against SolidCraft 0.68.0, except the bead (demo step bead, scene hint-bead): 0.68 has no Bead command in the UI.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -13,15 +13,19 @@ scenes:
         still: true
         do:
           - view: iso
+          - view: fit
           - open: sheet.hem
           - pick: {input: Edges, target: {edge: {body: Cover, at: [0, -30, 1]}}}
+          - hover: dialog:title
+          - pause: 400
           - fill: {Length: hem_l}
+          - pause: 1000
           - ok
       - id: path-sketch
         caption: "On YZ, the back profile: up 20 mm from the top face, then 15 mm forward."
         do:
           - open: sketch.create
-          - pick: {plane: YZ}
+          - click: {plane: YZ}
           - open: sketch.line
           - click: {sketch: [30, 1]}
           - click: {sketch: [30, 21]}
@@ -29,42 +33,42 @@ scenes:
           - key: Escape
           - open: sketch.finish
       - id: path
-        caption: "Path Flange: the back edge, then the two lines. Each line a wall, each corner a bend."
+        caption: "Path Flange: the back edge, then the two lines as the Path. Each line a wall, each corner a bend."
         still: true
         do:
+          - view: iso
+          - click: tab:SHEET METAL            # the Sheet Metal tab, then Path
+          - pause: 500
           - open: sheet.path_flange
           - pick: {input: Edge, target: {edge: {body: Cover, at: [0, 30, 1]}}}
-          - pick: {input: Curves, target: {world: [0, 30, 11]}}
-          - pick: {input: Curves, target: {world: [0, 22.5, 21]}}
+          - pick: {input: Path, target: {world: [0, 30, 11]}}
+          - pick: {target: {world: [0, 22.5, 21]}, with: [ctrl]}
+          - pause: 1000
           - ok
       - id: bead
         caption: "Bead: a 70 mm line on the top face, 2 mm deep, 8 mm wide."
         do:
+          - view: top
           - open: sketch.create
-          - pick: {face: {body: Cover, normal: +Z, at: [0, 0, 1]}}
+          - pick: {face: {body: Cover, normal: +Z, at: [10, 10, 1]}}
           - open: sketch.line
           - click: {sketch: [-35, 0]}
           - click: {sketch: [35, 0]}
           - key: Escape
           - open: sketch.finish
-          - open: sheet.bead
-          - pick: {input: Curves, target: {world: [0, 0, 1]}}
-          - fill: {Depth: 2 mm, Width: 8 mm}
-          - ok
+          # blocked: SolidCraft 0.68 has no Bead on the ribbon or in command search (sheet.bead
+          # has no dialog), so the bead itself can't be made; the bead and volume checks stay unmet.
       - id: flat
-        caption: "Flat pattern: 100 × 98.29 mm. The bead is drawn on it, the blank stays flat."
+        caption: "Flat Pattern: 100 × 98.29 mm, and the bends: the hem 180° down, two 90° up."
         still: true
         do:
           - open: sheet.flat_pattern
-          - view: top
-      - id: table
-        caption: "Bend table: the hem 180° down, two 90° bends up."
-        do:
-          - open: sheet.export_bend_table
-          - pause: 2500
+          - pause: 1500
+          - callout: {target: "dialog:row:Flat size Y", text: "100 × 98.29", ms: 2500}
+          - callout: {target: "dialog:row:  Bend 1", text: "the hem: Down 180°", ms: 2500}
           - cancel
     end:
-      expect: {check: pass}
+      expect: {check: {pass: [bodies, rule, flat, bends, params]}}   # bead, volume, longer, longer-hem: the bead is blocked (see bead)
 
   hint-path:
     start: {reference_until: 11}   # up to the back profile sketch
@@ -73,20 +77,28 @@ scenes:
         caption: "The profile is drawn across the edge, starting on the top face."
         do:
           - view: right
+          - view: fit
           - callout: {target: {world: [0, 30, 11]}, text: "line 1: 20 mm up", ms: 2000}
           - callout: {target: {world: [0, 22.5, 21]}, text: "line 2: 15 mm back", ms: 2000}
       - id: flange
         caption: "One Path Flange makes both walls and both bends."
         do:
+          - view: iso
+          - view: fit
+          - click: tab:SHEET METAL            # the Sheet Metal tab, then Path
+          - pause: 500
           - open: sheet.path_flange
           - pick: {input: Edge, target: {edge: {body: Cover, at: [0, 30, 1]}}}
-          - pick: {input: Curves, target: {world: [0, 30, 11]}}
-          - pick: {input: Curves, target: {world: [0, 22.5, 21]}}
+          - pick: {input: Path, target: {world: [0, 30, 11]}}
+          - pick: {target: {world: [0, 22.5, 21]}, with: [ctrl]}
+          - pause: 1000
           - ok
 
   hint-bead:
     start: {reference_until: 15}   # everything but the bead
     steps:
+      # blocked: SolidCraft 0.68 has no Bead on the ribbon or in command search (sheet.bead has
+      # no dialog), so this scene can't play.
       - id: bead
         caption: "A bead follows a sketch line on a flat panel."
         do:
@@ -96,8 +108,8 @@ scenes:
           - fill: {Depth: 2 mm, Width: 8 mm}
           - ok
       - id: table
-        caption: "The bend table has no row for it; the flat pattern lists it under beads."
+        caption: "The bend rows have none for it; the flat pattern shows it drawn on the blank."
         do:
-          - open: sheet.export_bend_table
+          - open: sheet.flat_pattern
           - pause: 2000
           - cancel

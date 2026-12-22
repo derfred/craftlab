@@ -1,3 +1,4 @@
+# Played against SolidCraft 0.68.0.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -26,27 +27,49 @@ scenes:
         do:
           - open: parameters.change
           - click: dialog:table:parameters:add
+          - wait: {ms: 500}                   # the new row's name box has the focus
           - type: boss_d
           - key: Tab
           - type: 24 mm
           - key: Enter
           - ok
       - id: boss
-        caption: "Cylinder, Join: centred on the top face with expressions, boss_h = 20 mm named as it is typed."
+        caption: "Cylinder: centred on the top face with expressions, boss_h = 20 mm named as it is typed, Operation Join."
         still: true
         do:
           - open: solid.cylinder
-          - choose: {Operation: Join}
+          - scroll: {at: dialog:card, delta: -200}   # down to Diameter … Operation, all in view
+          - wait: {ms: 1200}                   # the scroll glides: fill once it stops
           - fill: {ui.diameter: boss_d, ui.height: boss_h = 20 mm, X: base_w/2, Y: base_d/2, Z: base_t}
+          - hover: dialog:Operation
+          - wait: {ms: 300}
+          - click: dialog:Operation           # the drop-down: New Body, Join, Cut …
+          - hover: dialog:Operation:Join
+          - wait: {ms: 300}
+          - click: dialog:Operation:Join
+          - wait: {ms: 300}
           - ok
       - id: bore
         caption: "Hole on the boss's top face, measured from the boss's edge with offset 0, so it moves with the boss: bore_d = 12 mm, through all."
         do:
+          - view: fit                         # the boss is taller than the view framed for the box
           - open: solid.hole
           - pick: {face: {body: Support, normal: +Z, at: [25, 15, 28]}}
           - pick: {input: Reference 1, target: {edge: {body: Support, at: [25, 3, 28]}}}
-          - fill: {Offset X: "0", Offset Y: "0", Diameter: bore_d = 12 mm}
-          - choose: {Extents: All}
+          - fill: {Offset X: "0", Offset Y: "0"}
+          - scroll: {at: dialog:card, delta: -300}   # down to Diameter
+          - wait: {ms: 1200}                  # the scroll glides: fill once it stops
+          - hover: dialog:Diameter
+          - wait: {ms: 300}
+          - fill: {Diameter: bore_d = 12 mm}
+          - wait: {ms: 1000}                  # the field takes the value before the next one
+          - hover: dialog:Extents
+          - wait: {ms: 300}
+          - click: dialog:Extents             # the drop-down: Distance, All …
+          - hover: dialog:Extents:All
+          - wait: {ms: 300}
+          - click: dialog:Extents:All
+          - wait: {ms: 1000}                  # the preview rebuilds before OK
           - ok
           - key: Escape
           - expect: {check: {pass: [bodies, volume, params]}}
@@ -54,18 +77,30 @@ scenes:
         caption: "Now the names. Right-click Box1 in the History, Rename: Base."
         still: true
         do:
-          - menu: {at: {timeline: Box1}, pick: Rename}
+          - click: {target: {timeline: Box1}, button: right}
+          - hover: menu:Rename                # the menu's rows are current once the pointer moves over it
+          - wait: {ms: 300}
+          - click: menu:Rename
+          - wait: {ms: 600}                   # the name box opens and takes the focus
           - shortcut: Ctrl+A
           - type: Base
           - key: Enter
       - id: rename-rest
         caption: Cylinder1 becomes Boss, Hole1 becomes Bore.
         do:
-          - menu: {at: {timeline: Cylinder1}, pick: Rename}
+          - click: {target: {timeline: Cylinder1}, button: right}
+          - hover: menu:Rename                # the menu's rows are current once the pointer moves over it
+          - wait: {ms: 300}
+          - click: menu:Rename
+          - wait: {ms: 600}                   # the name box opens and takes the focus
           - shortcut: Ctrl+A
           - type: Boss
           - key: Enter
-          - menu: {at: {timeline: Hole1}, pick: Rename}
+          - click: {target: {timeline: Hole1}, button: right}
+          - hover: menu:Rename                # the menu's rows are current once the pointer moves over it
+          - wait: {ms: 300}
+          - click: menu:Rename
+          - wait: {ms: 600}                   # the name box opens and takes the focus
           - shortcut: Ctrl+A
           - type: Bore
           - key: Enter
@@ -109,12 +144,18 @@ scenes:
       - id: feature
         caption: Right-click a History item, Rename. F2 works too.
         do:
-          - menu: {at: {timeline: Cylinder1}, pick: Rename}
+          - click: {target: {timeline: Cylinder1}, button: right}
+          - hover: menu:Rename                # the menu's rows are current once the pointer moves over it
+          - wait: {ms: 300}
+          - click: menu:Rename
           - pause: 1000
           - key: Escape
       - id: body
         caption: The body is renamed in the Browser the same way.
         do:
-          - menu: {at: row:Body1, pick: Rename}
+          - click: {target: row:Body1, button: right}
+          - hover: menu:Rename                # the menu's rows are current once the pointer moves over it
+          - wait: {ms: 300}
+          - click: menu:Rename
           - pause: 1000
           - key: Escape

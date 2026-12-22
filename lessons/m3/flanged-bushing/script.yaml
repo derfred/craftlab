@@ -1,4 +1,4 @@
-# Played against SolidCraft 0.59.0 with tools/play-script.mjs.
+# Played against SolidCraft 0.68.0 with tools/play-script.mjs.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -24,8 +24,9 @@ scenes:
           - click: {sketch: [8, 0]}
           - key: Escape
       - id: section-dims
-        caption: "Dimension it with the parameters: the bore's corner bore_d/2 from the axis, flange_t, shank_l and the widths as differences of radii."
+        caption: "Show the Origin (its eye in the Browser) and dimension it with the parameters: the bore's corner bore_d/2 from the axis, flange_t, shank_l and the widths as differences of radii."
         do:
+          - click: eye:Origin                 # the Origin is hidden: its axes show only with it
           - open: sketch.dimension
           - click: {sketch: [8, 0]}
           - click: {axis: Z}
@@ -51,6 +52,8 @@ scenes:
           - open: solid.revolve
           - pick: {world: [10, 0, 20]}       # the section's only profile
           - pick: {input: Axis, target: {axis: Z}}
+          - scroll: {at: "dialog:card", delta: -300}   # the Body name row sits below the card's edge
+          - pause: 600                       # the card glides to its new scroll
           - fill: {ui.body_name: Bushing}
           - ok
           - view: iso
@@ -60,7 +63,13 @@ scenes:
           - open: solid.hole
           - pick: {face: {body: Bushing, normal: +Z, at: [19, 0, 6]}}
           - pick: {input: Reference 1, target: {edge: {body: Bushing, at: [17.68, -17.68, 6]}}}   # the rim, clear of the seam at y = 0
-          - fill: {Offset X: pcd/2, Offset Y: "0", Diameter: 5.5}
+          - wait: {handle: "dialog:Offset X"}       # a circle as Reference 1: Offset X and Y from its centre
+          - scroll: {at: "dialog:card", delta: 300}  # the card is long: its top rows first
+          - pause: 600                       # the card glides to its new scroll
+          - fill: {Offset X: pcd/2, Offset Y: "0"}
+          - scroll: {at: "dialog:card", delta: -300}
+          - pause: 600                       # the card glides to its new scroll
+          - fill: {Diameter: 5.5}
           - choose: {Extents: All}
           - ok
       - id: bolt-circle
@@ -83,7 +92,10 @@ scenes:
           - choose: {Size: M24x1.5}
           - choose: {Extent: Length}
           - fill: {Length: thread_l}
-          - check: {Modeled: false}
+          - scroll: {at: "dialog:card", delta: -300}   # Modeled sits below the card's edge
+          - pause: 600                       # the card glides to its new scroll
+          - wait: {handle: "dialog:checkbox:Modeled"}
+          - check: {Modeled: false}                     # off already: shown, not clicked
           - ok
           - callout: {target: {world: [12, 0, 30]}, text: "cosmetic: drawn, not cut", ms: 3000}
       - id: material
@@ -97,6 +109,7 @@ scenes:
         caption: "The test: shank_l = 40. The thread stays at the top, 20 mm long."
         still: true
         do:
+          - expect: {check: {pass: [volume, thread, bolt-holes]}}
           - open: parameters.change
           - fill: {param:shank_l: 40 mm}
           - ok

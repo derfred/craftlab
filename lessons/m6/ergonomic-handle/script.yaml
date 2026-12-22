@@ -1,4 +1,4 @@
-# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+# Played against SolidCraft 0.68.0.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -12,54 +12,103 @@ scenes:
         caption: "Three parameters: L = 110 mm, grip_a = 17 mm, grip_b = 13 mm."
         do:
           - open: parameters.change
-          - click: dialog:table:parameters:add
+          - click: dialog:table:parameters:add   # a new row; click its Name cell to type in it
+          - click: param:new:name
           - {type: L}
           - {key: Tab}
           - {type: 110 mm}
           - {key: Enter}
+          - click: param:new:name
           - {type: grip_a}
           - {key: Tab}
           - {type: 17 mm}
           - {key: Enter}
+          - click: param:new:name
           - {type: grip_b}
           - {key: Tab}
           - {type: 13 mm}
           - {key: Enter}
           - ok
       - id: butt
-        caption: "First section on YZ: an ellipse 14 × 11 mm, its centre pinned to the origin."
+        caption: "First section on YZ: an Ellipse (Sketch, Create), centre on the origin, radii 14 and 11 mm."
         do:
           - open: sketch.create
           - pick: {plane: YZ}
           - open: sketch.ellipse
-          - click: {sketch: [0, 0]}
-          - click: {sketch: [14, 0]}
-          - click: {sketch: [0, 11]}
-          - open: sketch.constraint.coincident
-          - click: {sketch: [0, 0]}
+          - click: {sketch: [0, 0]}      # the centre snaps onto the origin
+          - hover: {sketch: [14, 0]}     # the major axis along the sketch X (world Y)
+          - type: "14"
+          - key: Enter
+          - hover: {sketch: [0, 10]}     # the minor radius on the upper side
+          - type: "11"
+          - key: Enter
           - open: sketch.finish
       - id: grip
-        caption: "The grip section sits at 0.35 · L: an offset is an expression too."
+        caption: "The grip section on a plane (Construct, Plane) 0.35 · L from YZ: a distance is an expression too. Radii grip_a and grip_b; the centre made Coincident with the origin, the major axis Horizontal."
         still: true
         do:
-          - open: sketch.create
+          - open: construct.plane
           - pick: {plane: YZ}
-          - fill: {Offset: 0.35 * L}
+          - fill: {Distance: 0.35 * L}
+          - ok
+          - open: sketch.create
+          - click: row:Plane1
           - open: sketch.ellipse
-          - click: {sketch: [0, 0]}
-          - click: {sketch: [17, 0]}
-          - click: {sketch: [0, 13]}
-          - fill: {Major radius: grip_a, Minor radius: grip_b}
+          # Away from the origin, then pinned: a centre clicked onto the origin is not tied to it,
+          # and the change tests move a free centre (the check's advice, free-centres).
+          - click: {sketch: [-6, -6]}
+          - hover: {sketch: [8, -6]}      # the major axis along the sketch X (world Y)
+          - type: "grip_a"
+          - key: Enter
+          - hover: {sketch: [-6, 4]}      # the minor radius on the upper side
+          - type: "grip_b"
+          - key: Enter
           - open: sketch.constraint.coincident
-          - click: {sketch: [0, 0]}
+          - click: {sketch: [-6, -6]}     # the centre
+          - click: {sketch: [0, 0]}       # the origin
+          # And the major axis kept horizontal: free, it turns when grip_b changes.
+          - open: sketch.constraint.horizontal
+          - click: {sketch: [-8, 0]}      # the major axis (a construction line)
           - open: sketch.finish
       - id: rest
         caption: "Neck at 0.7 · L (15 × 12) and nose at L (13 × 10), the same way."
         do:
-          - cut_to: {reference_until: 19}   # the neck and nose sections, built offscreen; the video cuts
+          - open: construct.plane
+          - click: fold:Origin     # YZ from the Browser: Plane1 lies in front of it in the view
+          - click: row:YZ
+          - fill: {Distance: 0.7 * L}
+          - ok
+          - open: sketch.create
+          - click: row:Plane2
+          - open: sketch.ellipse
+          - click: {sketch: [0, 0]}      # the centre snaps onto the origin
+          - hover: {sketch: [14, 0]}     # the major axis along the sketch X (world Y)
+          - type: "15"
+          - key: Enter
+          - hover: {sketch: [0, 10]}     # the minor radius on the upper side
+          - type: "12"
+          - key: Enter
+          - open: sketch.finish
+          - open: construct.plane
+          - click: row:YZ
+          - fill: {Distance: L}
+          - ok
+          - open: sketch.create
+          - click: row:Plane3
+          - open: sketch.ellipse
+          - click: {sketch: [0, 0]}      # the centre snaps onto the origin
+          - hover: {sketch: [14, 0]}     # the major axis along the sketch X (world Y)
+          - type: "13"
+          - key: Enter
+          - hover: {sketch: [0, 10]}     # the minor radius on the upper side
+          - type: "10"
+          - key: Enter
+          - open: sketch.finish
           - view: iso
+          - view: fit        # all four sections on screen: off it, a pick at the butt lands on the ribbon
+          - camera: {zoom: 1.4}   # and a step back, so the Loft dialog leaves the nose free
       - id: loft
-        caption: "Surface Loft through the four sections, in order."
+        caption: "Surface Loft (Surface, Create) through the four sections, in order. Rename the body Handle."
         still: true
         do:
           - open: surface.loft
@@ -67,38 +116,48 @@ scenes:
           - pick: {input: Sections, target: {world: [38.5, 17, 0]}}
           - pick: {input: Sections, target: {world: [77, 15, 0]}}
           - pick: {input: Sections, target: {world: [110, 13, 0]}}
-          - fill: {Body name: Handle}
           - ok
+          - {click: row:Body1, button: right}
+          - click: menu:Rename
+          - hover: row:Bodies
+          - type: Handle
+          - key: Enter
+          - key: Escape
       - id: caps
-        caption: "Patch each open end with Continuity G1: the cap domes out to meet the sides."
+        caption: "Patch each open end with Continuity Tangent (G1): the cap domes out to meet the sides."
         still: true
         do:
+          - click: eye:Sketches     # sketches hidden: the end edges are under the section curves
           - open: surface.patch
-          - pick: {input: Edges, target: {edge: {body: Handle, at: [0, -14, 0]}}}
-          - choose: {Continuity: G1}
-          - fill: {Body name: Butt cap}
+          - pick: {input: Boundary, target: {edge: {body: Handle, at: [0, -14, 0]}}}
+          # The list by hand, with a hover on the row before the click: `choose` lost the click
+          # one time in two here (once on each cap), and the cap stayed Position (G0), flat.
+          - click: dialog:Continuity
+          - hover: dialog:Continuity:Tangent (G1)
+          - click: dialog:Continuity:Tangent (G1)
           - ok
           - open: surface.patch
-          - pick: {input: Edges, target: {edge: {body: Handle, at: [110, -13, 0]}}}
-          - choose: {Continuity: G1}
-          - fill: {Body name: Nose cap}
+          - pick: {input: Boundary, target: {edge: {body: Handle, at: [110, -13, 0]}}}
+          - click: dialog:Continuity
+          - hover: dialog:Continuity:Tangent (G1)
+          - click: dialog:Continuity:Tangent (G1)
           - ok
       - id: stitch
         caption: "Stitch the loft and both caps into one solid."
         do:
           - open: surface.stitch
+          - wait: dialog
           - click: row:Handle
-          - {click: "row:Butt cap", with: [ctrl]}
-          - {click: "row:Nose cap", with: [ctrl]}
+          - {click: "row:Body2", with: [ctrl]}   # the caps
+          - {click: "row:Body3", with: [ctrl]}
           - ok
           - expect: {closed: Handle}
       - id: continuity
-        caption: "Continuity Analysis: every seam is G1 or G2. No seam is sharp."
+        caption: "Continuity Analysis (Inspect, Surface Quality): every seam is G1 or G2. No seam is sharp."
         still: true
         do:
-          - open: inspect.continuity
-          - click: row:Handle
-          - ok
+          - open: inspect.continuity     # an analysis: it shows at once, no dialog
+          - pause: 1500
           - expect: {continuity: {body: Handle, min_order: g1}}
           - orbit: {yaw: 40, pitch: 0, over_ms: 2000}
     end:
@@ -111,6 +170,8 @@ scenes:
         caption: "Four sketches, one ellipse each, centres on the X axis."
         do:
           - view: iso
+          - view: fit
+          - camera: {zoom: 1.4}   # a step back, so the Loft dialog leaves the nose free
           - callout: {target: {world: [38.5, 17, 0]}, text: "grip: grip_a × grip_b at 0.35 · L", ms: 2500}
       - id: loft
         caption: "Surface Loft takes them in order; the result is an open surface."
@@ -129,17 +190,21 @@ scenes:
         caption: "A plain patch is flat and meets the sides at a crease."
         do:
           - view: iso
+          - view: fit
+          - click: eye:Sketches     # sketches hidden: the end edges are under the section curves
           - open: surface.patch
-          - pick: {input: Edges, target: {edge: {body: Handle, at: [110, -13, 0]}}}
-          - callout: {target: {world: [110, 0, 0]}, text: "G0: flat, sharp seam", ms: 2000}
+          - pick: {input: Boundary, target: {edge: {body: Handle, at: [110, -13, 0]}}}
+          - callout: {target: {world: [110, 0, 0]}, text: "Position (G0): flat, sharp seam", ms: 2000}
       - id: g1
-        caption: "With Continuity G1 it domes out and meets them tangentially."
+        caption: "With Continuity Tangent (G1) it domes out and meets them tangentially."
         do:
-          - choose: {Continuity: G1}
+          # The list by hand, with a hover on the row before the click (`choose` loses the click).
+          - click: dialog:Continuity
+          - hover: dialog:Continuity:Tangent (G1)
+          - click: dialog:Continuity:Tangent (G1)
           - ok
       - id: analyse
-        caption: "Continuity Analysis colours each seam by its order."
+        caption: "Continuity Analysis (Inspect, Surface Quality) colours each seam by its order."
         do:
-          - open: inspect.continuity
-          - click: row:Handle
-          - ok
+          - open: inspect.continuity     # an analysis: it shows at once, no dialog
+          - pause: 1500

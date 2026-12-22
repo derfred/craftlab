@@ -19,7 +19,7 @@ link to the original).
 
 ## Coming from another CAD tool
 
-**Copy Features** and **Paste Features** are on a feature's menu (and Ctrl+C, Ctrl+V with
+**Copy** and **Paste** are on a feature's right-click menu in the History (and Ctrl+C, Ctrl+V with
 features selected in the timeline). Paste puts independent copies at the timeline marker: a sketch
 gets its own dimensions, named after their own parameters. A dimension that was an expression
 (`slot_len`, `width / 2`) is still that expression in the copy; one that was a number stays that
@@ -50,7 +50,7 @@ expression measured from the right end.
 
 ### Command
 
-Select SlotSketch and Slot in the timeline, **Copy Features**, then **Paste Features**. Edit the
+Select SlotSketch and Slot in the History, right-click, **Copy**, then **Paste**. Edit the
 pasted sketch (SlotSketch (2)) and set its horizontal dimension to `length - 20 mm`.
 
 ### Show me

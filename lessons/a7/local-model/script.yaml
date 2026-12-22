@@ -1,3 +1,5 @@
+# Played against SolidCraft 0.68.0 up to its first Assistant step, which the player can't play yet
+# (`unsupported`); everything before it passes the dry run.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -10,25 +12,37 @@ scenes:
     intro: "A model on your own computer, connected to the Assistant, makes a 20 mm cube."
     steps:
       - id: add
-        caption: Preferences › AI › Add agent… › OpenAI-compatible API, preset Ollama.
+        caption: Preferences › Assistant › Add agent… › API endpoint, OpenAI-compatible API. Ollama is the first preset.
         still: true
         do:
-          - click: home:settings
-          - click: prefs:page:AI           # handle name not verified
+          - click: titlebar:preferences
+          - wait: {handle: prefs:page:Assistant}
+          - pause: 600                        # the window fades in; a click before that is lost
+          - click: prefs:page:Assistant
+          - wait: {handle: prefs:ai_add}
+          - pause: 3000                       # "Looking for agents…": a list that changes closes the Add dialog
+          - scroll: {at: "dialog:section:Agents", delta: -250}   # found agents push Add agent… below the page's fold
+          - pause: 1500
           - click: prefs:ai_add
-          - choose: {Kind: OpenAI-compatible API, Preset: Ollama}
-          - fill: {Model: gemma4}
-          - click: dialog:Test
+          - wait: {handle: "dialog:Kind:API endpoint"}
+          - choose: {Kind: API endpoint}
+          - choose: {Protocol: OpenAI-compatible API}
+          - callout: {target: dialog:Preset, text: "Ollama: http://localhost:11434/v1", ms: 2000}
+          - click: ai_add:model               # a search picker: the server's models, or the name typed
+          - type: gemma4
+          - click: ai_add:model:custom
+          - click: "dialog:button::Test"
           - wait: {for: idle, timeout_ms: 60000}
-          - ok
+          - click: ai_add:add
+          - wait: {handle: prefs:ok}
+          - click: prefs:ok
       - id: connect
         caption: In the Assistant, pick the endpoint and connect.
         do:
-          - key: Escape
-          - shortcut: Ctrl+Shift+A
+          - open: ui.assistant
           - click: agent_chat:switcher
-          - menu: {at: agent_chat:switcher, pick: Ollama}
-          - click: agent_chat:connect
+          - click: agent_chat:agent:api-1     # the first API endpoint added; the row reads Ollama
+          - assistant: {connect: true}
       - id: ask
         caption: The model answers with tool calls. Each one is a card.
         still: true

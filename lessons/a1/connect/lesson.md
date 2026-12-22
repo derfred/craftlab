@@ -29,7 +29,7 @@ At the end:
 
 ## Steps
 
-1. **Pick a workflow.** Preferences › AI shows three ways; read the table under "Choosing an AI
+1. **Pick a workflow.** Preferences › Assistant shows three ways; read the table under "Choosing an AI
    workflow" in SolidCraft's Agent chat guide. In short:
    - a **coding agent** you already use (Claude Code, Codex, OpenCode, …) through its ACP adapter,
      signed in with your own account;
@@ -37,10 +37,10 @@ At the end:
      A7's subject);
    - an **external MCP client** in your terminal, outside this panel (A5).
    For this module use one of the first two.
-2. **Connect it.** A coding agent: install its ACP adapter (Preferences › AI › Agents lists the
+2. **Connect it.** A coding agent: install its ACP adapter (Preferences › Assistant › Agents lists the
    install command, with Copy), then **Refresh**. An endpoint: **Add agent…**, pick the preset or
    enter the URL and model; a key goes into your system keychain. Press **Test** on its row.
-3. **Permissions.** Under Preferences › AI › Permissions leave **Auto-allow model edits** for now:
+3. **Permissions.** Under Preferences › Assistant › Permissions leave **Make edits** ("Edits freely, asks for the rest") for now:
    modelling commands run at once; saving, opening, exporting, importing, a new design, any
    command given a file name, and undoing past the start of your message still ask.
 4. **Open the Sample Plate** (or **Open the start file** above) and open the Assistant with
@@ -62,7 +62,7 @@ tools. If the History gains a step, the agent did more than you asked; Undo take
 
 ### Command
 
-Preferences › AI (Agents, Permissions), the Assistant panel (Ctrl+Shift+A), **Connect** in its
+Preferences › Assistant (Agents, Permissions), the Assistant panel (Ctrl+Shift+A), **Connect** in its
 header.
 
 ### Show me

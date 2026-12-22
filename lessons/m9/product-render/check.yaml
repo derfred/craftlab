@@ -32,8 +32,8 @@ advice:
   - id: setup-name
     when: {fails: setup}
     say: >-
-      A render made without saving a setup is lost with its camera. Render › Render Setup, name
-      it Catalogue, then render from it.
+      A render made without saving a setup is lost with its camera. In the Render workspace, Shots +
+      saves the view and size: name it Catalogue, then render from it.
 fixtures:
   reference.json: {passes: all}
   wrong/no-setup.json: {passes: [part-unchanged, look], fails: [setup, png]}

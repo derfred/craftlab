@@ -53,7 +53,7 @@ and the holes are bridged.
 
 ### Command
 
-Right-click the side face › Set Print Face. Then File › Export › 3MF, or File › Send to Slicer.
+Right-click the side face › Print Face. Then File › Export › Mesh › 3MF…, or File › Send to Slicer.
 
 ### Show me
 

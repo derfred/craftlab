@@ -1,3 +1,4 @@
+# Played against SolidCraft 0.68.0.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -12,7 +13,10 @@ scenes:
         do:
           - open: sketch.create
           - click: {plane: XY}
-          - open: sketch.polygon.inscribed
+          - click: panel:SKETCH:CREATE        # Create › Polygon › Inscribed Polygon
+          - click: create_family:Polygon
+          - hover: dropdown:sketch.polygon.inscribed
+          - click: dropdown:sketch.polygon.inscribed
           - click: {sketch: [0, 0]}
           - click: {sketch: [34.6, 0]}
       - id: flats
@@ -29,56 +33,50 @@ scenes:
           - key: Enter
           - key: Escape
       - id: bore
-        caption: The bore, bore_d = 30. A construction circle for the bolts, pcd = 46.
+        caption: "The bore, typed into the circle's value box as bore_d = 30. A second circle, pcd = 46, made construction: the bolt circle."
         do:
           - open: sketch.circle.center
           - click: {sketch: [0, 0]}
-          - click: {sketch: [15, 0]}
-          - click: {sketch: [0, 0]}
-          - click: {sketch: [23, 0]}
-          - key: Escape
-          - click: {sketch: [0, 23]}
-          - open: sketch.construction
-          - open: sketch.dimension
-          - click: {sketch: [15, 0]}
-          - click: {sketch: [-8, 8]}
+          - hover: {sketch: [15, 0]}
           - type: bore_d = 30
           - key: Enter
-          - click: {sketch: [0, 23]}
-          - click: {sketch: [-12, 25]}
+          - click: {sketch: [0, 0]}
+          - hover: {sketch: [16, 16]}
           - type: pcd = 46
           - key: Enter
-          - key: Escape
+          - wait: {ms: 600}                   # the circle is committed before Escape
+          - key: Escape                       # leaves the circle tool
+          - click: {sketch: [0, 23]}
+          - open: sketch.construction
       - id: hole
-        caption: One hole on the pitch circle, level with the origin, hole_d = 6.
+        caption: One hole on the pitch circle, hole_d = 6, then Horizontal between the origin and its centre.
         do:
           - open: sketch.circle.center
           - click: {sketch: [23, 0]}
-          - click: {sketch: [26, 0]}
+          - hover: {sketch: [26, 0]}
+          - type: hole_d = 6
+          - key: Enter
+          - wait: {ms: 600}
           - key: Escape
           - open: sketch.constraint.horizontal
           - click: {sketch: [0, 0]}
           - click: {sketch: [23, 0]}
-          - open: sketch.dimension
-          - click: {sketch: [26, 0]}
-          - click: {sketch: [30, 6]}
-          - type: hole_d = 6
-          - key: Enter
           - key: Escape
       - id: pattern
-        caption: "Circular Pattern of the hole round the origin. Count: n_holes = 6."
+        caption: "Select the hole, then Circular Pattern round the origin. Quantity: n_holes = 6."
         still: true
         do:
+          - click: {sketch: [20, 0]}          # selected first: the dialog card covers it once open
           - open: sketch.pattern.circular
-          - click: {sketch: [26, 0]}
           - pick: {input: Center, target: {sketch: [0, 0]}}
-          - fill: {Count: n_holes = 6}
+          - fill: {Quantity: n_holes = 6}
           - ok
       - id: extrude
-        caption: Finish Sketch, Extrude 4 mm.
+        caption: Finish Sketch, Extrude the flange's face 4 mm.
         do:
           - open: sketch.finish
           - open: solid.extrude
+          - pick: {world: [0, 26, 0]}
           - fill: {Distance: thickness = 4}
           - ok
           - view: iso
@@ -89,11 +87,11 @@ scenes:
     start: {reference_until: 12}       # everything up to the one hole
     steps:
       - id: pattern
-        caption: Pick the hole, the centre, and type a name with the count.
+        caption: Select the hole, open Circular Pattern, pick the centre, and type a name with the Quantity.
         do:
+          - click: {sketch: [20, 0]}          # selected first: the dialog card covers it once open
           - open: sketch.pattern.circular
-          - click: {sketch: [26, 0]}
           - pick: {input: Center, target: {sketch: [0, 0]}}
-          - fill: {Count: n_holes = 6}
-          - callout: {target: dialog:Count, text: "a parameter, not just 6", ms: 2500}
+          - fill: {Quantity: n_holes = 6}
+          - callout: {target: dialog:Quantity, text: "a parameter, not just 6", ms: 2500}
           - ok

@@ -1,3 +1,5 @@
+# Played against SolidCraft 0.68.0 up to its first Assistant step, which the player can't play yet
+# (`unsupported`); everything before it passes the dry run.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -14,10 +16,13 @@ scenes:
         still: true
         do:
           - click: titlebar:preferences
+          - wait: {handle: prefs:page:Assistant}
+          - pause: 600                        # the window fades in; a click before that is lost
           - click: prefs:page:Assistant
+          - wait: {handle: "prefs:ai_mode:edits"}
           - pause: 1500
       - id: permissions
-        caption: Auto-allow model edits is the default. Files, saving and exporting still ask.
+        caption: "Permissions: Make edits is the default. Files, saving and exporting still ask."
         do:
           - hover: prefs:ai_mode:edits
           - callout: {target: prefs:ai_mode:edits, text: the default, ms: 2500}

@@ -1,3 +1,5 @@
+# Not played against SolidCraft 0.68.0: tools/play-script.mjs does not build folder starts (start: start)
+# yet, so both scenes come back unsupported.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -12,21 +14,21 @@ scenes:
         still: true
         do:
           - view: iso
-          - hover: {row: Bracket}
+          - hover: row:Bracket
           - pause: 1500
-          - hover: {row: Clip}
+          - hover: row:Clip
           - pause: 1500
       - id: update
         caption: Right-click Bracket, Update Links. It reads bracket.sc again.
         do:
-          - menu: {at: {row: Bracket}, pick: Update Links}
+          - menu: {at: row:Bracket, pick: Update Links}
           - wait: {for: idle}
           - expect: {body_volumes: {Bracket: 9000}}
       - id: relink
         caption: Right-click Clip, Relink Source, and choose parts/clip.sc.
         still: true
         do:
-          - menu: {at: {row: Clip}, pick: Relink Source}
+          - menu: {at: row:Clip, pick: Relink Source}
           - file_dialog: {pick: parts/clip.sc}
           - wait: {for: idle}
       - id: clean
@@ -43,9 +45,9 @@ scenes:
       - id: update
         caption: Changed file → Update Links.
         do:
-          - menu: {at: {row: Bracket}, pick: Update Links}
+          - menu: {at: row:Bracket, pick: Update Links}
       - id: relink
         caption: Missing file → Relink Source.
         do:
-          - menu: {at: {row: Clip}, pick: Relink Source}
+          - menu: {at: row:Clip, pick: Relink Source}
           - file_dialog: {pick: parts/clip.sc}

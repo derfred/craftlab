@@ -55,8 +55,9 @@ follower's slider axis must pass over the cam.
 ### Command
 
 Create › Cylinder twice (disc and rod), a Box for the plate. Components and Ground as before.
-Assemble › Joint (Revolute, Slider). Assemble › Cam: the cam's joint, the follower's joint and
-an edge of the disc. Motion Study, then Plot.
+Assemble › As-Built Joint (Revolute, Slider), since the parts already sit where they belong.
+Assemble › Cam: the cam's joint, the follower's joint and an edge of the disc. Motion Study, and
+its Plot row.
 
 ### Show me
 

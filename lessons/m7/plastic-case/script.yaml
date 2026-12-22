@@ -1,4 +1,4 @@
-# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+# Played against SolidCraft 0.68.0.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -9,72 +9,163 @@ scenes:
     intro: "Goal: a lid that snaps onto the base, and proof that the shut case has no interference."
     steps:
       - id: lid
-        caption: "The lid: a new block on top of the base, given the same rule."
+        caption: "The lid: Box (Model tab, Create), placed by its Center at Z = H + lid_h/2, L × W × lid_h, a New Body named Lid. Assign Rule (Manage tab) gives it ABS 2mm."
         do:
           - view: iso
-          - open: solid.box
-          - fill: {ui.length: L, ui.width: W, ui.height: lid_h, Center Z: "H + lid_h/2", Operation: New body, Body name: Lid}
+          - click: tab:MODEL                  # Model › Create › solid.box
+          - pause: 400
+          - click: panel:MODEL:CREATE
+          - pause: 300
+          - hover: menu:solid.box       # a frame with the menu open: its rows where they are now
+          - pause: 300
+          - click: menu:solid.box
+          - wait: dialog
+          - click: dialog:Placement           # Placement: Center
+          - pause: 300
+          - hover: dialog:title               # a fresh frame: the list's rows where they are now
+          - pause: 300
+          - click: dialog:Placement:Center
+          - pause: 400
+          - fill: {ui.length: L, ui.width: W, ui.height: lid_h, X: 0, Y: 0, Z: "H + lid_h/2"}
+          - click: dialog:Operation           # Operation: New Body
+          - pause: 300
+          - hover: dialog:title               # a fresh frame: the list's rows where they are now
+          - pause: 300
+          - click: "dialog:Operation:New Body"
+          - pause: 400
+          - fill: {ui.body_name: Lid}
           - ok
           - open: plastic.assign_rule
-          - pick: {input: Bodies, target: {body: Lid}}
+          - pick: {input: Bodies, target: "row:Lid"}
           - choose: {Rule: ABS 2mm}
           - ok
       - id: lid-shell
-        caption: "Shell it open at the bottom, wall thick."
+        caption: "Hide Base, look from below, and Shell the lid open at its bottom face, wall thick."
         do:
+          - click: eye:Base                   # Base hides the lid's bottom face from below
           - view: bottom
           - open: solid.shell
-          - pick: {input: Faces, target: {face: {body: Lid, normal: -Z, at: [0, 0, 25]}}}
+          - pick: {input: Faces/Body, target: {face: {body: Lid, normal: -Z, at: [0, 0, 25]}}}
           - fill: {Thickness: wall}
           - ok
       - id: groove
-        caption: "A groove in the lid's rim, to take the base's lip. The rule adds 0.1 mm of fit."
+        caption: "Lip (Model tab, Create), Type Groove, on the lid's rim: 1 mm wide, 2 mm high. The rule adds 0.1 mm of fit."
         still: true
         do:
-          - open: plastic.lip
+          - click: tab:MODEL                  # Model › Create › plastic.lip
+          - pause: 400
+          - click: panel:MODEL:CREATE
+          - pause: 300
+          - hover: menu:plastic.lip       # a frame with the menu open: its rows where they are now
+          - pause: 300
+          - click: menu:plastic.lip
+          - wait: dialog
           - choose: {Type: Groove}
-          - pick: {input: Face, target: {face: {body: Lid, normal: -Z, at: [0, -24, 25]}}}
+          - pick: {input: Rim face, target: {face: {body: Lid, normal: -Z, at: [0, -24, 25]}}}
           - fill: {Width: 1 mm, Height: 2 mm}
           - ok
       - id: snaps
-        caption: "Two snap fits, pointing down, hooks outwards."
+        caption: "Two Snap Fits on the lid's inside, under its top at y = ±22.9: they point down, catches outwards (+Y and −Y)."
         do:
-          - view: front
-          - open: plastic.snap_fit
-          - fill: {Position: "0, 22.9, 31", Direction: "0, 0, -1", Hook: "0, 1, 0", Length: 12 mm, Thickness: 1.5 mm, Width: 8 mm, "Catch Depth": 1.5 mm, "Catch Length": 2 mm}
-          - choose: {Body: Lid}
+          - click: tab:MODEL                  # Model › Create › plastic.snap_fit
+          - pause: 400
+          - click: panel:MODEL:CREATE
+          - pause: 300
+          - hover: menu:plastic.snap_fit       # a frame with the menu open: its rows where they are now
+          - pause: 300
+          - click: menu:plastic.snap_fit
+          - wait: dialog
+          - pick: {input: Position, target: {face: {body: Lid, normal: -Z, at: [0, 22.9, 31]}}}   # the lid's inside, under its top
+          - choose: {Catch Direction: "+Y"}
+          - fill: {Length: 12 mm, Thickness: 1.5 mm, Width: 8 mm, Catch Depth: 1.5 mm, Catch Length: 2 mm}
           - ok
-          - open: plastic.snap_fit
-          - fill: {Position: "0, -22.9, 31", Direction: "0, 0, -1", Hook: "0, -1, 0", Length: 12 mm, Thickness: 1.5 mm, Width: 8 mm, "Catch Depth": 1.5 mm, "Catch Length": 2 mm}
-          - choose: {Body: Lid}
+          - click: tab:MODEL                  # Model › Create › plastic.snap_fit
+          - pause: 400
+          - click: panel:MODEL:CREATE
+          - pause: 300
+          - hover: menu:plastic.snap_fit       # a frame with the menu open: its rows where they are now
+          - pause: 300
+          - click: menu:plastic.snap_fit
+          - wait: dialog
+          - pick: {input: Position, target: {face: {body: Lid, normal: -Z, at: [0, -22.9, 31]}}}   # the lid's inside, under its top
+          - choose: {Catch Direction: "−Y"}
+          - fill: {Length: 12 mm, Thickness: 1.5 mm, Width: 8 mm, Catch Depth: 1.5 mm, Catch Length: 2 mm}
           - ok
       - id: clash
-        caption: "Interference: one clash, about 13 mm³. The catches run into the base wall."
+        caption: "Show Base again. Interference (Inspect tab), Base and Lid, Compute: one clash, about 13 mm³. The catches run into the base wall."
         still: true
         do:
+          - click: eye:Base
+          - view: iso
+          - click: tab:INSPECT
+          - pause: 500
           - open: inspect.interference
-          - pick: {input: Bodies, target: {body: Base}}
-          - pick: {input: Bodies, target: {body: Lid}, with: [ctrl]}
+          - pick: {input: Bodies (all if none), target: "row:Base"}
+          - pick: {target: "row:Lid"}
+          - click: dialog:action:interference_check   # Compute
+          - wait: {ms: 3000}
           - ok
           - expect: {interference: {bodies: [Base, Lid], count: 1}}
       - id: windows
-        caption: "Cut a window in each long wall where a catch lands."
+        caption: "Cut a window in each long wall where a catch lands: a 9 × 4 × 3 Box by its Center, Operation Cut, Target Base."
         do:
-          - open: solid.box
-          - fill: {ui.length: 9 mm, ui.width: 4 mm, ui.height: 3 mm, Center Y: "W/2 - wall/2", Center Z: 20 mm, Operation: Cut}
-          - pick: {input: Targets, target: {body: Base}}
+          - click: tab:MODEL                  # Model › Create › solid.box
+          - pause: 400
+          - click: panel:MODEL:CREATE
+          - pause: 300
+          - hover: menu:solid.box       # a frame with the menu open: its rows where they are now
+          - pause: 300
+          - click: menu:solid.box
+          - wait: dialog
+          - click: dialog:Placement           # Placement: Center
+          - pause: 300
+          - hover: dialog:title               # a fresh frame: the list's rows where they are now
+          - pause: 300
+          - click: dialog:Placement:Center
+          - pause: 400
+          - fill: {ui.length: 9 mm, ui.width: 4 mm, ui.height: 3 mm, X: 0, Y: "W/2 - wall/2", Z: 20 mm}
+          - click: dialog:Operation           # Operation: Cut
+          - pause: 300
+          - hover: dialog:title               # a fresh frame: the list's rows where they are now
+          - pause: 300
+          - click: "dialog:Operation:Cut"
+          - pause: 400
+          - pick: {input: Target Bodies, target: "row:Base"}
           - ok
-          - open: solid.box
-          - fill: {ui.length: 9 mm, ui.width: 4 mm, ui.height: 3 mm, Center Y: "-(W/2 - wall/2)", Center Z: 20 mm, Operation: Cut}
-          - pick: {input: Targets, target: {body: Base}}
+          - click: tab:MODEL                  # Model › Create › solid.box
+          - pause: 400
+          - click: panel:MODEL:CREATE
+          - pause: 300
+          - hover: menu:solid.box       # a frame with the menu open: its rows where they are now
+          - pause: 300
+          - click: menu:solid.box
+          - wait: dialog
+          - click: dialog:Placement           # Placement: Center
+          - pause: 300
+          - hover: dialog:title               # a fresh frame: the list's rows where they are now
+          - pause: 300
+          - click: dialog:Placement:Center
+          - pause: 400
+          - fill: {ui.length: 9 mm, ui.width: 4 mm, ui.height: 3 mm, X: 0, Y: "-(W/2 - wall/2)", Z: 20 mm}
+          - click: dialog:Operation           # Operation: Cut
+          - pause: 300
+          - hover: dialog:title               # a fresh frame: the list's rows where they are now
+          - pause: 300
+          - click: "dialog:Operation:Cut"
+          - pause: 400
+          - pick: {input: Target Bodies, target: "row:Base"}
           - ok
       - id: fit
         caption: "Check again: no interference. The case shuts."
         still: true
         do:
+          - click: tab:INSPECT
+          - pause: 500
           - open: inspect.interference
-          - pick: {input: Bodies, target: {body: Base}}
-          - pick: {input: Bodies, target: {body: Lid}, with: [ctrl]}
+          - pick: {input: Bodies (all if none), target: "row:Base"}
+          - pick: {target: "row:Lid"}
+          - click: dialog:action:interference_check   # Compute
+          - wait: {ms: 3000}
           - ok
           - expect: {interference: {bodies: [Base, Lid], count: 0}}
     end:
@@ -84,44 +175,107 @@ scenes:
     start: {reference_until: 5}   # the parameters only
     steps:
       - id: rule
-        caption: "Make the rule first: ABS, 2 mm walls. Its 2° draft goes into every boss."
+        caption: "Make the rule first: Plastic Rules (Manage tab), New rule…, named ABS 2mm, 2 mm thick, Active. It starts from ABS (1.5mm), and its 2° draft goes into every boss."
         do:
           - open: plastic.manage_rules
-          - click: "button:New from…"
-          - choose: {From: ABS (1.5mm)}
+          - click: dialog:Rule                # Rule: New rule…, which starts from ABS (1.5mm)
+          - pause: 300
+          - hover: dialog:title
+          - pause: 300
+          - click: "dialog:Rule:New rule…"
+          - pause: 400
           - fill: {Name: ABS 2mm, Thickness: 2 mm}
-          - check: {Active: true}
+          - scroll: {at: dialog:card, delta: -1000}   # Active rule is at the card's foot
+          - pause: 300
+          - hover: dialog:title
+          - pause: 300
+          - check: {Active rule: true}        # a new rule starts inactive
           - ok
       - id: base
-        caption: "Base block, assigned to the rule, shelled open at the top."
+        caption: "Base block: Box by its Center at Z = H/2, L × W × H, named Base; Assign Rule ABS 2mm; Shell open at the top face, wall thick."
         do:
-          - cut_to: {reference_until: 9}
           - view: iso
+          - click: tab:MODEL                  # Model › Create › solid.box
+          - pause: 400
+          - click: panel:MODEL:CREATE
+          - pause: 300
+          - hover: menu:solid.box       # a frame with the menu open: its rows where they are now
+          - pause: 300
+          - click: menu:solid.box
+          - wait: dialog
+          - click: dialog:Placement           # Placement: Center
+          - pause: 300
+          - hover: dialog:title               # a fresh frame: the list's rows where they are now
+          - pause: 300
+          - click: dialog:Placement:Center
+          - pause: 400
+          - fill: {ui.length: L, ui.width: W, ui.height: H, X: 0, Y: 0, Z: "H/2"}
+          - click: dialog:Operation           # Operation: New Body
+          - pause: 300
+          - hover: dialog:title               # a fresh frame: the list's rows where they are now
+          - pause: 300
+          - click: "dialog:Operation:New Body"
+          - pause: 400
+          - fill: {ui.body_name: Base}
+          - ok
+          - open: plastic.assign_rule
+          - pick: {input: Bodies, target: "row:Base"}
+          - choose: {Rule: ABS 2mm}
+          - ok
+          - open: solid.shell
+          - pick: {input: Faces/Body, target: {face: {body: Base, normal: +Z, at: [0, 0, 25]}}}
+          - fill: {Thickness: wall}
+          - ok
       - id: boss
-        caption: "A boss stands on the floor: Ø7, 10 high, a 2.5 mm hole. It comes out slightly tapered."
+        caption: "Boss (Model tab, Create): click its place on the floor, then Ø7, 10 high, a 2.5 mm hole. It comes out slightly tapered."
         still: true
         do:
-          - open: plastic.boss
-          - fill: {Position: "30, 15, 2", Diameter: 7 mm, Height: 10 mm, "Hole Diameter": 2.5 mm}
+          - click: tab:MODEL                  # Model › Create › plastic.boss
+          - pause: 400
+          - click: panel:MODEL:CREATE
+          - pause: 300
+          - hover: menu:plastic.boss       # a frame with the menu open: its rows where they are now
+          - pause: 300
+          - click: menu:plastic.boss
+          - wait: dialog
+          - view: top
+          - pick: {input: Position, target: {face: {body: Base, normal: +Z, at: [30, 15, 2]}}}   # the floor
+          - fill: {Diameter: 7 mm, Height: 10 mm, "Hole Diameter": 2.5 mm}
           - ok
+          - orbit: {pitch: -30}               # tilt from the top view: the walls hide the boss from the side
+          - expect: {volume: {body: Base, value: 19890.64}, tol: 0.1%}   # the shell 19592 + one boss 298.64
           - callout: {target: {world: [30, 15, 12]}, text: "2° draft from the rule", ms: 2000}
 
   hint-snap:
     start: {reference_until: 20}   # both parts, lip and groove, no snap fits or windows yet
     steps:
       - id: snap
-        caption: "The arm hangs 0.6 mm inside the base wall; its catch reaches 1.5 mm outwards."
+        caption: "Snap Fit on the lid's inside (Base hidden to reach it): Catch Direction +Y. The arm hangs 0.6 mm inside the base wall; its catch reaches 1.5 mm outwards."
         do:
-          - view: front
-          - open: plastic.snap_fit
-          - fill: {Position: "0, 22.9, 31", Direction: "0, 0, -1", Hook: "0, 1, 0", Length: 12 mm, Thickness: 1.5 mm, Width: 8 mm, "Catch Depth": 1.5 mm, "Catch Length": 2 mm}
-          - choose: {Body: Lid}
+          - click: eye:Base                   # Base hides the lid's inside from below
+          - view: bottom
+          - click: tab:MODEL                  # Model › Create › plastic.snap_fit
+          - pause: 400
+          - click: panel:MODEL:CREATE
+          - pause: 300
+          - hover: menu:plastic.snap_fit       # a frame with the menu open: its rows where they are now
+          - pause: 300
+          - click: menu:plastic.snap_fit
+          - wait: dialog
+          - pick: {input: Position, target: {face: {body: Lid, normal: -Z, at: [0, 22.9, 31]}}}   # the lid's inside, under its top
+          - choose: {Catch Direction: "+Y"}
+          - fill: {Length: 12 mm, Thickness: 1.5 mm, Width: 8 mm, Catch Depth: 1.5 mm, Catch Length: 2 mm}
           - ok
+          - click: eye:Base
       - id: check
-        caption: "Interference finds where the catch runs into the wall. That is where the window goes."
+        caption: "Interference, Base and Lid, Compute. This start already has the windows (the reference cuts them before the lid), so the catch lands in one: no clash."
         still: true
         do:
+          - click: tab:INSPECT                # the tab first: the player reads the ribbon's last frame
+          - pause: 500
           - open: inspect.interference
-          - pick: {input: Bodies, target: {body: Base}}
-          - pick: {input: Bodies, target: {body: Lid}, with: [ctrl]}
-          - ok
+          - view: iso
+          - pick: {input: Bodies (all if none), target: "row:Base"}
+          - pick: {target: "row:Lid"}
+          - click: dialog:action:interference_check   # Compute
+          - wait: {ms: 3000}

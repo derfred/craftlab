@@ -1,4 +1,4 @@
-# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+# Played against SolidCraft 0.68.0 (the DXF export stops at its save picker: see the demo's export step).
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -9,82 +9,143 @@ scenes:
     intro: "Goal: five plywood plates that slot together, and a DXF of each for the laser cutter."
     steps:
       - id: overlaps
-        caption: "Five plates, each in place. They overlap at every corner. Interference finds eight overlaps."
+        caption: "Five plates, each in place. They overlap at every corner. Interference (Inspect tab), Compute with no bodies picked: eight overlaps."
         still: true
         do:
           - view: iso
+          - click: tab:INSPECT                # the tab first: the player reads the ribbon's last frame
+          - pause: 500
           - open: inspect.interference
-          - click: "button:All bodies"
+          - click: dialog:action:interference_check   # Compute, with no bodies picked: all of them
+          - wait: {ms: 3000}
           - ok
           - expect: {interference: {bodies: [Bottom, Front, Back, Left, Right], count: 8}}
       - id: bottom-joints
         caption: "Finger Joint: the bottom first, then the four walls. Three fingers per edge."
         do:
+          - click: tab:MODEL
+          - pause: 500
           - open: solid.finger_joint
-          - pick: {input: Plates, target: {body: Bottom}}
-          - pick: {input: Plates, target: {body: Front}, with: [ctrl]}
-          - pick: {input: Plates, target: {body: Back}, with: [ctrl]}
-          - pick: {input: Plates, target: {body: Left}, with: [ctrl]}
-          - pick: {input: Plates, target: {body: Right}, with: [ctrl]}
-          - fill: {Count: 3}
+          - pick: {input: ui.finger_joint_bodies, target: "row:Bottom"}   # the plates by their Browser rows
+          - pick: {target: "row:Front"}   # each pick adds a plate
+          - pick: {target: "row:Back"}   # each pick adds a plate
+          - pick: {target: "row:Left"}   # each pick adds a plate
+          - pick: {target: "row:Right"}   # each pick adds a plate
+          - fill: {ui.finger_joint_count: 3}
           - ok
       - id: corners
         caption: "The corners: Left to Front and Back, then Right to Front and Back. Two fingers each."
         do:
+          - click: tab:MODEL
+          - pause: 500
           - open: solid.finger_joint
-          - pick: {input: Plates, target: {body: Left}}
-          - pick: {input: Plates, target: {body: Front}, with: [ctrl]}
-          - pick: {input: Plates, target: {body: Back}, with: [ctrl]}
-          - fill: {Count: 2}
+          - pick: {input: ui.finger_joint_bodies, target: "row:Left"}   # the plates by their Browser rows
+          - pick: {target: "row:Front"}   # each pick adds a plate
+          - pick: {target: "row:Back"}   # each pick adds a plate
+          - fill: {ui.finger_joint_count: 2}
           - ok
+          - click: tab:MODEL
+          - pause: 500
           - open: solid.finger_joint
-          - pick: {input: Plates, target: {body: Right}}
-          - pick: {input: Plates, target: {body: Front}, with: [ctrl]}
-          - pick: {input: Plates, target: {body: Back}, with: [ctrl]}
-          - fill: {Count: 2}
+          - pick: {input: ui.finger_joint_bodies, target: "row:Right"}   # the plates by their Browser rows
+          - pick: {target: "row:Front"}   # each pick adds a plate
+          - pick: {target: "row:Back"}   # each pick adds a plate
+          - fill: {ui.finger_joint_count: 2}
           - ok
       - id: fit
-        caption: "Interference again: none. Total volume 73,068 mm³, the block less its inside."
+        caption: "Interference again, Compute: none. Total volume 73,068 mm³, the block less its inside."
         still: true
         do:
+          - click: tab:INSPECT                # the tab first: the player reads the ribbon's last frame
+          - pause: 500
           - open: inspect.interference
-          - click: "button:All bodies"
+          - click: dialog:action:interference_check   # Compute, with no bodies picked: all of them
+          - wait: {ms: 3000}
           - ok
-          - expect: {interference: {bodies: [Bottom, Front, Back, Left, Right], count: 0}, volume: {body: all, value: 73068, tol: 0.01%}}
+          - expect: {interference: {bodies: [Bottom, Front, Back, Left, Right], count: 0}, volume: 73068, tol: 0.01%}
       - id: rule
-        caption: "A sheet rule for 3 mm plywood: thickness t. No bends, so K-factor and radius do not matter."
+        caption: "Sheet Metal Rules (Manage tab): Rule, New rule…, named Ply3, thickness t. No bends, so K-factor and radius do not matter."
         do:
           - open: sheet.manage_rules
-          - click: "button:New rule"
-          - fill: {Name: Ply3, Thickness: t, "K Factor": 0.5, "Bend Radius": 1 mm}
-          - check: {Active: true}
+          - click: dialog:Rule                # the Rule drop-down, then its last row
+          - pause: 400
+          - click: "dialog:Rule:New rule…"
+          - pause: 400
+          - fill: {Name: Ply3, Thickness: t, "K Factor": 0.5, "Bend Radius": 1 mm}   # a new rule starts Active
           - ok
       - id: convert
-        caption: "Convert each plate to a sheet part: pick its big face."
+        caption: "Convert to Sheet Metal, once per plate: pick its big face into Faces."
         do:
-          - open: sheet.convert
-          - pick: {input: Face, target: {face: {body: Bottom, normal: +Z, at: [0, 0, 3]}}}
+          - click: tab:MODEL                  # Model › Modify › Convert to Sheet Metal
+          - pause: 500
+          - click: panel:MODEL:MODIFY
+          - pause: 300
+          - hover: menu:sheet.convert         # a frame drawn with the menu open, so its rows' places are current
+          - pause: 300
+          - click: menu:sheet.convert
+          - wait: dialog
+          - view: top
+          - pick: {input: Faces, target: {face: {body: Bottom, normal: +Z, at: [0, 0, 3]}}}
+          - pause: 1000
           - ok
-          - open: sheet.convert
-          - pick: {input: Face, target: {face: {body: Front, normal: -Y, at: [0, -40, 25]}}}
+          - click: tab:MODEL                  # Model › Modify › Convert to Sheet Metal
+          - pause: 500
+          - click: panel:MODEL:MODIFY
+          - pause: 300
+          - hover: menu:sheet.convert         # a frame drawn with the menu open, so its rows' places are current
+          - pause: 300
+          - click: menu:sheet.convert
+          - wait: dialog
+          - view: front
+          - pick: {input: Faces, target: {face: {body: Front, normal: -Y, at: [0, -40, 25]}}}
+          - pause: 1000
           - ok
-          - open: sheet.convert
-          - pick: {input: Face, target: {face: {body: Back, normal: +Y, at: [0, 40, 25]}}}
+          - click: tab:MODEL                  # Model › Modify › Convert to Sheet Metal
+          - pause: 500
+          - click: panel:MODEL:MODIFY
+          - pause: 300
+          - hover: menu:sheet.convert         # a frame drawn with the menu open, so its rows' places are current
+          - pause: 300
+          - click: menu:sheet.convert
+          - wait: dialog
+          - view: back
+          - pick: {input: Faces, target: {face: {body: Back, normal: +Y, at: [0, 40, 25]}}}
+          - pause: 1000
           - ok
-          - open: sheet.convert
-          - pick: {input: Face, target: {face: {body: Left, normal: -X, at: [-50, 0, 25]}}}
+          - click: tab:MODEL                  # Model › Modify › Convert to Sheet Metal
+          - pause: 500
+          - click: panel:MODEL:MODIFY
+          - pause: 300
+          - hover: menu:sheet.convert         # a frame drawn with the menu open, so its rows' places are current
+          - pause: 300
+          - click: menu:sheet.convert
+          - wait: dialog
+          - view: left
+          - pick: {input: Faces, target: {face: {body: Left, normal: -X, at: [-50, 0, 25]}}}
+          - pause: 1000
           - ok
-          - open: sheet.convert
-          - pick: {input: Face, target: {face: {body: Right, normal: +X, at: [50, 0, 25]}}}
+          - click: tab:MODEL                  # Model › Modify › Convert to Sheet Metal
+          - pause: 500
+          - click: panel:MODEL:MODIFY
+          - pause: 300
+          - hover: menu:sheet.convert         # a frame drawn with the menu open, so its rows' places are current
+          - pause: 300
+          - click: menu:sheet.convert
+          - wait: dialog
+          - view: right
+          - pick: {input: Faces, target: {face: {body: Right, normal: +X, at: [50, 0, 25]}}}
+          - pause: 1000
           - ok
       - id: export
-        caption: "Export DXF, one file per body. Each plate's outline, fingers and all."
+        caption: "Export DXF (Sheet Metal tab, Output), one plate at a time: units mm, bend lines on. Export DXF… asks where to save it: box-bottom.dxf, and so on for each plate."
         still: true
         do:
+          - click: row:Bottom
           - open: sheet.export_dxf
-          - check: {One file per body: true}
-          - fill: {File name: box}
-          - ok
+          - pause: 1500
+          # blocked: Export DXF… opens the save picker, which the player can't answer (file_dialog
+          # {save_as} saves the design instead). Until it can, the scene shows the card and cancels.
+          - cancel
     end:
       expect: {check: pass}
 
@@ -95,19 +156,23 @@ scenes:
         caption: "The first plate you pick is joined to each of the others, one pair at a time."
         do:
           - view: iso
+          - click: tab:MODEL
+          - pause: 500
           - open: solid.finger_joint
-          - pick: {input: Plates, target: {body: Bottom}}
-          - callout: {target: {body: Bottom}, text: "first: joined to every later plate", ms: 2000}
-          - pick: {input: Plates, target: {body: Front}, with: [ctrl]}
-          - pick: {input: Plates, target: {body: Back}, with: [ctrl]}
-          - fill: {Count: 3}
+          - pick: {input: ui.finger_joint_bodies, target: "row:Bottom"}   # the plates by their Browser rows
+          - callout: {target: "row:Bottom", text: "first: joined to every later plate", ms: 2000}
+          - pick: {target: "row:Front"}   # each pick adds a plate
+          - pick: {target: "row:Back"}   # each pick adds a plate
+          - fill: {ui.finger_joint_count: 3}
           - ok
       - id: left
         caption: "Front and Back still overlap Left and Right at the corners. That needs another joint."
         do:
+          - click: tab:INSPECT                # the tab first: the player reads the ribbon's last frame
+          - pause: 500
           - open: inspect.interference
-          - click: "button:All bodies"
-          - ok
+          - click: dialog:action:interference_check   # Compute, with no bodies picked: all of them
+          - wait: {ms: 3000}   # the result stays in the card: the corners' overlaps
 
   hint-dxf:
     start: {reference_until: 13}   # joints made, rule Ply3 made
@@ -116,12 +181,22 @@ scenes:
         caption: "A plate must be a sheet part before it has a flat pattern."
         do:
           - view: iso
-          - open: sheet.convert
-          - pick: {input: Face, target: {face: {body: Bottom, normal: +Z, at: [0, 0, 3]}}}
+          - click: tab:MODEL                  # Model › Modify › Convert to Sheet Metal
+          - pause: 500
+          - click: panel:MODEL:MODIFY
+          - pause: 300
+          - hover: menu:sheet.convert         # a frame drawn with the menu open, so its rows' places are current
+          - pause: 300
+          - click: menu:sheet.convert
+          - wait: dialog
+          - view: top
+          - pick: {input: Faces, target: {face: {body: Bottom, normal: +Z, at: [0, 0, 3]}}}
+          - pause: 1000
           - ok
       - id: flat
-        caption: "Its flat pattern is the plate itself: 100 × 80, with the fingers along each edge."
+        caption: "Create Flat Pattern (Sheet Metal tab): the plate itself, 100 × 80 mm, 3 mm, no bends, with the fingers along each edge."
         still: true
         do:
           - open: sheet.flat_pattern
           - view: top
+          - view: fit

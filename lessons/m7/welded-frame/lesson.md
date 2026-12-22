@@ -20,8 +20,9 @@ still there after the frame is made longer.
 ## Coming from another CAD tool
 
 Frame members are drawn the way you would expect: you sketch lines, pick a profile, and each line
-becomes a tube, trimmed to its neighbours at the corners. A **Weld** here is a feature with its
-own bead body, and every weld is tied to the faces it was picked on. **Weld Status** looks for
+becomes a tube, trimmed to its neighbours at the corners. A **Weld** here is a record with a
+bead drawn in bronze (not a body: it doesn't count in mass or export), and every weld is tied to
+the faces it was picked on. **Weld Status** looks for
 those faces again after each change and reports `built`, `no_longer_fits` or `lost`. A weld whose
 faces have moved away from where you picked them is lost. That matters when you decide what the
 frame's parameters move (see the Spec).
@@ -64,8 +65,8 @@ are 2 × 600 + 2 × 400 long, plus the cross member between the rails' inner fac
 ### Command
 
 **Sketch**: Rectangle (two point) and Line, with **Coincident**, **Vertical** and a **Dimension**
-from the origin. Weldments tab: **Frame Member** (pick the sketch, profile Rect Tube, corner
-Mitre). Solid tab: **Physical Material**. Weldments tab: **Weld** (Fillet; pick the cross
+from the origin. Weldments tab: **Frame Member** (pick a line and tick All Lines, profile
+Rectangular Tube, Corner Type Mitre). Solid tab: **Physical Material**. Weldments tab: **Weld** (Fillet; pick the cross
 member's side face, then the rail's inner face), and finally **Weld Status**.
 
 ### Show me

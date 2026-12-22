@@ -1,4 +1,4 @@
-# Played against SolidCraft 0.59.0 with tools/play-script.mjs.
+# Played against SolidCraft 0.68.0 with tools/play-script.mjs.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -12,7 +12,10 @@ scenes:
         caption: "Cylinder: Diameter knob_d, Height knob_h. Chamfer the top edge 1 mm."
         do:
           - open: solid.cylinder
-          - fill: {ui.diameter: knob_d, ui.height: knob_h, ui.body_name: Knob}
+          - fill: {ui.diameter: knob_d, ui.height: knob_h}
+          - scroll: {at: "dialog:card", delta: -300}   # the Body name row sits below the card's edge
+          - pause: 600                       # the card glides to its new scroll
+          - fill: {ui.body_name: Knob}
           - ok
           - open: solid.chamfer
           - pick: {edge: {body: Knob, at: [15, 0, 15]}}
@@ -24,11 +27,21 @@ scenes:
         do:
           - view: bottom
           - open: solid.hole
+          - click: "dialog:Drill Point"      # while the card is short and the row in view
+          - pause: 600                       # the list settles before its row is clicked
+          - choose: {Drill Point: Flat}
           - pick: {face: {body: Knob, normal: -Z, at: [0, 0, 0]}}
           - pick: {input: Reference 1, target: {edge: {body: Knob, at: [0, -15, 0]}}}   # the rim: its centre is the axis
-          - fill: {Offset X: "0", Offset Y: "0", Diameter: bore_d, Depth: bore_depth}
-          - choose: {Drill Point: Flat}
+          - wait: {handle: "dialog:Offset X"}       # a circle as Reference 1: Offset X and Y from its centre
+          - scroll: {at: "dialog:card", delta: 300}  # the card is long: its top rows first
+          - pause: 600                       # the card glides to its new scroll
+          - fill: {Offset X: "0", Offset Y: "0"}
+          - scroll: {at: "dialog:card", delta: -300}
+          - pause: 600                       # the card glides to its new scroll
+          - fill: {Depth: bore_depth, Diameter: bore_d}
+          - pause: 800                       # the last value is taken before Done
           - ok
+          - expect: {volume: 10274.06, tol: 0.05%}   # cylinder, chamfer, bore
       - id: groove-sketch
         caption: "One groove: a triangle on XY across the rim on +X, its tip groove inside it, sized by groove."
         still: true
@@ -42,6 +55,7 @@ scenes:
           - click: {sketch: [16, -2]}
           - click: {sketch: [14, 0]}
           - key: Escape
+          - click: eye:Origin                 # the Origin is hidden: its axes show only with it
           - open: sketch.dimension           # the groove's size from the parameters
           - click: {sketch: [14, 0]}
           - click: {axis: Y}
@@ -64,6 +78,8 @@ scenes:
         caption: "Extrude, Cut, through the height: knob_h."
         do:
           - open: solid.extrude              # the sketch's only profile is already picked
+          - click: "dialog:Operation"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Operation: Cut}
           - fill: {Distance: knob_h}
           - ok
@@ -74,6 +90,8 @@ scenes:
         do:
           - view: iso                        # Z is end-on from the top
           - open: solid.pattern.circular
+          - click: "dialog:Object Type"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Object Type: Features}
           - pick: {input: Features, target: {timeline: Extrude1}}
           - pick: {input: Axis, target: {axis: Z}}
@@ -85,6 +103,8 @@ scenes:
         do:
           - open: material.assign
           - pick: {input: Bodies, target: row:Knob}
+          - click: "dialog:Material"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Material: ABS Plastic}
           - ok
       - id: change
@@ -92,6 +112,7 @@ scenes:
         still: true
         do:
           - view: top
+          - expect: {check: {pass: [volume]}}
           - open: parameters.change
           - fill: {param:ridges: 30}
           - ok
@@ -118,6 +139,7 @@ scenes:
           - click: {sketch: [16, -2]}
           - click: {sketch: [14, 0]}
           - key: Escape
+          - click: eye:Origin                 # the Origin is hidden: its axes show only with it
           - open: sketch.dimension           # the groove's size from the parameters
           - click: {sketch: [14, 0]}
           - click: {axis: Y}
@@ -137,6 +159,8 @@ scenes:
           - key: Escape
           - open: sketch.finish
           - open: solid.extrude              # the sketch's only profile is already picked
+          - click: "dialog:Operation"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Operation: Cut}
           - fill: {Distance: knob_h}
           - ok
@@ -145,6 +169,8 @@ scenes:
         do:
           - view: iso                        # Z is end-on from the top
           - open: solid.pattern.circular
+          - click: "dialog:Object Type"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Object Type: Features}
           - pick: {input: Features, target: {timeline: Extrude1}}
           - pick: {input: Axis, target: {axis: Z}}

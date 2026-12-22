@@ -21,8 +21,8 @@ solid, and only then use solid features (fillet, shell) on it.
 
 The workflow is the familiar one: side surface, top surface, trim them against each other,
 cap, sew, then treat the result as a solid. Here Trim does the mutual trim in one feature: give
-it the other surface in **With**, a point on the piece to keep of each, and tick **Stitch** to
-sew the kept pieces together. After that the body behaves like any solid: Fillet and Shell work
+it the other surface in **Other surface (mutual trim)**, a point on the piece to keep of each, and
+tick **Stitch the kept pieces** to sew them together. After that the body behaves like any solid: Fillet and Shell work
 on it, but Shell refuses bodies with lofted or swept faces, so make the top an extruded curve.
 
 ## Spec
@@ -63,7 +63,7 @@ volume before you fillet: a fillet or a shell on an open body does not work.
 ### Command
 
 Surface tab: **Surface Extrude** twice (closed ellipse; open spline with Symmetric), **Trim**
-with the top in With and Stitch ticked, **Patch** on the footprint sketch's region, **Stitch**.
+with the top in Other surface (mutual trim) and Stitch the kept pieces ticked, **Patch** on the footprint sketch's region, **Stitch**.
 Then Solid features: **Fillet** on the top edge, **Shell** removing the bottom face.
 
 ### Show me

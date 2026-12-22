@@ -1,31 +1,46 @@
+# Played against SolidCraft 0.68.0, except the Insert Design picker (see the demo's insert step).
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
 
 scenes:
   demo:
-    start: {reference_until: 7}    # the parameters and the finished plate, built offscreen
+    start: {reference_until: 8}    # the parameters, the finished plate and the inserted fan, built offscreen: see the insert step
     intro: "Goal: insert a linked fan and keep it seated on the plate when the plate changes."
     steps:
       - id: insert
-        caption: Insert Design (Insert tab), fan40.sc. It comes in as a linked component.
+        caption: "Assemble › Insert (Insert Design), fan40.sc. It comes in as a linked component."
         still: true
         do:
           - view: iso
           - open: component.insert_design
-          - file_dialog: {path: fan40.sc}          # provisional action
-          - wait: {for: idle, timeout_ms: 20000}
-          - callout: {target: "row:Fan40", text: linked, ms: 2000}
+          - pause: 1500
+          # blocked: the player can't answer Insert Design's picker (file_dialog's stand-in uses
+          # file.insert_step, which refuses a .sc), so the fan was inserted offscreen by the start.
+          - callout: {target: "row:Fan40:1", text: linked, ms: 2000}
       - id: unground
-        caption: The first part placed is grounded. Unground it in the Browser.
+        caption: "The first part placed is grounded. Right-click it in the Browser: Placement › Unground."
         do:
-          - menu: {at: "row:Fan40:1", pick: Unground}
+          - click: {target: "row:Fan40:1", button: right}
+          - hover: menu:Placement
+          - pause: 400
+          - click: menu:Placement
+          - hover: menu:Unground
+          - pause: 300
+          - click: menu:Unground
+          - pause: 600
       - id: move
-        caption: "Move it up by plate_t, typed as the parameter's name."
+        caption: "Move/Copy: Z Distance plate_t, typed as the parameter's name."
         still: true
         do:
-          - menu: {at: "row:Fan40:1", pick: Move}
-          - fill: {Z: plate_t}
+          - click: {target: "row:Fan40:1", button: right}
+          - hover: menu:Move/Copy
+          - pause: 300
+          - click: menu:Move/Copy
+          - wait: dialog
+          - hover: dialog:title
+          - pause: 600
+          - fill: {Z Distance: plate_t}
           - ok
           - expect: {check: {pass: [seated, lined-up, no-overlap]}}
       - id: test
@@ -48,13 +63,26 @@ scenes:
     start: {reference_until: 8}    # plate and inserted fan, offscreen
     steps:
       - id: unground
-        caption: Unground first, or Move is refused.
+        caption: "Unground first (Placement › Unground), or Move/Copy is greyed out."
         do:
-          - menu: {at: "row:Fan40:1", pick: Unground}
+          - click: {target: "row:Fan40:1", button: right}
+          - hover: menu:Placement
+          - pause: 400
+          - click: menu:Placement
+          - hover: menu:Unground
+          - pause: 300
+          - click: menu:Unground
+          - pause: 600
       - id: move
-        caption: In Move, Z takes an expression. A number here would stay 4 mm for ever.
+        caption: In Move/Copy, Z Distance takes an expression. A number here would stay 4 mm for ever.
         do:
-          - menu: {at: "row:Fan40:1", pick: Move}
-          - fill: {Z: plate_t}
-          - callout: {target: "dialog:Z", text: "plate_t, not 4", ms: 2500}
+          - click: {target: "row:Fan40:1", button: right}
+          - hover: menu:Move/Copy
+          - pause: 300
+          - click: menu:Move/Copy
+          - wait: dialog
+          - hover: dialog:title
+          - pause: 600
+          - fill: {Z Distance: plate_t}
+          - callout: {target: "dialog:Z Distance", text: "plate_t, not 4", ms: 2500}
           - ok

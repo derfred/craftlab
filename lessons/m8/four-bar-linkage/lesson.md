@@ -66,8 +66,9 @@ the crank turns all the way round.
 ### Command
 
 Slots in four sketches (Create › Slot, centre to centre), each extruded 5 mm as a new body.
-Assemble › New Component, Move Bodies, Ground. Assemble › Joint (Revolute, Flip on) four times.
-Assemble › Motion Study, then Motion Trace with Keep.
+Assemble › New Component, Move Bodies, Ground. Assemble › As-Built Joint (Revolute, on the pin's
+hole) four times, since the links already sit where they belong. Assemble › Motion Study, then
+Motion Trace, and OK keeps the trace.
 
 ### Show me
 

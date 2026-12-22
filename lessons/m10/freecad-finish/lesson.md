@@ -58,12 +58,12 @@ ends, a section along the centre line.)
 ### Concept
 
 Rename before you build on a parameter: expressions you write with `d1` keep working after a
-rename, but `length` is what the check and the next person read. Look at **Used by** in the
-Parameters dialog to find which `d` drives what.
+rename, but `length` is what the check and the next person read. The **Dimensions** view of
+the Parameters dialog says what each `d` measures.
 
 ### Command
 
-Change Parameters (rename in the Name column, type `length / 2` in `d5`'s value). Double-click Pad
+Change Parameters, Dimensions (**Name it** on a row, type `length / 2` in `d5`'s value). Double-click Pad
 in the History to change its distance. Hole with the Counterbore type, then Mirror with a plane at
 `length / 2`.
 

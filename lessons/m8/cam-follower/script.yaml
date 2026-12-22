@@ -1,5 +1,9 @@
-# Written from the docs, not recorded. reference.json steps: 0-1 parameters, 2-4 bodies,
-# 5-10 components, 11 ground, 12-13 joints, 14 cam coupling, 15 study.
+# Played against SolidCraft 0.68.0 (with the player's hyphenated-handle fix for joint-kind:).
+# reference.json steps: 0-1 parameters, 2-4 bodies, 5-10 components, 11 ground, 12-13 joints,
+# 14 cam coupling, 15 study. The parts already sit in place, so both joints are As-Built: the
+# camshaft on the origin's Y axis (the plate has no hole to pick), the slide on the rod's round
+# face. The plot is Motion Study's Plot row (there is no separate Plot command on the ribbon).
+# The site checker doesn't grade the assembly checks yet, so the scenes pass on volume.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -10,57 +14,82 @@ scenes:
     intro: "Goal: an eccentric cam lifts a follower 2 × ecc per turn, and keeps doing so when ecc changes."
     steps:
       - id: camshaft
-        caption: "Revolute joint Camshaft: the cam on the frame, axis Y through (0, −5, 0)."
+        caption: "The parts already sit where they belong: As-Built Joint, Revolute, the frame and the cam, positioned on the origin's Y axis."
         do:
-          - view: front
-          - open: joint.create
-          - choose: {Type: Revolute}
-          - pick: {input: Component 1, target: {face: {body: Plate, normal: +Y}, at: [0, -5, 0]}}
-          - pick: {input: Component 2, target: {world: [0, -5, 0]}}
-          - check: {Flip: true}
+          - click: eye:Origin                # the Y axis is a pick of the Origin's
+          - view: right
+          - open: joint.as_built
+          - wait: {ms: 800}
+          - click: joint-kind:revolute
+          - click: "row:Frame:1"
+          - click: "row:Cam:1"
+          - pick: {input: Position, target: {axis: Y}}
           - fill: {Name: Camshaft}
           - ok
+          - click: eye:Origin
       - id: slide
-        caption: "Slider Follower slide: the rod moves along Z, −20 to 20 mm."
+        caption: "As-Built Joint, Slider, Follower slide: the frame and the follower, on the rod's round face (along Z), limits −20 to 20 mm."
         do:
-          - open: joint.create
-          - choose: {Type: Slider}
-          - pick: {input: Component 1, target: {world: [0, 4, 25]}}
-          - pick: {input: Component 2, target: {face: {body: Rod, normal: -Z}}}
-          - check: {Flip: true}
-          - fill: {Name: Follower slide, Min: -20, Max: 20}
+          - open: joint.as_built
+          - wait: {ms: 800}
+          - click: joint-kind:slider
+          - click: "row:Frame:1"
+          - click: "row:Follower:1"
+          - pick: {input: Position, target: {face: {body: Rod, largest: true}}}
+          - fill: {Name: Follower slide}
+          - click: dialog:section:Limits
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
+          - click: dialog:checkbox:Distance limits
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
+          - fill: {"  Minimum": -20, "  Maximum": 20}
           - ok
       - id: cam
-        caption: "Assemble › Cam: Camshaft drives Follower slide along the disc's outline."
+        caption: "Assemble › Cam: Camshaft drives Follower slide along the disc's outline, knife-edge follower."
         still: true
         do:
+          - view: back
           - open: joint.cam
-          - choose: {Cam joint: Camshaft, Follower joint: Follower slide, Follower: Knife}
-          - pick: {input: Profile, target: {edge: {body: Cam disc, at: [20, 0, 5]}}}
+          - choose: {Cam: Camshaft (Revolute), Follower: Follower slide (Slider), Type: Knife edge}
+          - pick: {input: Profile, target: {edge: {body: Cam disc, at: [20, 8, 5]}}}
           - ok
           - expect: {check: {pass: [coupling]}}
       - id: study
-        caption: A study turns the cam once; the plot shows the lift, 10 mm peak to peak.
+        caption: "Motion Study Cam turn, 36 steps, Camshaft keyed 0° to 360°; Plot shows Follower slide, 10 mm peak to peak."
         still: true
         do:
           - open: motion.study
           - fill: {Name: Cam turn, Steps: 36}
-          - click: dialog:keys:add
-          - choose: {Joint: Camshaft}
-          - fill: {Step 1: 0, Value 1: 0, Step 2: 36, Value 2: 360}
-          - ok
-          - open: motion.plot
-          - choose: {Study: Cam turn, Joints: Follower slide}
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
+          - click: dialog:button::Add Key
+          - wait: {handle: "dialog:button::Key here"}
+          - drag: {from: dialog:slider:Step, to: dialog:close}
+          - wait: {ms: 1200}
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 1500}
+          - click: dialog:button::Key here
+          - wait: {handle: dialog:Value}
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 1200}
+          - fill: {Value: 360}
+          - choose: {Plot: Follower slide}
           - pause: 2500
-          - cancel
+          - ok
       - id: change
-        caption: ecc to 8 mm. The cam moves on its shaft; the lift becomes 16 mm.
+        caption: "ecc to 8 mm. The cam moves on its shaft; the study's plot now rises 16 mm."
         do:
           - open: parameters.change
           - fill: {param:ecc: 8 mm}
           - ok
-          - open: motion.plot
-          - choose: {Study: Cam turn, Joints: Follower slide}
+          - key: Escape
+          - open: motion.study
+          - choose: {Study: Cam turn}
+          - wait: {ms: 1200}
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 1200}
+          - choose: {Plot: Follower slide}
           - pause: 2500
           - cancel
       - id: back
@@ -69,6 +98,7 @@ scenes:
           - open: parameters.change
           - fill: {param:ecc: 5 mm}
           - ok
+          - key: Escape
     end:
       expect: {check: pass}
 
@@ -78,23 +108,28 @@ scenes:
       - id: cam
         caption: The cam joint, the follower joint, and one edge of the disc as the outline.
         do:
-          - view: front
+          - view: back
           - open: joint.cam
-          - choose: {Cam joint: Camshaft, Follower joint: Follower slide}
-          - pick: {input: Profile, target: {edge: {body: Cam disc, at: [20, 0, 5]}}}
+          - choose: {Cam: Camshaft (Revolute), Follower: Follower slide (Slider)}
+          - pick: {input: Profile, target: {edge: {body: Cam disc, at: [20, 8, 5]}}}
           - ok
       - id: drag
         caption: Turn the cam by dragging it; the rod rides the outline.
         do:
+          - view: front
           - drag: {from: {world: [0, 0, 25]}, to: {world: [20, 0, 5]}, via: {world: [14, 0, 19]}}
 
   hint-plot:
     start: reference
     steps:
       - id: plot
-        caption: Plot the study for the follower's value.
+        caption: "Open Motion Study, choose the study Cam turn, and Plot the follower's joint."
         do:
-          - open: motion.plot
-          - choose: {Study: Cam turn, Joints: Follower slide}
+          - open: motion.study
+          - choose: {Study: Cam turn}
+          - wait: {ms: 1200}
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 1200}
+          - choose: {Plot: Follower slide}
           - pause: 2500
           - cancel

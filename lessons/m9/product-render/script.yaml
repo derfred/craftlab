@@ -1,5 +1,7 @@
-# Written from the docs, not recorded. Render workspace handles (dialog field names, the
-# setup list) are assumed.
+# Played against SolidCraft 0.68.0. The Render workspace has no Render Setup dialog: a setup is a
+# Shot (Shots +, Save Shot), which keeps the current view and the Output size (Output › size ›
+# Custom…). The PNG's save picker isn't played (the player's `file_dialog` stand-in only saves
+# the design), so the save step stops at Export PNG….
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -10,37 +12,56 @@ scenes:
     intro: "Goal: a coloured bracket, a saved Catalogue shot at 800 × 600, and its PNG."
     steps:
       - id: look
-        caption: Appearance overrides the look only; the mass still comes from aluminium.
+        caption: "Right-click the body › Appearance: colour #2f5f9e, Opaque PBR, not metallic. It overrides the look only; the mass still comes from aluminium."
         do:
-          - click: {body: Bracket}
-          - open: appearance.assign
-          - fill: {Color: "#2f5f9e", Metallic: "0", Roughness: "0.4"}
+          - menu: {at: row:Bracket, pick: Appearance}
+          - click: dialog:color:Colour
+          - wait: {handle: "color:format:Hex"}
+          - wait: {ms: 600}                  # a click as the picker opens can be lost
+          - click: color:format:Hex
+          - wait: {handle: "color:hex"}
+          - click: color:hex
+          - shortcut: Ctrl+A
+          - type: "#2f5f9e"
+          - click: dialog:title              # closes the colour picker
+          - click: appearance:pbr
+          - fill: {Metallic: "0", Roughness: "0.4"}
           - ok
-      - id: camera
-        caption: Turn the view to look into the L from the front, three-quarters.
-        do:
-          - view: {yaw: 2.3, pitch: 0.45, distance: 220, target: [0, 25, 20]}
       - id: setup
-        caption: Save the shot as a render setup, with its size.
+        caption: "In the Render workspace: turn the view to look into the L, three-quarters; Output, size Custom… 800 × 600; then Shots + saves it as Catalogue."
         still: true
         do:
-          - open: render.settings.set
-          - fill: {Name: Catalogue, Width: "800", Height: "600"}
-          - check: {Use current view: true}
+          - click: ribbon:workspace
+          - wait: {handle: "menu:Render"}
+          - click: menu:Render
+          - wait: {handle: "render:stage:output"}
+          - camera: {yaw: 2.3, pitch: 0.45, distance: 220, target: [0, 25, 20]}
+          - click: render:stage:output
+          - click: render:stage:size
+          - click: dialog:list:custom
+          - wait: {ms: 800}
+          - click: dialog:Size                 # the width; the height is the next box
+          - shortcut: Ctrl+A
+          - type: "800"
+          - key: Tab
+          - shortcut: Ctrl+A
+          - type: "600"
+          - key: Tab
+          - click: render:tree:shots:add
+          - fill: {New shot name: Catalogue}
           - ok
       - id: render
-        caption: Render from the setup. Preview mode takes seconds.
+        caption: Render Image renders the shot. Preview mode takes seconds.
         still: true
         do:
-          - open: render.start
-          - choose: {Setup: Catalogue}
-          - ok
+          - click: render:shots:render
+          - wait: {for: idle, timeout_ms: 60000}
           - pause: 2500
       - id: save
-        caption: Export Render Image saves the PNG.
+        caption: Export PNG… in the Output panel saves the picture.
         do:
-          - open: render.export
-          - ok
+          # blocked (player): the save picker's path isn't played.
+          - click: dialog:button::Export PNG…
     end:
       expect: {check: {pass: [part-unchanged, look, setup]}}
 
@@ -48,10 +69,24 @@ scenes:
     start: {reference_until: 25}       # the appearance set, no setup yet
     steps:
       - id: setup
-        caption: Frame the view, then Render Setup saves it under a name.
+        caption: "Frame the view, set the Output size, then Shots + saves it under a name."
         do:
-          - view: {yaw: 2.3, pitch: 0.45, distance: 220, target: [0, 25, 20]}
-          - open: render.settings.set
-          - fill: {Name: Catalogue, Width: "800", Height: "600"}
-          - check: {Use current view: true}
+          - click: ribbon:workspace
+          - wait: {handle: "menu:Render"}
+          - click: menu:Render
+          - wait: {handle: "render:stage:output"}
+          - camera: {yaw: 2.3, pitch: 0.45, distance: 220, target: [0, 25, 20]}
+          - click: render:stage:output
+          - click: render:stage:size
+          - click: dialog:list:custom
+          - wait: {ms: 800}
+          - click: dialog:Size                 # the width; the height is the next box
+          - shortcut: Ctrl+A
+          - type: "800"
+          - key: Tab
+          - shortcut: Ctrl+A
+          - type: "600"
+          - key: Tab
+          - click: render:tree:shots:add
+          - fill: {New shot name: Catalogue}
           - ok

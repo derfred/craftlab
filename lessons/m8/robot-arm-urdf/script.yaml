@@ -1,5 +1,9 @@
-# Written from the docs, not recorded. reference.json steps: 0-3 bodies, 4-11 components,
-# 12 ground, 13-15 joints, 16-18 dynamics.
+# Played against SolidCraft 0.68.0 (with the player's hyphenated-handle fix for joint-kind:), up to
+# the export: the demo's export step and hint-export open Export URDF with Options from command
+# search, which the player doesn't play yet (unsupported). reference.json steps: 0-3 bodies, 4-11
+# components, 12 ground, 13-15 joints, 16-18 dynamics. The parts already sit in place, so the
+# joints are As-Built; Shoulder and Elbow sit on the midpoint of an edge of the upper arm's -Y face
+# (an edge position takes that face's normal as the axis), so their axis is -Y, not +Y.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -10,35 +14,57 @@ scenes:
     intro: "Goal: a waist-shoulder-elbow arm with limits and dynamics, exported as URDF."
     steps:
       - id: waist
-        caption: "Waist: revolute about Z at the top of the base, −170 to 170 degrees."
+        caption: "The parts already sit in place: As-Built Joint, Revolute, Waist, on the turret's bottom circle (axis Z), −170 to 170 degrees."
         do:
           - view: iso
-          - open: joint.create
-          - choose: {Type: Revolute}
-          - pick: {input: Component 1, target: {face: {body: Base disc, normal: +Z}}}
-          - pick: {input: Component 2, target: {face: {body: Turret, normal: -Z}}}
-          - check: {Flip: true}
-          - fill: {Name: Waist, Min: -170, Max: 170}
+          - open: joint.as_built
+          - wait: {ms: 800}
+          - click: joint-kind:revolute
+          - click: "row:Base:1"
+          - click: "row:Turret:1"
+          - pick: {input: Position, target: {edge: {body: Turret, at: [25, 0, 20]}}}
+          - fill: {Name: Waist}
+          - click: dialog:section:Limits
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
+          - click: dialog:checkbox:Angle limits
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
+          - fill: {"  Minimum": -170, "  Maximum": 170}
           - ok
       - id: shoulder
-        caption: "Shoulder and elbow turn about Y: pick the point on the axis, then set the axis."
+        caption: "Shoulder and elbow turn about Y: the position is the midpoint of an edge on a side face, whose normal is Y."
         still: true
         do:
-          - open: joint.create
-          - choose: {Type: Revolute}
-          - pick: {input: Component 1, target: {world: [0, 0, 60]}}
-          - pick: {input: Component 2, target: {world: [0, 0, 60]}}
-          - choose: {Axis: Y}
-          - check: {Flip: true}
-          - fill: {Name: Shoulder, Min: -90, Max: 90}
+          - open: joint.as_built
+          - wait: {ms: 800}
+          - click: joint-kind:revolute
+          - click: "row:Turret:1"
+          - click: "row:Upper arm:1"
+          - pick: {input: Position, target: {edge: {body: Upper arm, at: [0, -10, 60]}}}
+          - fill: {Name: Shoulder}
+          # the Limits section stays open from the last joint
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
+          - click: dialog:checkbox:Angle limits
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
+          - fill: {"  Minimum": -90, "  Maximum": 90}
           - ok
-          - open: joint.create
-          - choose: {Type: Revolute}
-          - pick: {input: Component 1, target: {world: [0, 0, 180]}}
-          - pick: {input: Component 2, target: {world: [0, 0, 180]}}
-          - choose: {Axis: Y}
-          - check: {Flip: true}
-          - fill: {Name: Elbow, Min: -135, Max: 135}
+          - open: joint.as_built
+          - wait: {ms: 800}
+          - click: joint-kind:revolute
+          - click: "row:Upper arm:1"
+          - click: "row:Forearm:1"
+          - pick: {input: Position, target: {edge: {body: Upper arm, at: [0, -10, 180]}}}
+          - fill: {Name: Elbow}
+          # the Limits section stays open from the last joint
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
+          - click: dialog:checkbox:Angle limits
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
+          - fill: {"  Minimum": -135, "  Maximum": 135}
           - ok
       - id: reach
         caption: Drag the forearm's tip. The drag solves all three joints at once.
@@ -48,23 +74,43 @@ scenes:
           - pause: 1500
           - shortcut: Ctrl+Z
       - id: dynamics
-        caption: Joint Dynamics gives each joint the effort and speed a simulator will use.
+        caption: "Edit Joint › Dynamics gives each joint the effort and speed a simulator will use."
         do:
-          - menu: {at: row:Shoulder, pick: Joint Dynamics…}
+          - menu: {at: row:Shoulder, pick: Edit Joint}
+          - wait: {ms: 800}
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
+          - click: dialog:section:Dynamics
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
           - fill: {Effort: 20, Velocity: 1.5}
           - ok
-          - menu: {at: row:Elbow, pick: Joint Dynamics…}
+          - menu: {at: row:Elbow, pick: Edit Joint}
+          - wait: {ms: 800}
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
+          # the Dynamics section stays open from the last joint
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
           - fill: {Effort: 10, Velocity: 2}
           - ok
-          - menu: {at: row:Waist, pick: Joint Dynamics…}
+          - menu: {at: row:Waist, pick: Edit Joint}
+          - wait: {ms: 800}
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
+          # the Dynamics section stays open from the last joint
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
           - fill: {Effort: 30, Velocity: 1}
           - ok
       - id: export
-        caption: File › Export › URDF. The meshes are written next to it.
+        caption: "Export URDF with Options, from command search; OK asks where to save, and the meshes go next to it."
         still: true
         do:
-          - open: file.export_urdf_options
-          - fill: {File name: arm.urdf}
+          # Export URDF with Options is only in command search (File › Export URDF… goes straight
+          # to the save picker, without the options); OK then asks where to save.
+          - open: {command: file.export_urdf_options, via: search}
+          - pause: 1500
           - ok
     end:
       expect: {check: {pass: [components, volume, grounded, joints, chain, dynamics]}}   # artifact items run after the recording, on the exported file
@@ -73,9 +119,15 @@ scenes:
     start: {reference_until: 16}
     steps:
       - id: open
-        caption: Right-click the joint in the Browser, Joint Dynamics.
+        caption: "Right-click the joint in the Browser, Edit Joint, and open its Dynamics section."
         do:
-          - menu: {at: row:Shoulder, pick: Joint Dynamics…}
+          - menu: {at: row:Shoulder, pick: Edit Joint}
+          - wait: {ms: 800}
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
+          - click: dialog:section:Dynamics
+          - scroll: {at: dialog:card, delta: -1000}
+          - wait: {ms: 600}
           - fill: {Effort: 20, Velocity: 1.5}
           - ok
 
@@ -83,9 +135,10 @@ scenes:
     start: reference
     steps:
       - id: export
-        caption: The options say where the meshes go and whether links are written as mimic joints.
+        caption: The options say where the meshes go and whether motion links are written as mimic joints.
         do:
-          - open: file.export_urdf_options
+          # Export URDF with Options is only in command search (File › Export URDF… goes straight
+          # to the save picker, without the options); OK then asks where to save.
+          - open: {command: file.export_urdf_options, via: search}
           - pause: 1500
-          - fill: {File name: arm.urdf}
           - ok

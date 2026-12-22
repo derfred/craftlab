@@ -1,4 +1,4 @@
-# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+# Played against SolidCraft 0.68.0.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -14,58 +14,74 @@ scenes:
           - view: front
           - orbit: {yaw: 30, pitch: 20, over_ms: 1500}
       - id: blend
-        caption: "Blend Surface: Low's free edge to High's, G2 at both ends, stitched."
+        caption: "Blend Surface (Surface, Create): Low's free edge to High's, Curvature (G2) at both ends, stitched to both. Rename the result Ramp."
         still: true
         do:
           - open: surface.blend
-          - pick: {input: From, target: {edge: {body: Low, at: [-15, 0, 0]}}}
-          - pick: {input: To, target: {edge: {body: High, at: [15, 0, 25]}}}
-          - choose: {Continuity start: G2, Continuity end: G2}
-          - check: {Stitch: true}
-          - fill: {Body name: Ramp}
+          - pick: {input: From edges, target: {edge: {body: Low, at: [-15, 0, 0]}}}
+          - pick: {input: To edges, target: {edge: {body: High, at: [15, 0, 25]}}}
+          - choose: {Start continuity: Curvature (G2)}
+          # The End list by hand: `choose` right after the Start list finds that list's stale
+          # "…:Curvature (G2)" row first and sets Start again (End stays G1, and Thicken fails).
+          - click: dialog:End continuity
+          - click: dialog:End continuity:Curvature (G2)
+          - check: {Stitch to both bodies: true}
           - ok
+          # Low, the blend and High are one new body now: rename it Ramp.
+          - {click: row:Body1, button: right}
+          - click: menu:Rename
+          - hover: row:Bodies
+          - type: Ramp
+          - key: Enter
+          - key: Escape     # nothing selected: Match would take the selected Ramp as its surface
       - id: match
-        caption: "Match Surface: rebuild Lip's near edge onto Ramp's edge at x = 60, order G2."
+        caption: "Match Surface (Surface, Edit): rebuild Lip's near edge onto Ramp's edge at x = 60, Curvature (G2)."
         still: true
         do:
           - open: surface.match
-          - pick: {input: Body, target: {face: {body: Lip, at: [75, 0, 36]}}}
-          - pick: {input: Target edge, target: {edge: {body: Ramp, at: [60, 0, 34]}}}
-          - choose: {Order: G2}
+          - pick: {input: Surface or face, target: {face: {body: Lip, at: [75, 0, 36]}}}
+          - hover: dialog:Target     # a click on the box straight after the last pick is sometimes lost
+          - pick: {input: Target, target: row:Ramp}
+          - pick: {input: Target edges, target: {edge: {body: Ramp, at: [60, 0, 34]}}}
+          - choose: {Continuity: Curvature (G2)}
           - ok
       - id: stitch
         caption: "Stitch Lip into Ramp."
         do:
           - open: surface.stitch
+          - wait: dialog
           - click: row:Ramp
           - {click: "row:Lip", with: [ctrl]}
           - ok
       - id: seams
-        caption: "Continuity Analysis on Ramp: three seams, all G2 or better."
+        caption: "Continuity Analysis (Inspect, Surface Quality) colours Ramp's three seams: all G2 or better."
         still: true
         do:
-          - open: inspect.continuity
-          - click: row:Ramp
-          - ok
+          - open: inspect.continuity     # an analysis: it shows at once, no dialog
+          - pause: 1500
           - expect: {continuity: {body: Ramp, min_order: g2, seams: 3}}
+          - click: viewport_status:SurfaceAnalysis:inspect.continuity:close
       - id: thicken
         caption: "Add skin = 2 mm, Thicken Ramp by skin into a new solid, rename it Skin."
         do:
           - open: parameters.change
-          - click: dialog:table:parameters:add
+          - click: dialog:table:parameters:add   # a new row; click its Name cell to type in it
+          - click: param:new:name
           - {type: skin}
           - {key: Tab}
           - {type: 2 mm}
           - {key: Enter}
           - ok
+          - click: row:Ramp           # selected first: Thicken takes it as its Surfaces
           - open: surface.thicken
-          - click: row:Ramp
+          - wait: dialog
           - fill: {Thickness: skin}
-          - choose: {Operation: New body}
-          - ok
-          - menu: {at: "row:Body1", pick: Rename}
-          - {type: Skin}
-          - {key: Enter}
+          - ok                         # Operation: New Body, the default
+          - {click: row:Body2, button: right}   # the names go on counting: the blend was Body1
+          - click: menu:Rename
+          - hover: row:Bodies
+          - type: Skin
+          - key: Enter
     end:
       expect: {check: pass}
 
@@ -73,24 +89,26 @@ scenes:
     start: start
     steps:
       - id: g1
-        caption: "With G1 the blend only follows the tangent of each strip."
+        caption: "With Tangent (G1), the default, the blend only follows the tangent of each strip."
         do:
           - view: front
           - open: surface.blend
-          - pick: {input: From, target: {edge: {body: Low, at: [-15, 0, 0]}}}
-          - pick: {input: To, target: {edge: {body: High, at: [15, 0, 25]}}}
-          - choose: {Continuity start: G1, Continuity end: G1}
+          - pick: {input: From edges, target: {edge: {body: Low, at: [-15, 0, 0]}}}
+          - pick: {input: To edges, target: {edge: {body: High, at: [15, 0, 25]}}}
           - callout: {target: {world: [0, 0, 12]}, text: "G1: tight bend near the ends", ms: 2000}
       - id: g2
-        caption: "G2 follows their curvature too; the blend eases in."
+        caption: "Curvature (G2) follows their curvature too; the blend eases in."
         do:
-          - choose: {Continuity start: G2, Continuity end: G2}
-          - check: {Stitch: true}
+          - choose: {Start continuity: Curvature (G2)}
+          # The End list by hand: `choose` right after the Start list finds that list's stale row.
+          - click: dialog:End continuity
+          - click: dialog:End continuity:Curvature (G2)
+          - check: {Stitch to both bodies: true}
           - ok
       - id: zebra
-        caption: "Zebra stripes run on smoothly across both seams."
+        caption: "Zebra (Inspect, Surface Quality): the stripes run on smoothly across both seams."
         do:
-          - open: inspect.zebra
+          - open: inspect.zebra     # an analysis: it shows at once, no dialog
           - orbit: {yaw: 20, pitch: 10, over_ms: 1500}
 
   hint-match:
@@ -104,8 +122,11 @@ scenes:
       - id: match
         caption: "Match rebuilds only Lip's near edge; its far edge stays where it was."
         do:
+          - view: iso
           - open: surface.match
-          - pick: {input: Body, target: {face: {body: Lip, at: [75, 0, 36]}}}
-          - pick: {input: Target edge, target: {edge: {body: Ramp, at: [60, 0, 34]}}}
-          - choose: {Order: G2}
+          - pick: {input: Surface or face, target: {face: {body: Lip, at: [75, 0, 36]}}}
+          - hover: dialog:Target     # a click on the box straight after the last pick is sometimes lost
+          - pick: {input: Target, target: row:Ramp}
+          - pick: {input: Target edges, target: {edge: {body: Ramp, at: [60, 0, 34]}}}
+          - choose: {Continuity: Curvature (G2)}
           - ok

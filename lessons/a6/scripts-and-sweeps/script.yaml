@@ -1,3 +1,5 @@
+# Played against SolidCraft 0.68.0 up to its first terminal step, which the player can't play yet
+# (`unsupported`); everything before it passes the dry run.
 # Most of this lesson happens in a terminal. `terminal:` actions are provisional: the recorder
 # shows a terminal pane beside the app, types the command visibly and waits for it to exit.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
@@ -10,14 +12,17 @@ scenes:
     start: start
     intro: "Goal: the flange as a script, rebuilt at another size from a terminal."
     steps:
+      # SolidCraft 0.68.0 has no Export Command Script in the app (no History menu row, no File ›
+      # Export entry: "Design as JSON" is not a command script). Its visible path is the CLI's
+      # `script`, the same timeline.export_script: save the design, then export it in the terminal.
       - id: export
-        caption: The History's menu, Export Command Script.
+        caption: Save the flange (File › Save As…), then solidcraft-cli script writes its History as a command script.
         still: true
         do:
-          - open: timeline.export_script
-          - wait: {for: dialog}
-          - fill: {dialog:file_name: flange.json}     # (guess) the save dialog's name field
-          - ok
+          - click: appbar:file
+          - click: menu:save_as
+          - file_dialog: {save_as: flange.sc}
+          - terminal: {type: "solidcraft-cli script flange.sc --out flange.json", expect_exit: 0}
       - id: eval
         caption: "In a terminal, eval replays the script and measures it: no window."
         still: true

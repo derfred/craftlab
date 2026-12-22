@@ -1,20 +1,25 @@
+# Played against SolidCraft 0.68.0, except the open picker (demo step open, scene hint-open: the file is opened by the start).
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
 
 scenes:
   demo:
-    start: blank
+    start: start                                  # the STEP opened offscreen: see the open step
     intro: "Goal: finish an imported STEP blank with a bore and four corner holes that follow bore_d, hole_d and inset."
     steps:
       - id: open
-        caption: Open the STEP file. It arrives as one Import feature, with no sketches.
+        caption: "File › Open…, the STEP file. It arrives as one Import feature, with no sketches."
         still: true
         do:
-          - open: file.open
-          - file_dialog: {path: start.step}          # provisional action
-          - wait: {for: idle, timeout_ms: 20000}
+          # blocked: the player can't answer File › Open…'s picker (its file_dialog stand-in
+          # inserts instead of opening). The menu is shown; the scene starts with the file open.
+          - click: appbar:file
+          - hover: "menu:Open…"
+          - pause: 1200
+          - key: Escape
           - view: iso
+          - view: fit
           - callout: {target: "timeline:start", text: one Import feature, ms: 2500}
       - id: params
         caption: Parameters for what you add, not for the blank.
@@ -25,39 +30,68 @@ scenes:
           - {key: Tab}
           - {type: 16 mm}
           - {key: Enter}
+          - pause: 500
+          - click: dialog:table:parameters:add
           - {type: hole_d}
           - {key: Tab}
           - {type: 5.5 mm}
           - {key: Enter}
+          - pause: 500
+          - click: dialog:table:parameters:add
           - {type: inset}
           - {key: Tab}
           - {type: 8 mm}
           - {key: Enter}
+          - pause: 500
           - ok
       - id: bore
-        caption: "Hole on the top of the boss, diameter bore_d, through all."
+        caption: "Hole on the boss: click the centre of its top. Diameter bore_d, Extents All."
         do:
+          - camera: {target: [0, 0, 16], distance: 90}   # close in: the edge is a thin target
           - open: solid.hole
-          - pick: {face: {body: Housing, normal: +Z, at: [0, 0, 20]}}
+          - pick: {input: Face, target: {face: {body: Housing, normal: +Z, at: [0, 0, 20]}}}   # the centre of the boss's top snaps
+          - hover: dialog:title
+          - pause: 400
           - fill: {Diameter: bore_d}
-          - choose: {Extent: Through all}
+          - choose: {Extents: All}
+          - pause: 800
           - ok
           - expect: {face_types: {cylinder: 2}}
+          - expect: {cylinders: [{diameter: 16, axis: Z, at: [[0, 0]]}], tol: 0.01}
       - id: corner
-        caption: "One corner hole: its position is 40 mm − inset and 25 mm − inset."
+        caption: "One corner hole, inset from the end and the back edge, Ø hole_d, Extents All."
         still: true
         do:
+          - view: iso
+          - orbit: {yaw: 180}                 # the +X, +Y corner to the front, clear of the dialog
+          - view: fit
           - open: solid.hole
           - pick: {face: {body: Housing, normal: +Z, at: [32, 17, 12]}}
-          - fill: {X: 40 mm - inset, Y: 25 mm - inset, Diameter: hole_d}
-          - choose: {Extent: Through all}
+          - pick: {input: Reference 1, target: {edge: {body: Housing, at: [40, 0, 12]}}}
+          - pick: {input: Reference 2, target: {edge: {body: Housing, at: [20, 25, 12]}}}
+          - hover: dialog:title
+          - pause: 400
+          - fill: {Distance 1: inset, Distance 2: inset, Diameter: hole_d}
+          - choose: {Extents: All}
+          - pause: 800
           - ok
       - id: pattern
-        caption: Rectangular Pattern, 2 × 2, spacing 80 mm − 2·inset and 50 mm − 2·inset.
+        caption: "Rectangular Pattern of that hole: 2 along −X at 80 mm − 2·inset, 2 along −Y at 50 mm − 2·inset."
         do:
           - open: solid.pattern.rectangular
-          - pick: {input: Features, target: "timeline:CornerHole"}
-          - fill: {Count 1: "2", Spacing 1: 80 mm - 2*inset, Count 2: "2", Spacing 2: 50 mm - 2*inset}
+          - choose: {Object Type: Features}
+          - pick: {input: Features, target: "timeline:Hole2"}
+          - pick: {input: Direction, target: {edge: {body: Housing, at: [20, -25, 12]}}}
+          - click: "dialog:Alignment:Flip direction"     # towards −X: the hole sits at the +X, +Y corner
+          - fill: {Quantity: "2", ui.pattern_pitch: 80 mm - 2*inset}
+          - pick: {input: Direction 2, target: {edge: {body: Housing, at: [-40, 0, 12]}}}
+          - click: "dialog:Alignment 2:Flip direction"   # towards −Y
+          - scroll: {at: dialog:title, delta: 300}        # Direction 2's rows below the card's edge
+          - pause: 500
+          - hover: dialog:title
+          - pause: 400
+          - fill: {Quantity 2: "2", ui.pattern_pitch_2: 50 mm - 2*inset}
+          - pause: 800
           - ok
           - expect: {check: {pass: [bodies, import-kept, volume, holes]}}
       - id: try-it
@@ -77,23 +111,41 @@ scenes:
       expect: {check: pass}
 
   hint-open:
-    start: blank
+    start: start                                  # the STEP opened offscreen
     steps:
       - id: open
-        caption: Open (File), then the .step file. Its bodies come in as one Import feature.
+        caption: "File › Open…, then the .step file. Its bodies come in as one Import feature."
         do:
-          - open: file.open
-          - file_dialog: {path: start.step}
-          - wait: {for: idle, timeout_ms: 20000}
+          # blocked: the player can't answer File › Open…'s picker (its file_dialog stand-in
+          # inserts instead of opening), so the file is opened by the start and the menu only shown.
+          - click: appbar:file
+          - hover: "menu:Open…"
+          - pause: 1200
+          - key: Escape
           - view: iso
+          - view: fit
+          - callout: {target: "timeline:start", text: one Import feature, ms: 2500}
 
   hint-corner:
-    start: {reference_until: 4}   # the blank opened, the parameters and the bore, offscreen
+    start:                                        # the blank, then reference.json's first 4 commands
+      file: start.step
+      then:
+        - {command: parameters.add, params: {name: bore_d, expression: 16 mm}}
+        - {command: parameters.add, params: {name: hole_d, expression: 5.5 mm}}
+        - {command: parameters.add, params: {name: inset, expression: 8 mm}}
+        - {command: solid.hole, params: {position: [0, 0, 20], diameter: bore_d, name: Bore}}
     steps:
       - id: hole
-        caption: The position fields take expressions. Type them against the blank's half-sizes.
+        caption: "The distance fields take expressions: inset from each edge, so the hole follows inset."
         do:
+          - view: iso
+          - orbit: {yaw: 180}                 # the +X, +Y corner to the front, clear of the dialog
+          - view: fit
           - open: solid.hole
           - pick: {face: {body: Housing, normal: +Z, at: [32, 17, 12]}}
-          - fill: {X: 40 mm - inset, Y: 25 mm - inset}
-          - callout: {target: "dialog:X", text: "40 mm − inset, not 32", ms: 2500}
+          - pick: {input: Reference 1, target: {edge: {body: Housing, at: [40, 0, 12]}}}
+          - pick: {input: Reference 2, target: {edge: {body: Housing, at: [20, 25, 12]}}}
+          - hover: dialog:title
+          - pause: 400
+          - fill: {Distance 1: inset, Distance 2: inset, Diameter: hole_d}
+          - callout: {target: "dialog:Distance 1", text: "inset, not 8", ms: 2500}

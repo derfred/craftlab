@@ -1,3 +1,4 @@
+# Played against SolidCraft 0.68.0.
 # Ported from the prototype's demo.json. The one change: Box is opened through its ribbon
 # group (open: solid.box), not with ui.start, so the cursor shows the way.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
@@ -14,6 +15,7 @@ scenes:
         do:
           - open: parameters.change
           - click: dialog:table:parameters:add
+          - wait: {ms: 500}                   # the new row's name box has the focus
           - type: width
           - key: Tab
           - type: 60 mm
@@ -61,6 +63,9 @@ scenes:
         caption: "Place it from two edges with expressions: width / 2 from the left, depth / 2 from the front."
         still: true
         do:
+          - wait: {ms: 600}                   # the dialog grows once the face is picked
+          - hover: dialog:Reference 1
+          - wait: {ms: 300}
           - pick: {input: Reference 1, target: {edge: {body: Plate, at: [0, 20, 8]}}}
           - pick: {input: Reference 2, target: {edge: {body: Plate, at: [30, 0, 8]}}}
           - fill: {Distance 1: width/2, Distance 2: depth/2}
@@ -108,6 +113,7 @@ scenes:
         caption: "+ adds a row: a name, Tab, a value with its unit."
         do:
           - click: dialog:table:parameters:add
+          - wait: {ms: 500}                   # the new row's name box has the focus
           - type: width
           - key: Tab
           - type: 60 mm
@@ -121,11 +127,16 @@ scenes:
         caption: Hole, then the top face.
         do:
           - view: iso
+          - view: fit
+          - camera: {zoom: 1.6}               # framed as in the demo
           - open: solid.hole
           - pick: {face: {body: Plate, normal: +Z}, at: [30, 20, 8]}
       - id: refs
         caption: Two reference edges, and the distances as expressions.
         do:
+          - wait: {ms: 600}                   # the dialog grows once the face is picked
+          - hover: dialog:Reference 1
+          - wait: {ms: 300}
           - pick: {input: Reference 1, target: {edge: {body: Plate, at: [0, 20, 8]}}}
           - pick: {input: Reference 2, target: {edge: {body: Plate, at: [30, 0, 8]}}}
           - fill: {Distance 1: width/2, Distance 2: depth/2}

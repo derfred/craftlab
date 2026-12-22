@@ -1,39 +1,73 @@
+# Played against SolidCraft 0.68.0: every scene passes the dry run.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
 
 scenes:
   demo:
-    start: {file: start.step, then: reference.json}   # provisional: the import, plus the finished rebuild beside it
+    # The import, and the reference's rebuild on top of it (reference.json without its first step,
+    # which deletes the import; its joins and cuts aimed at Cap so the import stays whole). An
+    # opened STEP leaves its component (start:1) active, and in 0.68.0 features made inside it
+    # depend on the import: deleting the import deletes them too. So the rebuild is made at the
+    # design's top level (component.activate root first), as the learner must (see lesson.md).
+    start:
+      file: start.step
+      then: &rebuild
+        - {command: component.activate, params: {"component": "root"}}
+        - {command: parameters.add, params: {"name": "flange_d", "expression": "70 mm"}}
+        - {command: parameters.add, params: {"name": "flange_t", "expression": "8 mm"}}
+        - {command: parameters.add, params: {"name": "hub_d", "expression": "40 mm"}}
+        - {command: parameters.add, params: {"name": "hub_h", "expression": "12 mm"}}
+        - {command: parameters.add, params: {"name": "bore_d", "expression": "22 mm"}}
+        - {command: parameters.add, params: {"name": "pcd", "expression": "55 mm"}}
+        - {command: parameters.add, params: {"name": "bolts", "expression": "4", "unit": ""}}
+        - {command: solid.cylinder, params: {"diameter": "flange_d", "height": "flange_t", "base": [0, 0, 0], "operation": "new", "body_name": "Cap", "name": "Flange"}}
+        - {command: solid.cylinder, params: {"diameter": "hub_d", "height": "hub_h", "base": [0, 0, "flange_t"], "operation": "join", "name": "Hub", "targets": ["Cap"]}}
+        - {command: solid.cylinder, params: {"diameter": "bore_d", "height": "flange_t + hub_h", "base": [0, 0, 0], "operation": "cut", "name": "Bore", "targets": ["Cap"]}}
+        - {command: solid.cylinder, params: {"diameter": 6.6, "height": "flange_t", "base": ["pcd/2", 0, 0], "operation": "cut", "name": "BoltHole", "targets": ["Cap"]}}
+        - {command: solid.pattern.circular, params: {"features": ["BoltHole"], "axis": "Z", "count": "bolts", "name": "BoltHoles"}}
     intro: "Goal: rebuild an imported part so it is identical today and parametric tomorrow."
     steps:
       - id: two-bodies
-        caption: The Import, and a rebuild from seven parameters beside it.
+        caption: The Import, and a rebuild from seven parameters in the same place.
         still: true
         do:
           - view: iso
+          - click: fold:start:1               # the opened STEP is component start:1, the import's body in it
           - callout: {target: "timeline:start", text: Import, ms: 2000}
           - callout: {target: "row:Cap", text: rebuilt, ms: 2000}
       - id: measure
-        caption: The rebuild started from Measure on the import's round faces.
+        caption: The rebuild started from Measure on the import's round faces (the rebuild hidden).
         do:
+          - click: eye:Cap                    # the two coincide: hide the rebuild to measure the import
+          - click: tab:INSPECT                # the tab first: the player's open clicks before a tab switch draws
+          - wait: {handle: "toolbar:inspect.measure"}
+          - pause: 500
           - open: inspect.measure
           - click: {face: {body: BearingCap, type: cylinder, at: [35, 0, 4]}}
           - pause: 1500
           - key: Escape
+          - click: eye:Cap
       - id: compare
         caption: Compare Bodies. Identical within 0.01 mm.
         still: true
         do:
-          - open: inspect.compare
-          - pick: {input: A, target: {face: {body: Cap, type: plane, normal: +Z}}}
-          - pick: {input: B, target: {face: {body: BearingCap, type: plane, normal: +Z}}}
-          - ok
+          # Compare Bodies has no dialog in 0.68.0: it compares the two bodies selected first. They
+          # coincide in the view, so select them in the browser.
+          - click: row:Cap
+          - click: {target: row:BearingCap, with: [ctrl]}
+          - click: tab:INSPECT
+          - click: panel:INSPECT:CHECK
+          - click: menu:inspect.compare
           - pause: 2500
       - id: delete
         caption: Only now delete the Import.
         do:
-          - menu: {at: "timeline:start", pick: Delete}
+          - key: Escape                       # clear the two bodies Compare used
+          # menu: asks for the row before the menu draws on a busy machine: right-click, wait, click.
+          - click: {target: "timeline:start", button: right}
+          - wait: {handle: "menu:Delete"}
+          - click: "menu:Delete"
           - expect: {check: {pass: [cap-body, no-import, params]}}
       - id: change
         caption: "The proof: six bolt holes instead of four."
@@ -43,6 +77,7 @@ scenes:
           - fill: {param:bolts: "6"}
           - ok
           - view: top
+          - view: fit
           - pause: 2000
           - open: parameters.change
           - fill: {param:bolts: "4"}
@@ -56,19 +91,26 @@ scenes:
       - id: axes
         caption: A round face's Measure gives its diameter and axis. Two opposite bolt holes give the circle.
         do:
-          - view: top
+          - view: iso                         # from above, the holes' walls are edge-on: the walls facing this view
+          - click: tab:INSPECT                # the tab first: the player's open clicks before a tab switch draws
+          - wait: {handle: "toolbar:inspect.measure"}
+          - pause: 500
           - open: inspect.measure
-          - click: {face: {body: BearingCap, type: cylinder, at: [30.8, 0, 4]}}
-          - click: {face: {body: BearingCap, type: cylinder, at: [-24.2, 0, 4]}, with: [ctrl]}
+          - click: {face: {body: BearingCap, type: cylinder, at: [24.2, 0, 3]}}
+          - click: {face: {body: BearingCap, type: cylinder, at: [-30.8, 0, 3]}, with: [ctrl]}
           - pause: 2000
 
   hint-compare:
-    start: {file: start.step, then: reference.json}   # provisional: the import plus the rebuild
+    start: {file: start.step, then: *rebuild}         # the import plus the rebuild, as the demo
     steps:
       - id: compare
         caption: Compare Bodies colours where they differ. Red only in the import, green only in yours.
         do:
-          - open: inspect.compare
-          - pick: {input: A, target: {face: {body: Cap, type: plane, normal: +Z}}}
-          - pick: {input: B, target: {face: {body: BearingCap, type: plane, normal: +Z}}}
-          - ok
+          # Compare Bodies has no dialog in 0.68.0: it compares the two bodies selected first. They
+          # coincide in the view, so select them in the browser.
+          - click: row:Cap
+          - click: fold:start:1
+          - click: {target: row:BearingCap, with: [ctrl]}
+          - click: tab:INSPECT
+          - click: panel:INSPECT:CHECK
+          - click: menu:inspect.compare

@@ -1,4 +1,5 @@
-# Played against SolidCraft 0.59.0 with tools/play-script.mjs.
+# Played against SolidCraft 0.68.0 with tools/play-script.mjs: hint-shell and hint-emboss play; the demo
+# is blocked at emboss (see there; with the Emboss dialog opened directly it plays to the end).
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -38,7 +39,11 @@ scenes:
         caption: "A section shows the inside following the rounds."
         do:
           - open: inspect.section
-          - pick: {plane: XZ}
+          - wait: dialog
+          - pause: 600
+          - click: fold:Origin               # XZ from the Browser: in the view the bottle covers its square
+          - wait: {handle: "row:XZ"}
+          - pick: row:XZ
           - ok
           - view: front
           - pause: 2000
@@ -52,6 +57,8 @@ scenes:
           - open: sketch.text
           - click: {sketch: [0, 40]}
           - fill: {Text: CRAFT, Height: 10}
+          - click: "dialog:Alignment"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Alignment: Center}
           - ok
           - open: sketch.finish
@@ -61,6 +68,9 @@ scenes:
         do:
           - view: iso
           - view: fit
+          - wait: {for: idle}
+          # blocked: the player clicks Rest (five rows further down the Create menu) instead of
+          # Emboss here, every time; the same open plays in hint-emboss. See the report.
           - open: solid.emboss
           - pick: {input: Profiles, target: row:Sketch1}    # the text sits inside the bottle: pick its sketch in the Browser
           - pick: {input: Target Face, target: {face: {body: Bottle, type: cylinder, at: [21.2, -21.2, 30]}}}
@@ -73,7 +83,7 @@ scenes:
         do:
           - open: material.assign
           - pick: {input: Bodies, target: row:Bottle}
-          - choose: {Material: Glass}
+          - choose: {Material: Glass}        # (further down the list: choose wheels it)
           - ok
       - id: change
         caption: "The test: body_h = 110. Taller; the rounds, the even wall and the label come along."
@@ -103,7 +113,11 @@ scenes:
         caption: "Cut through it to see."
         do:
           - open: inspect.section
-          - pick: {plane: XZ}
+          - wait: dialog
+          - pause: 600
+          - click: fold:Origin               # XZ from the Browser: in the view the bottle covers its square
+          - wait: {handle: "row:XZ"}
+          - pick: row:XZ
           - ok
           - view: front
 
@@ -119,6 +133,8 @@ scenes:
           - open: sketch.text
           - click: {sketch: [0, 40]}
           - fill: {Text: CRAFT, Height: 10}
+          - click: "dialog:Alignment"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Alignment: Center}
           - ok
           - open: sketch.finish

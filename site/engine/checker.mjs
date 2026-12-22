@@ -643,11 +643,48 @@ K.config = async (v, item, f, kind, env) => {
   return out.join('; ');
 };
 
+// Welds: weld.status says where each stands (built, no_longer_fits, lost…), weld.export what it is
+// (type, and each side's size: a fillet's throat `a`). Beads are display only since SolidCraft 0.6x:
+// they are not bodies, so a weld's size is read from the weld, not measured.
+K.welds = async (v, item, f) => {
+  const status = (await f.get('weld.status')).welds ?? [];
+  if (v.count !== undefined && status.length !== v.count) fail(`${status.length} welds, expected ${v.count}`);
+  if (v.status !== undefined) {
+    const off = status.filter((w) => w.status !== v.status);
+    if (off.length) fail(off.map((w) => `${w.number} is ${w.status}${w.why ? ` (${w.why})` : ''}`).join('; '));
+  }
+  let welds = [];
+  if (v.type !== undefined || v.size !== undefined) {
+    // weld.export can write a file (given a path), so it isn't sent to the learner's design: it
+    // runs on the checker's copy.
+    if (!f.env?.copy) skip('weld types and sizes are read on a copy of the design, and there is none here');
+    const copy = await f.env.copy();
+    let ex;
+    try { ex = await copy.exec('weld.export', { format: 'json' }); } finally { await copy.close(); }
+    welds = (typeof ex.text === 'string' ? JSON.parse(ex.text) : ex).welds ?? [];
+    if (!welds.length && status.length) skip('weld.export lists no welds');
+  }
+  if (v.type !== undefined) {
+    const off = welds.filter((w) => w.weld_type !== v.type);
+    if (off.length) fail(off.map((w) => `W${w.number} is a ${w.weld_type} weld`).join('; ') + `, expected ${v.type}`);
+  }
+  if (v.size !== undefined) {
+    const want = parseFloat(String(v.size));
+    const off = welds.filter((w) => !(w.sides ?? []).length || (w.sides ?? []).some((sd) => Math.abs(Number(sd.size?.a) - want) > 1e-6));
+    if (off.length) fail(off.map((w) => `W${w.number} has a = ${(w.sides ?? []).map((sd) => sd.size?.a).join('/') || 'none'} mm`).join('; ') + `, expected ${want} mm`);
+  }
+  const parts = [`${status.length} welds`];
+  if (v.status !== undefined) parts.push(`all ${v.status}`);
+  if (v.type !== undefined) parts.push(`all ${v.type}`);
+  if (v.size !== undefined) parts.push(`a = ${parseFloat(String(v.size))} mm`);
+  return parts.join(', ');
+};
+
 // Kinds this version doesn't grade come back as skip.
 for (const kind of ['coaxial', 'config_probe', 'clouds', 'interference', 'clearance', 'overlap', 'contains', 'draft',
   'continuity', 'machinability', 'thickness', 'cloud_deviation', 'links', 'components', 'grounded', 'joints', 'couplings',
   'gear_ratio', 'dof', 'joints_solved', 'joint_value', 'study', 'trace', 'plot', 'contact_sets', 'sweep', 'motion_clear',
-  'exploded', 'flat_pattern', 'sheet_rule', 'dxf', 'plastic_rule', 'welds', 'drawing_views', 'drawing_dimensions',
+  'exploded', 'flat_pattern', 'sheet_rule', 'dxf', 'plastic_rule', 'drawing_views', 'drawing_dimensions',
   'drawing_check', 'title_block', 'appearance', 'render_setup', 'print_faces', 'gdt', 'assistant', 'assistant_reply',
   'assistant_transcript', 'artifact']) {
   K[kind] = async () => skip(`${kind} is not checked yet`);

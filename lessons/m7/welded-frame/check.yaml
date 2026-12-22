@@ -4,7 +4,7 @@ checks:
     label: Five tube members
     body_count: 5
     body: {created_by: frame.member}
-    derive: the five sketch lines; each weld also makes a bead body, so the solid count of the design is not checked
+    derive: the five sketch lines; the welds' beads are display only, not bodies
   - id: no-surfaces
     label: No surface bodies
     body_count: {surface: 0}
@@ -32,15 +32,10 @@ checks:
     label: Four fillet welds, all built
     welds: {count: 4, status: built, type: fillet}
   - id: weld-size
-    label: Each bead is a 3 mm fillet on the 40 mm side
-    volume: 523.50
-    body: {created_by: weld.create, each: true}
-    tol: 0.5%
-    derive: measured from reference.json on 0.59.0
-    sanity: >-
-      a = 3 gives legs z = a·√2 = 4.243 (the bead's bbox measures 4.2426 × 4.2426 × 40); the flat
-      triangle z²/2 · 40 = 360 mm³, the bead with its convex face lies between that and the full
-      square z² · 40 = 720
+    label: Each weld is a 3 mm fillet
+    welds: {type: fillet, size: 3 mm}
+    derive: the Spec's throat a = 3 mm; read from each weld (weld.export), since a bead is display
+      only and not a body to measure (SolidCraft 0.68.0; on 0.59.0 it measured 523.50 mm³ each)
   - id: params
     label: L, W and bay exist and drive the model
     parameters: {required: [L, W, bay], must_drive: true}

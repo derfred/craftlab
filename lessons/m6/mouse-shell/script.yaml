@@ -1,4 +1,4 @@
-# Written from the docs; not recorded yet. Dialog labels are plausible, check them on first record.
+# Played against SolidCraft 0.68.0.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -9,55 +9,83 @@ scenes:
     intro: "Goal: a mouse shell from two surfaces that cut each other, closed, rounded and shelled 2 mm."
     steps:
       - id: sides
-        caption: "Sides: Surface Extrude the footprint 50 mm, taller than the part will be."
+        caption: "Sides: Surface Extrude the footprint 50 mm, taller than the part will be. Rename the body Mouse."
         do:
           - view: iso
           - open: surface.extrude
-          - pick: {input: Profile, target: {sketch: [0, -31]}}
-          - fill: {Distance: 50 mm, Body name: Mouse}
+          - pick: {input: Profiles or curves, target: {world: [20, -10, 0]}}   # the region inside the outline
+          - fill: {Distance: 50 mm}
           - ok
+          - {click: row:Body1, button: right}
+          - click: menu:Rename
+          - hover: row:Bodies
+          - type: Mouse
+          - key: Enter
+          - key: Escape      # nothing selected
       - id: crown
-        caption: "Top: a spline in XZ through five points, extruded 80 mm symmetric across Y."
+        caption: "Top: a sketch on XZ, a Fit Point Spline (Sketch, Create, Spline) through five points."
         still: true
         do:
           - open: sketch.create
-          - pick: {plane: XZ}
-          - open: sketch.spline.fit_point
-          - click: {sketch: [-65, -18]}
-          - click: {sketch: [-30, -34]}
-          - click: {sketch: [10, -38]}
-          - click: {sketch: [45, -28]}
-          - click: {sketch: [65, -20]}
+          - click: fold:Origin      # the origin planes are hidden here: pick XZ in the Browser
+          - click: row:XZ
+          - click: panel:SKETCH:CREATE
+          - click: create_family:Spline
+          - click: dropdown:sketch.spline.fit_point
+          - view: fit        # the whole part in view, and a step back: x = ±65 lie under the Browser and the sketch palette otherwise
+          - camera: {zoom: 1.8}
+          - click: {sketch: [-65, 18]}     # on XZ the sketch's y runs up Z
+          - click: {sketch: [-30, 34]}
+          - click: {sketch: [10, 38]}
+          - click: {sketch: [45, 28]}
+          - click: {sketch: [65, 20]}
           - key: Enter
           - open: sketch.finish
+      - id: crown-extrude
+        caption: "Extruded 80 mm, Direction Symmetric."
+        do:
+          - view: iso
           - open: surface.extrude
-          - pick: {input: Curves, target: {world: [10, 0, 38]}}
-          - choose: {Direction: Symmetric}
-          - fill: {Distance: 80 mm, Body name: Top}
+          - click: eye:Bodies      # the sides hidden for the pick: the spline runs inside them
+          - pick: {input: Profiles or curves, target: {world: [10, 0, 38]}}
+          - click: dialog:Direction:Symmetric
+          - fill: {Distance: 80 mm}
           - ok
+          - click: eye:Bodies
       - id: trim
-        caption: "Trim the sides with the top: keep the sides below, the top inside, and stitch."
+        caption: "Trim (Surface, Edit) the sides, the top as Other surface (mutual trim): keep the sides below, the top inside, and stitch the kept pieces."
         still: true
         do:
+          - click: eye:Sketches         # sketches hidden, so the picks land on the surfaces
           - open: surface.trim
-          - pick: {input: Body, target: {world: [0, -31, 5]}}
-          - pick: {input: With, target: {world: [0, 0, 37.5]}}
-          - pick: {input: Keep, target: {world: [0, -31, 5]}}
-          - pick: {input: Keep with, target: {world: [0, 0, 37.5]}}
-          - check: {Stitch: true}
-          - ok
-      - id: bottom
-        caption: "Patch the footprint sketch's region for the bottom, and stitch it on."
-        do:
-          - open: surface.patch
-          - pick: {input: Sketch region, target: {sketch: [0, 0]}}
-          - fill: {Body name: Base}
-          - ok
-          - open: surface.stitch
           - click: row:Mouse
-          - {click: "row:Base", with: [ctrl]}
+          - pick: {input: Keep (points on it), target: {world: [0, -31, 5]}}
+          # A mutual trim: the top as the Other surface cuts the sides and is cut by them (no Trimming tool).
+          - pick: {input: Other surface (mutual trim), target: row:Body2}
+          - view: top
+          - hover: dialog:Keep of the other surface   # a click on the box without a hover first is sometimes lost, and the pick goes in as Trimming tool
+          - pick: {input: Keep of the other surface, target: {world: [-25, 10, 36]}}   # off the crown spline and the XY plane at the origin: either would go in as Trimming tool
+          - check: {Stitch the kept pieces: true}
+          - ok
+          - view: iso
+      - id: bottom
+        caption: "Patch (Surface, Create) the footprint sketch's region for the bottom."
+        do:
+          - click: eye:Sketches      # the footprint sketch shown again
+          - view: bottom
+          - open: surface.patch
+          - pick: {input: Boundary, target: {world: [20, -10, 0]}}
+          - ok
+      - id: stitch
+        caption: "Stitch (Surface, Edit) the sides and the bottom into one closed body."
+        do:
+          - open: surface.stitch
+          - wait: dialog
+          - click: row:Mouse
+          - {click: "row:Body3", with: [ctrl]}
           - ok
           - expect: {closed: Mouse}
+          - view: iso
       - id: fillet
         caption: "A solid now. Fillet: pick the top face, so its whole rim is rounded with edge_r."
         do:
@@ -75,7 +103,10 @@ scenes:
           - open: solid.shell
           - pick: {face: {body: Mouse, normal: -Z}}
           - fill: {Thickness: wall}
-          - ok
+          # OK computes the shell for longer than the player's `ok` waits (it shows "Computing…" and a
+          # Shell progress bar): click OK, then wait until the operation is done.
+          - click: dialog:ok
+          - wait: {for: idle, timeout_ms: 120000}
           - view: iso
     end:
       expect: {check: pass}
@@ -89,15 +120,18 @@ scenes:
           - view: iso
           - orbit: {yaw: 30, pitch: 0, over_ms: 1500}
       - id: trim
-        caption: "One Trim cuts both and keeps the pieces you point at."
+        caption: "One Trim cuts both: the top as Other surface (mutual trim), a point on each piece to keep, and Stitch the kept pieces."
         do:
           - open: surface.trim
-          - pick: {input: Body, target: {world: [0, -31, 5]}}
-          - pick: {input: With, target: {world: [0, 0, 37.5]}}
-          - pick: {input: Keep, target: {world: [0, -31, 5]}}
-          - pick: {input: Keep with, target: {world: [0, 0, 37.5]}}
-          - check: {Stitch: true}
+          - click: row:Mouse
+          - pick: {input: Keep (points on it), target: {world: [0, -31, 5]}}
+          - pick: {input: Other surface (mutual trim), target: row:Top}
+          - view: top
+          - hover: dialog:Keep of the other surface   # a click on the box without a hover first is sometimes lost, and the pick goes in as Trimming tool
+          - pick: {input: Keep of the other surface, target: {world: [0, 10, 37]}}   # off the Crown spline, which a pick at y = 0 would take as Trimming tool
+          - check: {Stitch the kept pieces: true}
           - ok
+          - view: iso
 
   hint-close:
     start: {reference_until: 14}   # trimmed and stitched, bottom still open
@@ -110,16 +144,21 @@ scenes:
         caption: "Patch the footprint, stitch, and the body is closed."
         do:
           - open: surface.patch
-          - pick: {input: Sketch region, target: {sketch: [0, 0]}}
+          - pick: {input: Boundary, target: {world: [20, -10, 0]}}   # the footprint sketch's region
           - ok
           - open: surface.stitch
+          - wait: dialog
           - click: row:Mouse
-          - {click: "row:Base", with: [ctrl]}
+          - {click: "row:Body1", with: [ctrl]}   # the patch
           - ok
+          - expect: {closed: Mouse}
       - id: shell
         caption: "Shell needs a closed body; now it works."
         do:
           - open: solid.shell
           - pick: {face: {body: Mouse, normal: -Z}}
           - fill: {Thickness: wall}
-          - ok
+          # OK computes the shell for longer than the player's `ok` waits: click OK, then wait.
+          - click: dialog:ok
+          - wait: {for: idle, timeout_ms: 120000}
+          - view: iso

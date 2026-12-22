@@ -1,4 +1,4 @@
-# Played against SolidCraft 0.59.0 with tools/play-script.mjs.
+# Played against SolidCraft 0.68.0 with tools/play-script.mjs.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -14,7 +14,10 @@ scenes:
           - open: solid.box
           - fill: {ui.length: width, ui.width: depth, ui.height: base_t}
           - choose: {Placement: Center}
-          - fill: {Z: base_t / 2, ui.body_name: Heat sink}    # centred in X and Y, standing on z = 0
+          - fill: {Z: base_t / 2}    # centred in X and Y, standing on z = 0
+          - scroll: {at: "dialog:card", delta: -300}   # the Body name row sits below the card's edge
+          - pause: 600                       # the card glides to its new scroll
+          - fill: {ui.body_name: Heat sink}
           - ok
           - view: iso
       - id: fin-sketch
@@ -36,12 +39,16 @@ scenes:
           - open: solid.extrude
           - pick: {world: [-29, 0, 5]}       # the fin, not the rest of the face
           - fill: {Distance: fin_h, Name: Fin}
+          - click: "dialog:Operation"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Operation: Join}
           - ok
       - id: pattern
         caption: "Rectangular Pattern of the fin feature. Quantity: fins."
         do:
           - open: solid.pattern.rectangular
+          - click: "dialog:Object Type"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Object Type: Features}
           - pick: {input: Features, target: {timeline: Fin}}
           - pick: {input: Direction, target: {edge: {body: Heat sink, at: [0, -25, 0]}}}
@@ -59,6 +66,8 @@ scenes:
         do:
           - open: material.assign
           - pick: {input: Bodies, target: row:Heat sink}
+          - click: "dialog:Material"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Material: Aluminum}
           - ok
       - id: change
@@ -88,6 +97,8 @@ scenes:
         do:
           - view: iso
           - open: solid.pattern.rectangular
+          - click: "dialog:Object Type"
+          - pause: 600                       # the list settles before its row is clicked
           - choose: {Object Type: Features}
           - pick: {input: Features, target: {timeline: Fin}}
           - pick: {input: Direction, target: {edge: {body: Heat sink, at: [0, -25, 0]}}}

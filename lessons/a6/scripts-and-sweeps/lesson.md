@@ -35,7 +35,7 @@ check). Hand in a folder with:
 
 | File | What it is |
 |---|---|
-| `flange.json` | the design's History as a command script (Export Command Script) |
+| `flange.json` | the design's History as a command script (`solidcraft-cli script`) |
 | `flange-od100.step` | the flange at `od` = 100 mm, made from `flange.json` with `solidcraft-cli run … --param` |
 | `answers.yaml` | two answers from a parameter sweep, below |
 
@@ -53,7 +53,8 @@ measure: Compare Parameter Variants gives the body count per variant, or loop
 
 ## Steps
 
-1. Export Command Script (in the History's menu) and save it as `flange.json`.
+1. Save the flange as `flange.sc` (File › Save As…), then export its History as a command script:
+   `solidcraft-cli script flange.sc --out flange.json`.
 2. In a terminal: `solidcraft-cli eval flange.json` should print the volume the flange lesson
    expects (33,462.74 mm³).
 3. `solidcraft-cli run flange.json --param od=100mm --out flange-od100.step`.

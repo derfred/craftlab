@@ -1,4 +1,5 @@
-# Written from the docs, not recorded. The Send to Slicer dialog is assumed.
+# Played against SolidCraft 0.68.0. The 3MF's save picker isn't played (the player's
+# `file_dialog` stand-in only saves the design), so the export step stops at Save.
 app: {width: 1280, height: 800, theme: light, cursor_speed: 1}
 setup:
   - prefs: {show_donate_button: false, show_discord_button: false}
@@ -9,23 +10,27 @@ scenes:
     intro: "Goal: mark the side face as the print face and export a 3MF lying on it."
     steps:
       - id: face
-        caption: Right-click the flat side that shows the L profile, then Set Print Face.
+        caption: Right-click the flat side that shows the L profile, then Print Face.
         still: true
         do:
-          - menu: {at: {face: {body: Bracket, at: [-30, 30, 2.5]}}, pick: Set Print Face}
+          - camera: {yaw: 0.785, pitch: 0.6}
+          - menu: {at: {face: {body: Bracket, at: [-30, 30, 2.5]}}, pick: Print Face}
           - expect: {check: {pass: [print-face]}}
       - id: export
-        caption: Export 3MF, laid on the print face. The file is in millimetres.
+        caption: "File › Export › Mesh › 3MF…: the bracket, then Save. It lies on its print face; the file is in millimetres."
         do:
-          - open: file.export_3mf
-          - check: {Lay on print faces: true}
-          - fill: {File name: bracket}
-          - ok
+          - click: appbar:file
+          - click: menu:Export
+          - click: menu:Mesh
+          - click: menu:3MF…
+          - click: dialog:button::Select all bodies
+          - ok                               # blocked (player): the save picker's path isn't played
       - id: slicer
-        caption: On the desktop, Send to Slicer opens the same file in your slicer.
+        caption: On the desktop, File › Send to Slicer opens the same file in your slicer.
         still: true
         do:
-          - open: file.send_to_slicer
+          - click: appbar:file
+          - click: menu:Send to Slicer
           - pause: 2500
           - cancel
     end:
@@ -37,5 +42,6 @@ scenes:
       - id: face
         caption: The print face belongs to the body; every export uses it.
         do:
-          - menu: {at: {face: {body: Bracket, at: [-30, 30, 2.5]}}, pick: Set Print Face}
+          - camera: {yaw: 0.785, pitch: 0.6}
+          - menu: {at: {face: {body: Bracket, at: [-30, 30, 2.5]}}, pick: Print Face}
           - pause: 1500
